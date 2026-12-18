@@ -152,6 +152,12 @@ body.disc .balg,body.disc .balc .sm{filter:blur(8px)}
 .resg{display:block;margin-top:4px}
 .rec{position:relative;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 30%,var(--c1)),var(--c1));border:1px solid var(--ln);border-radius:22px;padding:16px;margin:10px 0}.rec .xx{position:absolute;right:10px;top:10px;color:var(--mu)}.rec .big{font-size:30px;margin:4px 0}
 body.disc .rec .big,body.disc .rec b,body.disc .resg{filter:blur(8px)}
+/* 3.6 padrão visual: mesmo tamanho de título em todas as abas, janelas sempre da mesma altura, botões pequenos iguais, avisos iguais */
+h1,.nav2 h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.5px}
+#sheetBody{min-height:calc(100vh - env(safe-area-inset-top) - 40px)}
+.btn.sm-btn,.sm-btn{display:inline-block;min-height:0;height:auto;padding:5px 12px;font-size:13px;line-height:1.3;border-radius:999px;margin:0 0 0 6px;vertical-align:middle}
+.warn:has(.sm-btn){display:flex;align-items:center;gap:10px}.warn .sm-btn{margin:0 0 0 auto;flex-shrink:0}
+#fp.falta{outline:2px solid var(--neg);outline-offset:2px;border-radius:12px}
 </style></head><body>
 <div id="ptr"></div><div id="view"></div>
 <nav><button data-t="resumo" class="on"><b>◉</b>Resumo</button><button data-t="fatura"><b>▭</b>Fatura</button><button data-t="lancar" class="plus"><b>+</b></button><button data-t="mes"><b>▤</b>Mês</button><button data-t="mais"><b>⋯</b>Mais</button></nav>
@@ -460,7 +466,7 @@ function avisoVelhos() {
 function avisoConferir() {
   const velhos = avisoVelhos();
   if (!velhos.length) return '';
-  return `<div class="warn tap" onclick="conferir()">🔎 Confira ${velhos.map(([n, d]) => `<b>${esc(n)}</b> (${d} dias)`).join(', ')} com o banco · conferir <button class="btn sm-btn" id="cfBate" onclick="confirmaAviso(event)">Bate ✓</button></div>`;
+  return `<div class="warn tap" onclick="conferir()"><span>🔎 Confira ${velhos.map(([n, d]) => `<b>${esc(n)}</b> (${d} dias)`).join(', ')} com o banco · conferir</span><button class="btn sm-btn" id="cfBate" onclick="confirmaAviso(event)">Bate ✓</button></div>`;
 }
 // item lançado nos 2 meses anteriores e ainda não neste, já passado o dia de costume
 function esquecidos() {
@@ -592,27 +598,28 @@ function vLancar(v) {
   <h2>Entradas e movimentações</h2><div class="chips">${outros.map(i => `<button class="chip alt" onclick="abrirForm(${js(i.n)})">${esc(i.n)}</button>`).join('')}</div>`;
 }
 function abrirForm(n, pre) {
-  const it = item(n); const l = pre || { d: today(), i: n, v: '', p: '', n: 1, o: '' };
+  const it = item(n); const l = pre || { d: today(), i: n, v: '', p: '', n: 1, o: '' }; const p0 = pre && pre.id ? (l.p || it.conta) : null; // lançamento novo: Pago com sempre escolhido na hora
   const g = it.tipo === 'Gasto';
   sheet(`<h2>${esc(n)}</h2>${it.obs ? `<p class="mut sm">${esc(it.obs)}</p>` : ''}
   <label>Valor${it.tipo === 'Ajuste de saldo' ? ' (o que o app mostra)' : ''}</label>
   <input id="fv" class="inp big-inp" inputmode="decimal" placeholder="0,00" value="${l.v !== '' ? String((+l.v).toFixed(2)).replace('.', ',') : ''}">
   <label>Data</label><input id="fd" class="inp" type="date" value="${l.d}">
-  ${g ? `<label>Pago com</label><div class="seg" id="fp">${['C', 'B', 'V'].map(k => `<button data-k="${k}" class="${(l.p || it.conta) === k ? 'on' : ''}">${PAGO[k]}</button>`).join('')}</div>
-  <div id="parc" ${(l.p || it.conta) === 'C' && !it.ass ? '' : 'style="display:none"'}><label>Parcelas</label><input id="fn" class="inp" inputmode="numeric" value="${l.n || 1}"></div>` : ''}
+  ${g ? `<label>Pago com</label><div class="seg" id="fp">${['C', 'B', 'V'].map(k => `<button data-k="${k}" class="${p0 === k ? 'on' : ''}">${PAGO[k]}</button>`).join('')}</div>
+  <div id="parc" ${p0 === 'C' && !it.ass ? '' : 'style="display:none"'}><label>Parcelas</label><input id="fn" class="inp" inputmode="numeric" value="${l.n || 1}"></div>` : ''}
   <label>Observação</label><input id="fo" class="inp" value="${esc(l.o)}" placeholder="opcional">
   <div id="fx" class="mut sm"></div>
   <button class="btn acc full" id="fs">${pre && pre.id ? 'Salvar alteração' : 'Lançar'}</button>
   ${pre && pre.id ? `<button class="btn ghost full danger" id="fdel">Apagar lançamento</button>` : ''}`, b => {
     const fv = $('#fv', b); setTimeout(() => fv.focus(), 250);
-    let p = l.p || it.conta;
-    b.querySelectorAll('#fp button').forEach(x => x.onclick = () => { p = x.dataset.k; b.querySelectorAll('#fp button').forEach(y => y.classList.toggle('on', y === x)); $('#parc', b).style.display = p === 'C' && !it.ass ? '' : 'none'; });
+    let p = p0;
+    b.querySelectorAll('#fp button').forEach(x => x.onclick = () => { p = x.dataset.k; b.querySelectorAll('#fp button').forEach(y => y.classList.toggle('on', y === x)); $('#fp', b).classList.remove('falta'); info(); $('#parc', b).style.display = p === 'C' && !it.ass ? '' : 'none'; });
     const info = () => { const val = parseNum(fv.value), d = $('#fd', b).value; let t = ''; if (g && p === 'C' && d) { const m = fatMesCompra(d), n = +($('#fn', b)?.value || 1); t = `Vai na fatura que vence ${dBR(fatInfo(m).venc)}` + (n > 1 && val ? ` · ${n}x de ${brl(val / n)}` : ''); } if (it.tipo === 'Ajuste de saldo' && val != null && d) { const s = saldos(d)[it.conta]; t = `Planilha calcula ${brl(s)} · diferença ${brl(val - s, true)}`; } $('#fx', b).textContent = t; };
     b.oninput = info; info();
     $('#fs', b).onclick = () => {
       const val = parseNum(fv.value), d = $('#fd', b).value;
       if (val == null || !d) return toast('Preencha valor e data');
       if (d < DB.cfg.inicio) return toast('Data antes do início do controle');
+      if (g && !p) { $('#fp', b).classList.add('falta'); haptic(); return toast('Escolha como pagou'); }
       if (it.tipo === 'Ajuste de saldo') { const o = $('#fo', b).value.trim(); return checaAjuste(it.conta, d, r2(val), pre && pre.id, () => grava({ id: (pre && pre.id) || uid(), d, i: n, v: r2(val), p: '', n: 1, o })); }
       const nl = { id: (pre && pre.id) || uid(), d, i: n, v: r2(val), p: g ? (p === it.conta ? '' : p) : '', n: g && p === 'C' ? Math.max(1, parseInt($('#fn', b).value) || 1) : 1, o: $('#fo', b).value.trim() };
       const dd = (pd(today()) - pd(d)) / 864e5;
@@ -732,7 +739,7 @@ function vMais(v) {
   const bkDias = DB.lastBk ? Math.round((pd(today()) - pd(DB.lastBk)) / 864e5) : null;
   const L = (ic, t, f, sub) => `<div class="li" onclick="${f}"><div class="lic"><span class="ic">${ic}</span><div><b>${t}</b>${sub ? `<div class="mut sm">${sub}</div>` : ''}</div></div><span class="mut">›</span></div>`;
   v.innerHTML = `<h1>Mais</h1>
-  ${bkDias === null || bkDias >= sec().bkDias ? `<div class="warn tap" onclick="backup()">${bkDias === null ? 'Você ainda não fez backup.' : `Último backup há ${bkDias} dias.`} Toque para fazer agora.</div>` : ''}
+  ${bkDias === null || bkDias >= sec().bkDias ? `<div class="bkbar tap" onclick="backup()">${bkDias === null ? 'Sem backup ainda' : `Último backup há ${bkDias} dias`} · <b>fazer agora</b> (toque → Salvar em Arquivos)</div>` : ''}
   <h2>Ferramentas</h2><div class="list">
    ${L('☰', 'Todos os lançamentos', 'vTodos()', DB.lanc.length + ' lançamentos')}
    ${L('✓', 'Conferir com o banco', 'conferir()', 'Compare os saldos com os apps')}
@@ -755,8 +762,9 @@ function vMais(v) {
    ${L('i', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '3.5 (18/12/2026)';
+const VERSAO = '3.6 (18/12/2026)';
 const NOVIDADES = [
+  ['3.6', '18/12/2026', 'Visual padronizado: títulos das abas do mesmo tamanho, janelas sempre da mesma altura, botões pequenos e avisos iguais em todo o app. Pago com agora é sempre escolhido ao lançar.'],
   ['3.5', '18/12/2026', 'Conferir com o banco agora tem botão Confirmar: só compara e marca como conferido ao confirmar (fechar no ✕ não salva). Botão Bate ✓ direto no aviso de conferir.'],
   ['3.4', '18/12/2026', 'Valores borrados ao abrir e ao voltar pro app; gráfico da reserva mês a mês; recibo do mês que fechou (dias 1 a 5); checagem semanal dos dados; parcelas com centavos certos (resto na última); confirmação de data no futuro ou antiga; estorno vinculado à compra.'],
   ['3.3', '18/12/2026', 'Aviso de conferir some quando o saldo bate com o banco (antes só sumia lançando ajuste).'],

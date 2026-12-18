@@ -621,7 +621,8 @@ function abrirForm(n, pre) {
   const g = it.tipo === 'Gasto';
   sheet(`<h2>${esc(n)}</h2>${it.obs ? `<p class="mut sm">${esc(it.obs)}</p>` : ''}
   <label>Valor${it.tipo === 'Ajuste de saldo' ? ' (o que o app mostra)' : ''}</label>
-  <input id="fv" class="inp big-inp" inputmode="decimal" placeholder="0,00" value="${l.v !== '' ? String((+l.v).toFixed(2)).replace('.', ',') : ''}">
+  <input id="fv" class="inp big-inp" inputmode="decimal" placeholder="0,00" value="${l.v !== '' ? String(Math.abs(+l.v).toFixed(2)).replace('.', ',') : ''}">
+  ${g ? `<div class="seg" id="fe"><button data-e="0" class="${+l.v < 0 ? '' : 'on'}">Compra</button><button data-e="1" class="${+l.v < 0 ? 'on' : ''}">Estorno (voltou dinheiro)</button></div>` : ''}
   ${g ? `<label>Pago com</label><div class="seg seg-g" id="fp">${['C', 'B', 'V'].map(k => `<button data-k="${k}" class="${p0 === k ? 'on' : ''}">${PAGO[k]}</button>`).join('')}</div>
   <div id="parc" ${p0 === 'C' && !it.ass ? '' : 'style="display:none"'}><label>Parcelas</label><input id="fn" class="inp" inputmode="numeric" value="${l.n || 1}"></div>` : ''}
   <label>Data</label><input id="fd" class="inp" type="date" value="${l.d}">
@@ -630,17 +631,20 @@ function abrirForm(n, pre) {
   <button class="btn acc full" id="fs">${pre && pre.id ? 'Salvar alteração' : 'Lançar'}</button>
   ${pre && pre.id ? `<button class="btn ghost full danger" id="fdel">Apagar lançamento</button>` : ''}`, b => {
     const fv = $('#fv', b); setTimeout(() => fv.focus(), 250);
+    let est = +l.v < 0;
+    b.querySelectorAll('#fe button').forEach(x => x.onclick = () => { est = x.dataset.e === '1'; b.querySelectorAll('#fe button').forEach(y => y.classList.toggle('on', y === x)); haptic(); });
     let p = p0;
     b.querySelectorAll('#fp button').forEach(x => x.onclick = () => { p = x.dataset.k; b.querySelectorAll('#fp button').forEach(y => y.classList.toggle('on', y === x)); $('#fp', b).classList.remove('falta'); info(); $('#parc', b).style.display = p === 'C' && !it.ass ? '' : 'none'; });
     const info = () => { const val = parseNum(fv.value), d = $('#fd', b).value; let t = ''; if (g && p === 'C' && d) { const m = fatMesCompra(d), n = +($('#fn', b)?.value || 1); t = `Vai na fatura que vence ${dBR(fatInfo(m).venc)}` + (n > 1 && val ? ` · ${n}x de ${brl(val / n)}` : ''); } if (it.tipo === 'Ajuste de saldo' && val != null && d) { const s = saldos(d)[it.conta]; t = `Planilha calcula ${brl(s)} · diferença ${brl(val - s, true)}`; } $('#fx', b).textContent = t; };
     b.oninput = info; info();
     $('#fs', b).onclick = () => {
-      const val = parseNum(fv.value), d = $('#fd', b).value;
+      let val = parseNum(fv.value); const d = $('#fd', b).value;
+      if (g && est && val != null) val = -Math.abs(val);
       if (val == null || !d) return toast('Preencha valor e data');
       if (d < DB.cfg.inicio) return toast('Data antes do início do controle');
       if (g && !p) { $('#fp', b).classList.add('falta'); haptic(); return toast('Escolha como pagou'); }
       if (it.tipo === 'Ajuste de saldo') { const o = $('#fo', b).value.trim(); return checaAjuste(it.conta, d, r2(val), pre && pre.id, () => grava({ id: (pre && pre.id) || uid(), d, i: n, v: r2(val), p: '', n: 1, o })); }
-      const nl = { id: (pre && pre.id) || uid(), d, i: n, v: r2(val), p: g ? (p === it.conta ? '' : p) : '', n: g && p === 'C' ? Math.max(1, parseInt($('#fn', b).value) || 1) : 1, o: $('#fo', b).value.trim() };
+      const nl = { id: (pre && pre.id) || uid(), d, i: n, v: r2(val), p: g ? (p === it.conta ? '' : p) : '', n: g && p === 'C' && val > 0 ? Math.max(1, parseInt($('#fn', b).value) || 1) : 1, o: $('#fo', b).value.trim() };
       const dd = (pd(today()) - pd(d)) / 864e5;
       if (d > today() && !confirm(`A data ${dBR(d)} é no futuro. Está certo?`)) return;
       if (dd > 60 && !(pre && pre.id && pre.d === d) && !confirm(`A data ${dBR(d)} é de mais de 60 dias atrás. Está certo?`)) return;
@@ -781,8 +785,9 @@ function vMais(v) {
    ${L('i', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '3.9 (18/12/2026)';
+const VERSAO = '4.0 (18/12/2026)';
 const NOVIDADES = [
+  ['4.0', '18/12/2026', 'Botão Estorno no lançamento (o teclado do iPhone não tem sinal de menos). O app não abre mais com os valores ocultos: só esconde se você tocar no olho.'],
   ['3.9', '18/12/2026', 'Visual novo: centavos menores nos valores grandes; gráfico do balanço mais limpo; VA e fatura num bloco só; mais espaço no Resumo; dicas de deslizar só nas primeiras vezes e explicações no ⓘ; fechar janelas puxando para baixo; Lançar com os 6 mais usados em destaque e o resto em grupos; Pago com logo abaixo do valor; botões maiores.'],
   ['3.8', '18/12/2026', 'No Resumo, o VA fica acima da fatura.'],
   ['3.7', '18/12/2026', 'VA saiu do carrossel e virou uma linha simples abaixo da fatura no Resumo.'],
@@ -1347,7 +1352,7 @@ async function pinKey(k) {
   } finally { busy = false; pinFirst = pinMode === 'confirm' ? pinFirst : ''; }
 }
 function migra() { if (DB && !DB.cfg.nomes) { DB.cfg.nomes = { ...NOMES0 }; if (DB.cfg.nome === undefined) DB.cfg.nome = ''; save(); } }
-function abrir() { zera(); ANIM = true; if (DB && DB.cfg) sec().disc = true; try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } migra(); $('#lock').classList.remove('on'); $('#pinMsg').textContent = ''; pinBuf = ''; mexeu(); render(); }
+function abrir() { zera(); ANIM = true; try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } migra(); $('#lock').classList.remove('on'); $('#pinMsg').textContent = ''; pinBuf = ''; mexeu(); render(); }
 async function trocarPin() {
   closeSheet();
   sheet(`<h2>Trocar PIN</h2><label>PIN atual</label><input id="p0" class="inp" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
@@ -1371,7 +1376,7 @@ function mexeu() { clearTimeout(idleT); if (KEYC && DB) idleT = setTimeout(lock,
 ['touchstart', 'keydown', 'click'].forEach(e => document.addEventListener(e, mexeu, { passive: true }));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = Date.now(); document.body.classList.add('priv'); }
-  else { document.body.classList.remove('priv'); if (KEYC && DB && Date.now() - hiddenAt >= sec().awayMin * 60000) lock(); else if (KEYC && DB && Date.now() - hiddenAt > 3000 && !sec().disc) { sec().disc = true; save(); render(); } }
+  else { document.body.classList.remove('priv'); if (KEYC && DB && Date.now() - hiddenAt >= sec().awayMin * 60000) lock(); }
 });
 window.addEventListener('pagehide', () => document.body.classList.add('priv'));
 window.addEventListener('pageshow', () => document.body.classList.remove('priv'));

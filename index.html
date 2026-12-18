@@ -422,8 +422,8 @@ function vResumo(v) {
     <div class="cc"><div class="lb">${esc(CONTAS.R)}</div><div class="big">${brl(s.R)}</div>${graficoRes()}<div class="mut sm" style="margin-top:8px">${pct}% da meta de ${brl(DB.cfg.metaRes)}</div></div>
   </div>
   <div class="dots" id="cdots"><i class="on"></i><i></i></div>
-  <div class="fbox tap" onclick="VIEWF=${fa.m};go('fatura')"><div><div class="lb" style="margin:0">Fatura · vence ${dShort(fa.info.venc)}</div><div class="mut sm">fecha ${dShort(fa.info.fech)}</div></div><div class="fv"><b>${brl(fa.suaCobrada)}</b><span class="mut">›</span></div></div>
   <div class="fbox tap" id="vabox" onclick="vTodosConta('V', DB.cfg.inicio)"><div><div class="lb" style="margin:0">${esc(CONTAS.V)}</div><div class="mut sm">gastos em ${MESESF[m % 12]}: ${brl(M.va)}</div></div><div class="fv"><b>${brl(s.V)}</b><span class="mut">›</span></div></div>
+  <div class="fbox tap" onclick="VIEWF=${fa.m};go('fatura')"><div><div class="lb" style="margin:0">Fatura · vence ${dShort(fa.info.venc)}</div><div class="mut sm">fecha ${dShort(fa.info.fech)}</div></div><div class="fv"><b>${brl(fa.suaCobrada)}</b><span class="mut">›</span></div></div>
   ${fatPendentes().map(f => `<div class="warn ${f.info.venc < today() ? 'atras' : ''} tap" onclick="VIEWF=${f.m};go('fatura')">${f.info.venc < today() ? `⚠ Fatura de ${dShort(f.info.venc)} venceu: falta lançar o pagamento de ${brl(f.total - f.pago)}` : `Fatura de ${dShort(f.info.venc)} fechada: falta pagar ${brl(f.total - f.pago)}`}</div>`).join('')}
   ${(() => { const cats = Object.entries(M.cat).sort((x, y) => y[1] - x[1]); if (!cats.length) return ''; const top = cats.slice(0, 4), mx = top[0][1]; return `<div class="card tap" onclick="VIEWM=${m};go('mes')"><div class="kv" style="padding-top:0"><span>Onde mais gastou em ${MESESF[m % 12]}</span><span class="mut">›</span></div>${top.map(([k, x]) => `<div class="hb2"><div class="kv"><span>${esc(k)}</span><b>${brl(x)}</b></div><div class="bar sm"><i style="width:${x / mx * 100}%"></i></div></div>`).join('')}${cats.length > 4 ? `<div class="mut sm">+ ${cats.length - 4} categorias · ver no Mês ›</div>` : ''}</div>`; })()}
   <h2>Últimos lançamentos</h2>${listaL(ult)}
@@ -762,8 +762,9 @@ function vMais(v) {
    ${L('i', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '3.7 (18/12/2026)';
+const VERSAO = '3.8 (18/12/2026)';
 const NOVIDADES = [
+  ['3.8', '18/12/2026', 'No Resumo, o VA fica acima da fatura.'],
   ['3.7', '18/12/2026', 'VA saiu do carrossel e virou uma linha simples abaixo da fatura no Resumo.'],
   ['3.6', '18/12/2026', 'Visual padronizado: títulos das abas do mesmo tamanho, janelas sempre da mesma altura, botões pequenos e avisos iguais em todo o app. Pago com agora é sempre escolhido ao lançar.'],
   ['3.5', '18/12/2026', 'Conferir com o banco agora tem botão Confirmar: só compara e marca como conferido ao confirmar (fechar no ✕ não salva). Botão Bate ✓ direto no aviso de conferir.'],

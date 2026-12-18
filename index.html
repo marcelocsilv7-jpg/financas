@@ -169,6 +169,28 @@ h1,.nav2 h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.5px}
 .top6{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chip.big-chip{padding:18px 12px;font-size:16px;font-weight:600;text-align:center}
 .seg-g button{min-height:50px;font-size:16px}
 #sheetX,.nav2 button{width:44px;height:44px}.eye{min-width:44px;min-height:44px}
+/* 4.2 tela Aparência */
+.apv{position:sticky;top:-14px;z-index:2;margin:6px -4px 8px;padding:10px 4px 8px;background:var(--sheetbg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.apv-tela{position:relative;max-width:260px;margin:0 auto;height:214px;border-radius:22px;overflow:hidden;background:var(--bg);border:1px solid var(--ln);padding:12px 12px 0;font-size:11px;color:var(--tx)}
+.apv-h{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:6px}.apv-h span{color:var(--acc2)}
+.apv-card,.apv-cc{background:var(--c1);border:1px solid var(--ln);border-radius:14px;padding:8px 10px}
+body.reto .apv-card,body.reto .apv-cc,body.reto .apv-tela{border-radius:6px}
+.apv-card .big{font-size:22px;margin:2px 0}.apv-card .lb,.apv-cc .lb{font-size:9px;margin:0}
+.apv-bar{height:5px;background:var(--c2);border-radius:5px;overflow:hidden}.apv-bar i{display:block;width:62%;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.apv-row{display:flex;gap:6px;margin-top:6px}.apv-cc{flex:1}.apv-cc b{font-size:13px}
+.apv-cc{position:relative;z-index:1}.apv-row::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(90deg,var(--acc),#f59e0b,#10b981);opacity:.9;z-index:0}
+.apv-nav{position:absolute;left:0;right:0;bottom:0;height:42px;display:flex;align-items:center;justify-content:space-around;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--ln);z-index:1;color:var(--mu);font-style:normal}
+.apv-nav i{font-style:normal}.apv-nav b{background:var(--acc);color:#fff;width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.tms button,.aas button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;min-height:0}
+.tm{display:block;width:44px;height:30px;border-radius:7px;border:1px solid var(--ln);padding:4px;position:relative;overflow:hidden}
+.tm>i{display:block;height:100%;border-radius:4px;border:1px solid;padding:3px}.tm>i>i{display:block;height:3px;border-radius:2px;margin-bottom:3px;width:70%}.tm>i>i+i{width:40%}
+.tm-auto{display:flex;padding:0}.tm-auto>.tm{width:50%;height:100%;border:0;border-radius:0}
+.aa{display:block;line-height:1;font-weight:700}.aaP{font-size:14px}.aaM{font-size:18px}.aaG{font-size:22px}
+.prontos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
+.prontos button{border:2px solid;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;align-items:stretch;font:600 13px inherit;font-family:inherit;text-align:left}
+.prontos button.on{outline:2px solid var(--acc2);outline-offset:2px}
+.prontos button>i{display:block;height:26px;border-radius:7px;border:1px solid;padding:5px}.prontos button>i>i{display:block;height:6px;width:55%;border-radius:3px}
+body.reto .prontos button{border-radius:6px}
 </style></head><body>
 <div id="ptr"></div><div id="view"></div>
 <nav><button data-t="resumo" class="on"><b>◉</b>Resumo</button><button data-t="fatura"><b>▭</b>Fatura</button><button data-t="lancar" class="plus"><b>+</b></button><button data-t="mes"><b>▤</b>Mês</button><button data-t="mais"><b>⋯</b>Mais</button></nav>
@@ -201,24 +223,40 @@ function apAplicar(ap) {
 }
 apAplicar();
 try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (apLer().tema === 'auto') apAplicar(); }); } catch (e) { }
+// 4.2: Aparência com prévia ao vivo, temas em miniatura, transparência em 3 níveis, "Aa" no tamanho do texto e seções
+const VIDROS = [['Vidro', 70], ['Leve', 85], ['Sólido', 100]];
+const PRONTOS = [['Roxo noite', 'escuro', '#5b4fe0'], ['Grafite', 'preto', '#6b7280'], ['Oceano', 'escuro', '#2f6fed'], ['Verde', 'escuro', '#16a36a'], ['Pôr do sol', 'preto', '#e8730c'], ['Claro suave', 'claro', '#5b4fe0']];
 function cfgAparencia() {
   const ap = apLer(), salva = () => { localStorage.setItem(AP_KEY, JSON.stringify(ap)); apAplicar(ap); };
+  const mini = k => { const T = k === 'auto' ? null : TEMAS[k]; return T ? `<i class="tm" style="background:${T.bg}"><i style="background:${T.c1};border-color:${T.ln}"><i style="background:${T.tx}"></i><i style="background:var(--acc)"></i></i></i>` : `<i class="tm tm-auto"><i class="tm" style="background:${TEMAS.claro.bg}"><i style="background:${TEMAS.claro.c1};border-color:${TEMAS.claro.ln}"><i style="background:${TEMAS.claro.tx}"></i><i style="background:var(--acc)"></i></i></i><i class="tm" style="background:${TEMAS.escuro.bg}"><i style="background:${TEMAS.escuro.c1};border-color:${TEMAS.escuro.ln}"><i style="background:${TEMAS.escuro.tx}"></i><i style="background:var(--acc)"></i></i></i></i>`; };
+  const vNiv = () => VIDROS.reduce((a, v) => Math.abs(v[1] - ap.vidro) < Math.abs(a[1] - ap.vidro) ? v : a)[1];
   sheet(`${voltar}<h2>Aparência</h2>
-  <div class="prev"><div class="pv"><div class="lb">Prévia</div><b>R$ 1.234,56</b> <span class="pos sm">+R$ 50,00</span></div><button class="btn acc" style="margin:0;flex:0 0 auto;padding:14px 18px">+ Lançar</button></div>
-  <label>Tema</label>${opt('at', ['escuro', 'preto', 'claro', 'auto'], ap.tema, x => ({ escuro: 'Escuro', preto: 'Preto', claro: 'Claro', auto: 'Auto' })[x])}
+  <div class="apv" aria-hidden="true"><div class="apv-tela"><div class="apv-h">Olá <span>◉</span></div>
+    <div class="apv-card"><div class="lb">Balanço do mês</div><div class="big">R$ 1.234<small class="ct">,56</small></div><div class="apv-bar"><i></i></div></div>
+    <div class="apv-row"><div class="apv-cc"><div class="lb">Conta</div><b>R$ 980,00</b></div><div class="apv-cc"><div class="lb">Reserva</div><b class="pos">+R$ 50,00</b></div></div>
+    <div class="apv-nav"><i>◉</i><i>▭</i><b>+</b><i>▤</i><i>⋯</i></div></div><div class="mut sm" style="text-align:center;margin-top:6px">Prévia: muda na hora</div></div>
+  <h2>Cores</h2>
+  <label>Temas prontos</label><div class="prontos">${PRONTOS.map(([n, t, c]) => { const T = TEMAS[t]; return `<button data-t="${t}" data-c="${c}" class="${ap.tema === t && ap.cor.toLowerCase() === c ? 'on' : ''}" style="background:${T.bg};color:${T.tx};border-color:${T.ln}"><i style="background:${T.c1};border-color:${T.ln}"><i style="background:${c}"></i></i><span>${n}</span></button>`; }).join('')}</div>
+  <p class="mut sm">Um toque escolhe tema e cor juntos. Dá para ajustar abaixo.</p>
+  <label>Tema</label><div class="seg tms" id="at">${['escuro', 'preto', 'claro', 'auto'].map(x => `<button data-v="${x}" class="${x === ap.tema ? 'on' : ''}">${mini(x)}<span>${({ escuro: 'Escuro', preto: 'Preto', claro: 'Claro', auto: 'Auto' })[x]}</span></button>`).join('')}</div>
   <p class="mut sm">Preto economiza bateria na tela do iPhone. Auto segue o modo claro/escuro do iPhone.</p>
   <label>Cor de destaque</label><div class="sw">${CORES.map(([n, c]) => `<button data-c="${c}" title="${n}" aria-label="${n}" style="background:${c}" class="${ap.cor.toLowerCase() === c ? 'on' : ''}"></button>`).join('')}<label title="Escolher outra cor">＋<input type="color" id="ac" value="${ap.cor}"></label></div>
-  <label>Transparência da barra e das janelas: <b id="avt">${ap.vidro}%</b></label><input type="range" id="av" min="60" max="100" step="2" value="${ap.vidro}">
-  <p class="mut sm">Menos = mais efeito de vidro. 100% = sólido.</p>
+  <h2>Estilo</h2>
+  <label>Transparência da barra e das janelas</label>${opt('av', VIDROS.map(v => v[1]), vNiv(), x => VIDROS.find(v => v[1] == x)[0])}
+  <p class="mut sm">Veja na barra de baixo da prévia. Vidro deixa ver o que está atrás; Sólido não.</p>
   <label>Cantos</label>${opt('acn', ['arred', 'reto'], ap.cantos, x => x === 'arred' ? 'Arredondados' : 'Retos')}
-  <label>Tamanho do texto</label>${opt('atx', ['P', 'M', 'G'], ap.texto, x => ({ P: 'Pequeno', M: 'Médio', G: 'Grande' })[x])}
+  <h2>Texto</h2>
+  <label>Tamanho do texto</label><div class="seg aas" id="atx">${['P', 'M', 'G'].map(x => `<button data-v="${x}" class="${x === ap.texto ? 'on' : ''}"><b class="aa aa${x}">Aa</b><span>${({ P: 'Pequeno', M: 'Médio', G: 'Grande' })[x]}</span></button>`).join('')}</div>
   <button class="btn ghost full" id="arst" style="margin-top:18px">Restaurar padrão</button>`, b => {
+    const marcaPronto = () => b.querySelectorAll('.prontos button').forEach(y => y.classList.toggle('on', y.dataset.t === ap.tema && y.dataset.c === ap.cor.toLowerCase()));
+    b.querySelectorAll('.prontos button').forEach(x => x.onclick = () => { ap.tema = x.dataset.t; ap.cor = x.dataset.c; salva(); haptic(); b.querySelectorAll('#at button').forEach(y => y.classList.toggle('on', y.dataset.v === ap.tema)); b.querySelectorAll('.sw button').forEach(y => y.classList.toggle('on', y.dataset.c === ap.cor)); $('#ac', b).value = ap.cor; marcaPronto(); });
+    b.addEventListener('click', marcaPronto);
     bindSeg(b, 'at', x => { ap.tema = x; salva(); });
+    bindSeg(b, 'av', x => { ap.vidro = +x; salva(); });
     bindSeg(b, 'acn', x => { ap.cantos = x; salva(); });
     bindSeg(b, 'atx', x => { ap.texto = x; salva(); });
     b.querySelectorAll('.sw button').forEach(x => x.onclick = () => { ap.cor = x.dataset.c; salva(); b.querySelectorAll('.sw button').forEach(y => y.classList.toggle('on', y === x)); $('#ac', b).value = ap.cor; });
     $('#ac', b).oninput = e => { ap.cor = e.target.value; salva(); b.querySelectorAll('.sw button').forEach(y => y.classList.remove('on')); };
-    $('#av', b).oninput = e => { ap.vidro = +e.target.value; $('#avt', b).textContent = ap.vidro + '%'; salva(); };
     $('#arst', b).onclick = () => { localStorage.removeItem(AP_KEY); apAplicar(); cfgAparencia(); toast('Aparência padrão ✓'); };
   });
 }
@@ -786,8 +824,9 @@ function vMais(v) {
    ${L('i', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '4.1 (18/12/2026)';
+const VERSAO = '4.2 (18/12/2026)';
 const NOVIDADES = [
+  ['4.2', '18/12/2026', 'Aparência nova: prévia do app que muda na hora, temas prontos (Roxo noite, Grafite, Oceano, Verde, Pôr do sol, Claro suave), temas em miniatura, transparência em 3 níveis (Vidro, Leve, Sólido), tamanho do texto com Aa e tudo organizado em Cores, Estilo e Texto.'],
   ['4.1', '18/12/2026', 'Gráfico da reserva em colunas, mês a mês (últimos 6 meses), com o valor em cima de cada coluna e o mês atual em destaque.'],
   ['4.0', '18/12/2026', 'Botão Estorno no lançamento (o teclado do iPhone não tem sinal de menos). O app não abre mais com os valores ocultos: só esconde se você tocar no olho.'],
   ['3.9', '18/12/2026', 'Visual novo: centavos menores nos valores grandes; gráfico do balanço mais limpo; VA e fatura num bloco só; mais espaço no Resumo; dicas de deslizar só nas primeiras vezes e explicações no ⓘ; fechar janelas puxando para baixo; Lançar com os 6 mais usados em destaque e o resto em grupos; Pago com logo abaixo do valor; botões maiores.'],

@@ -452,11 +452,15 @@ function checaIntegridade() {
   const ult = (DB.cfg.integ || {}).d; if (ult && (pd(today()) - pd(ult)) / 864e5 < 7) return (DB.cfg.integ.p || []);
   const p = integridade(); DB.cfg.integ = { d: today(), p }; save(); return p;
 }
-function avisoConferir() {
+function avisoVelhos() {
   const t = today(), velhos = [];
-  for (const k of ['B', 'V', 'R']) { const a = valid().filter(l => item(l.i).tipo === 'Ajuste de saldo' && item(l.i).conta === k).pop(); const conf = (DB.cfg.conf || {})[k]; let d = a ? a.d : DB.cfg.inicio; if (conf && conf > d) d = conf; const dias = Math.round((pd(t) - pd(d)) / 864e5); if (dias >= 7) velhos.push([CONTAS[k], dias]); }
+  for (const k of ['B', 'V', 'R']) { const a = valid().filter(l => item(l.i).tipo === 'Ajuste de saldo' && item(l.i).conta === k).pop(); const conf = (DB.cfg.conf || {})[k]; let d = a ? a.d : DB.cfg.inicio; if (conf && conf > d) d = conf; const dias = Math.round((pd(t) - pd(d)) / 864e5); if (dias >= 7) velhos.push([CONTAS[k], dias, k]); }
+  return velhos;
+}
+function avisoConferir() {
+  const velhos = avisoVelhos();
   if (!velhos.length) return '';
-  return `<div class="warn tap" onclick="conferir()">🔎 Confira ${velhos.map(([n, d]) => `<b>${esc(n)}</b> (${d} dias)`).join(', ')} com o banco · conferir</div>`;
+  return `<div class="warn tap" onclick="conferir()">🔎 Confira ${velhos.map(([n, d]) => `<b>${esc(n)}</b> (${d} dias)`).join(', ')} com o banco · conferir <button class="btn sm-btn" id="cfBate" onclick="confirmaAviso(event)">Bate ✓</button></div>`;
 }
 // item lançado nos 2 meses anteriores e ainda não neste, já passado o dia de costume
 function esquecidos() {
@@ -751,8 +755,9 @@ function vMais(v) {
    ${L('i', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '3.4 (18/12/2026)';
+const VERSAO = '3.5 (18/12/2026)';
 const NOVIDADES = [
+  ['3.5', '18/12/2026', 'Conferir com o banco agora tem botão Confirmar: só compara e marca como conferido ao confirmar (fechar no ✕ não salva). Botão Bate ✓ direto no aviso de conferir.'],
   ['3.4', '18/12/2026', 'Valores borrados ao abrir e ao voltar pro app; gráfico da reserva mês a mês; recibo do mês que fechou (dias 1 a 5); checagem semanal dos dados; parcelas com centavos certos (resto na última); confirmação de data no futuro ou antiga; estorno vinculado à compra.'],
   ['3.3', '18/12/2026', 'Aviso de conferir some quando o saldo bate com o banco (antes só sumia lançando ajuste).'],
   ['3.2', '18/12/2026', 'Números contam ao abrir; tela do PIN nova; vibração; puxar para atualizar e tocar na aba para subir; desfazer ao apagar; aviso para conferir saldos parados há 7 dias; aviso de lançamento esquecido (com ✕ para não lembrar no mês); conferir a fatura com o banco na aba Fatura; aviso de valor fora do normal; leitor aprende loja e forma de pagamento e funciona sem internet; app mais rápido com muitos dados.'],
@@ -884,18 +889,31 @@ function cfgSobre() {
 function conferir() {
   const s = saldos(today()), fa = fatura(fatAberta());
   const rows = [['B', CONTAS.B, s.B], ['V', CONTAS.V, s.V], ['R', CONTAS.R, s.R]];
-  sheet(`<h2>Conferir com o banco</h2><p class="mut sm">Digite o que cada app mostra agora.</p>
+  sheet(`<h2>Conferir com o banco</h2><p class="mut sm">Digite o que cada app mostra agora e toque em Confirmar. Deixe em branco o que não for conferir.</p>
    ${rows.map(([k, n, x]) => `<label>${esc(n)} · aqui: ${brl(x)}</label><input class="inp cf" data-k="${k}" data-x="${x}" inputmode="decimal" placeholder="valor no app"><div class="mut sm" id="r${k}"></div>`).join('')}
-   <label>Fatura aberta (${esc(CONTAS.C)}) · aqui: ${brl(fa.total)}</label><input class="inp cf" data-k="F" data-x="${fa.total}" inputmode="decimal" placeholder="total da fatura no app"><div class="mut sm" id="rF"></div>`, b => {
-    b.querySelectorAll('.cf').forEach(i => i.oninput = () => {
-      const k = i.dataset.k, x = +i.dataset.x, val = parseNum(i.value), o = $('#r' + k, b);
-      if (val == null) return o.innerHTML = '';
-      const d = r2(val - x);
-      if (Math.abs(d) < 0.005) { o.innerHTML = '<span class="pos">✓ bate</span>'; if (k !== 'F') { (DB.cfg.conf || (DB.cfg.conf = {}))[k] = today(); save(); haptic(); REDRAW = true; } }
-      else if (k === 'F') o.innerHTML = `<span class="neg">Diferença ${brl(d, true)}</span> · confira lançamentos de cartão faltando ou estornos.`;
-      else o.innerHTML = `<span class="neg">Diferença ${brl(d, true)}</span> <button class="btn sm-btn" onclick="ajustarConta(${js(k)},${+val})">Lançar ajuste</button>`;
-    });
+   <label>Fatura aberta (${esc(CONTAS.C)}) · aqui: ${brl(fa.total)}</label><input class="inp cf" data-k="F" data-x="${fa.total}" inputmode="decimal" placeholder="total da fatura no app"><div class="mut sm" id="rF"></div>
+   <button class="btn acc full" id="cfOk">Confirmar</button>`, b => {
+    b.querySelectorAll('.cf').forEach(i => i.oninput = () => { $('#r' + i.dataset.k, b).innerHTML = ''; });
+    $('#cfOk', b).onclick = () => {
+      let n = 0, ok = 0, marcou = false;
+      b.querySelectorAll('.cf').forEach(i => {
+        const k = i.dataset.k, x = +i.dataset.x, val = parseNum(i.value), o = $('#r' + k, b);
+        if (val == null) return o.innerHTML = '';
+        n++; const d = r2(val - x);
+        if (Math.abs(d) < 0.005) { ok++; o.innerHTML = '<span class="pos">✓ bate</span>'; if (k !== 'F') { (DB.cfg.conf || (DB.cfg.conf = {}))[k] = today(); marcou = true; } }
+        else if (k === 'F') o.innerHTML = `<span class="neg">Diferença ${brl(d, true)}</span> · confira lançamentos de cartão faltando ou estornos.`;
+        else o.innerHTML = `<span class="neg">Diferença ${brl(d, true)}</span> <button class="btn sm-btn" onclick="ajustarConta(${js(k)},${+val})">Lançar ajuste</button>`;
+      });
+      if (!n) return toast('Digite pelo menos um valor');
+      if (marcou) { save(); REDRAW = true; }
+      haptic();
+      if (ok === n) { closeSheet(); render(); toast('Conferido ✓'); }
+    };
   });
+}
+function confirmaAviso(ev) {
+  ev.stopPropagation(); const c = DB.cfg.conf || (DB.cfg.conf = {});
+  avisoVelhos().forEach(([, , k]) => c[k] = today()); save(); haptic(); render(); toast('Conferido ✓');
 }
 function saldoSem(conta, d, semId) { const i = DB.lanc.findIndex(x => x.id === semId); const tir = i >= 0 ? DB.lanc.splice(i, 1)[0] : null; zera(); try { return saldos(d)[conta]; } finally { if (tir) DB.lanc.splice(i, 0, tir); zera(); } }
 function difAjuste(l) { const it = item(l.i); return r2(+l.v - saldoSem(it.conta, l.d, l.id)); }

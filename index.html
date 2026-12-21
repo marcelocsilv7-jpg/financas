@@ -824,8 +824,9 @@ function vMais(v) {
    ${L('i', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '4.2 (18/12/2026)';
+const VERSAO = '4.3 (21/12/2026)';
 const NOVIDADES = [
+  ['4.3', '21/12/2026', 'Itens e descrições acompanham o nome das contas: Resgate do…, Guardar no…, Ajuste: saldo do… e qualquer descrição com o nome antigo mudam sozinhos quando você renomeia uma conta em Contas e nomes. Lançamentos antigos acompanham.'],
   ['4.2', '18/12/2026', 'Aparência nova: prévia do app que muda na hora, temas prontos (Roxo noite, Grafite, Oceano, Verde, Pôr do sol, Claro suave), temas em miniatura, transparência em 3 níveis (Vidro, Leve, Sólido), tamanho do texto com Aa e tudo organizado em Cores, Estilo e Texto.'],
   ['4.1', '18/12/2026', 'Gráfico da reserva em colunas, mês a mês (últimos 6 meses), com o valor em cima de cada coluna e o mês atual em destaque.'],
   ['4.0', '18/12/2026', 'Botão Estorno no lançamento (o teclado do iPhone não tem sinal de menos). O app não abre mais com os valores ocultos: só esconde se você tocar no olho.'],
@@ -932,7 +933,9 @@ function cfgContas() {
 `, b => {
     $('#sv', b).onclick = () => {
       c.nome = $('#cn', b).value.trim().slice(0, 30);
-      c.nomes = {}; ['B', 'V', 'R', 'C'].forEach(k => c.nomes[k] = ($('#n' + k, b).value.trim() || NOMES0[k]).slice(0, 30)); save(); closeSheet(); render(); toast('Salvo ✓');
+      const antes = { ...NOMES0, ...(c.nomes || {}) }; c.nomes = {}; ['B', 'V', 'R', 'C'].forEach(k => c.nomes[k] = ($('#n' + k, b).value.trim() || NOMES0[k]).slice(0, 30));
+      const mud = {}; ['B', 'V', 'R', 'C'].forEach(k => { if (antes[k] !== c.nomes[k]) mud[k] = antes[k]; }); sincNomes(mud);
+      save(); closeSheet(); render(); toast(Object.keys(mud).length ? 'Salvo ✓ Itens e descrições atualizados' : 'Salvo ✓');
     };
   });
 }
@@ -1392,7 +1395,34 @@ async function pinKey(k) {
     }
   } finally { busy = false; pinFirst = pinMode === 'confirm' ? pinFirst : ''; }
 }
-function migra() { if (DB && !DB.cfg.nomes) { DB.cfg.nomes = { ...NOMES0 }; if (DB.cfg.nome === undefined) DB.cfg.nome = ''; save(); } }
+// 4.3: itens e descrições acompanham o nome das contas (tudo calculado a partir dos nomes que você digitou; nada fixo no código)
+function trocaPalavra(txt, de, para) {
+  if (!txt || !de || de === para) return txt;
+  const re = new RegExp('(?<![\\p{L}\\d])' + de.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\d])', 'gu');
+  return para.includes(de) ? txt.split(para).map(t => t.replace(re, para)).join(para) : txt.replace(re, para);
+}
+function renomeiaItem(de, para) {
+  if (de === para) return; const it = DB.items.find(i => i.n === de); if (!it || DB.items.some(i => i.n === para)) return;
+  it.n = para; DB.lanc.forEach(l => { if (l.i === de) l.i = para; });
+  Object.keys(DB.learn || {}).forEach(x => { if (DB.learn[x] === de) DB.learn[x] = para; });
+  const dp = DB.cfg.dispensa || {}; Object.keys(dp).forEach(k => { const [m, n] = k.split('|'); if (n === de) { dp[m + '|' + para] = dp[k]; delete dp[k]; } });
+}
+const nomeFixo = it => it.tipo === 'Ajuste de saldo' ? 'Ajuste: saldo do ' + CONTAS[it.conta] : it.tipo === 'Resgate da reserva' ? 'Resgate do ' + CONTAS.R : /^Guardar/.test(it.tipo) ? 'Guardar no ' + CONTAS.R : null;
+function sincNomes(antigos) { // antigos = { B: 'nome velho', ... } (o que mudou)
+  for (const k in antigos) { const de = antigos[k], para = CONTAS[k]; if (!de || de === para) continue;
+    DB.items.forEach(it => { if (!nomeFixo(it)) renomeiaItem(it.n, trocaPalavra(it.n, de, para)); it.obs = trocaPalavra(it.obs, de, para); }); }
+  DB.items.forEach(it => { const f = nomeFixo(it); if (f) renomeiaItem(it.n, f); });
+  zera();
+}
+// nomes antigos que ainda aparecem nos itens de ajuste/resgate (para quem já tinha renomeado as contas antes da 4.3)
+function nomesVelhos() {
+  const o = {}; DB.items.forEach(it => { let m;
+    if (it.tipo === 'Ajuste de saldo' && (m = /^Ajuste: saldo d[oa] (.+)$/.exec(it.n)) && m[1] !== CONTAS[it.conta]) o[it.conta] = m[1];
+    if (it.tipo === 'Resgate da reserva' && (m = /^Resgate d[oa] (.+)$/.exec(it.n)) && m[1] !== CONTAS.R) o.R = o.R || m[1]; });
+  return o;
+}
+function migra() { if (DB && !DB.cfg.nomes) { DB.cfg.nomes = { ...NOMES0 }; if (DB.cfg.nome === undefined) DB.cfg.nome = ''; save(); }
+  if (DB && !DB.cfg.sincNomes) { sincNomes(nomesVelhos()); DB.cfg.sincNomes = 1; save(); } }
 function abrir() { zera(); ANIM = true; try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } migra(); $('#lock').classList.remove('on'); $('#pinMsg').textContent = ''; pinBuf = ''; mexeu(); render(); }
 async function trocarPin() {
   closeSheet();

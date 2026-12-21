@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Finanças">
 <meta name="theme-color" content="#0b0b12"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
 <title>Finanças</title>
+<script>/* 4.5: pinta o fundo com a cor do tema antes de tudo (sem clarão ao abrir) */try{var a=JSON.parse(localStorage.getItem('fin_aparencia')||'{}'),t=a.tema||'escuro';if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'claro':'escuro';var c={escuro:'#0b0b12',preto:'#000000',claro:'#f3f3f7'}[t]||'#0b0b12';document.documentElement.style.background=c;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=c}catch(e){}</script>
 <style>
 :root{--bg:#0b0b12;--c1:#15151f;--c2:#1e1e2b;--ln:#2a2a3a;--tx:#ececf3;--mu:#8b8ba0;--acc:#5b4fe0;--acc2:#7d73ff;--pos:#4ade80;--neg:#f87171;--terc:#f5a524}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -191,7 +192,8 @@ body.reto .apv-card,body.reto .apv-cc,body.reto .apv-tela{border-radius:6px}
 .prontos button.on{outline:2px solid var(--acc2);outline-offset:2px}
 .prontos button>i{display:block;height:26px;border-radius:7px;border:1px solid;padding:5px}.prontos button>i>i{display:block;height:6px;width:55%;border-radius:3px}
 body.reto .prontos button{border-radius:6px}
-.gnr{align-items:center}.gnr .seg{flex:0 0 96px;margin:4px 0}.gnr .seg button{padding:8px 0}
+.frs{display:flex;flex-direction:column;gap:8px;margin:6px 0}.frs button{background:var(--c1);border:1px solid var(--ln);color:var(--tx);border-radius:14px;padding:13px 14px;text-align:left;font:500 15px inherit;font-family:inherit;display:flex;flex-direction:column;gap:2px}.frs button.on{border-color:var(--acc2);background:color-mix(in srgb,var(--acc) 22%,var(--c1))}.frs button.on::after{content:"✓";position:absolute;right:28px;color:var(--acc2)}.frs button{position:relative}
+#vnova{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:30;background:var(--acc);color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 </style></head><body>
 <div id="ptr"></div><div id="view"></div>
 <nav><button data-t="resumo" class="on"><b>◉</b>Resumo</button><button data-t="fatura"><b>▭</b>Fatura</button><button data-t="lancar" class="plus"><b>+</b></button><button data-t="mes"><b>▤</b>Mês</button><button data-t="mais"><b>⋯</b>Mais</button></nav>
@@ -204,9 +206,9 @@ body.reto .prontos button{border-radius:6px}
 const AP_KEY = 'fin_aparencia', AP0 = { tema: 'escuro', cor: '#5b4fe0', vidro: 92, cantos: 'arred', texto: 'M' };
 const CORES = [['Índigo', '#5b4fe0'], ['Azul', '#2f6fed'], ['Roxo', '#8b3fd9'], ['Verde', '#16a36a'], ['Laranja', '#e8730c'], ['Rosa', '#db2f7c'], ['Vermelho', '#d93636'], ['Grafite', '#6b7280']];
 const TEMAS = {
-  escuro: { bg: '#0b0b12', c1: '#15151f', c2: '#1e1e2b', ln: '#2a2a3a', tx: '#ececf3', mu: '#8b8ba0', pos: '#4ade80', neg: '#f87171', tercbg: '#1f1808', warnbg: '#2a1f0b', warnln: '#5a4210', warntx: '#fbbf24', claro: false },
-  preto: { bg: '#000000', c1: '#0d0d11', c2: '#17171d', ln: '#25252e', tx: '#f2f2f5', mu: '#8a8a99', pos: '#4ade80', neg: '#f87171', tercbg: '#1a1406', warnbg: '#1f1706', warnln: '#4d380c', warntx: '#fbbf24', claro: false },
-  claro: { bg: '#f3f3f7', c1: '#ffffff', c2: '#ebebf1', ln: '#dadae3', tx: '#15151d', mu: '#6a6a7c', pos: '#15803d', neg: '#dc2626', tercbg: '#fff6e5', warnbg: '#fff4dc', warnln: '#f0cf8a', warntx: '#8a5a00', claro: true }
+  escuro: { bg: '#0b0b12', c1: '#15151f', c2: '#1e1e2b', ln: '#2a2a3a', tx: '#ececf3', mu: '#8b8ba0', pos: '#4ade80', neg: '#f87171', terc: '#f5a524', tercbg: '#1f1808', warnbg: '#2a1f0b', warnln: '#5a4210', warntx: '#fbbf24', claro: false },
+  preto: { bg: '#000000', c1: '#0d0d11', c2: '#17171d', ln: '#25252e', tx: '#f2f2f5', mu: '#8a8a99', pos: '#4ade80', neg: '#f87171', terc: '#f5a524', tercbg: '#1a1406', warnbg: '#1f1706', warnln: '#4d380c', warntx: '#fbbf24', claro: false },
+  claro: { bg: '#f3f3f7', c1: '#ffffff', c2: '#ebebf1', ln: '#dadae3', tx: '#15151d', mu: '#6a6a7c', pos: '#15803d', neg: '#dc2626', terc: '#b45309', tercbg: '#fff6e5', warnbg: '#fff4dc', warnln: '#f0cf8a', warntx: '#8a5a00', claro: true }
 };
 function apLer() { try { return Object.assign({}, AP0, JSON.parse(localStorage.getItem(AP_KEY)) || {}); } catch (e) { return { ...AP0 }; } }
 function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
@@ -215,7 +217,7 @@ function apAplicar(ap) {
   ap = ap || apLer();
   let t = ap.tema === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro') : ap.tema; const T = TEMAS[t] || TEMAS.escuro;
   const r = document.documentElement.style, cor = /^#[0-9a-f]{6}$/i.test(ap.cor) ? ap.cor : AP0.cor, al = Math.max(60, Math.min(100, +ap.vidro || 92)) / 100, [cr, cg, cb] = hexRgb(T.c1);
-  for (const k of ['bg', 'c1', 'c2', 'ln', 'tx', 'mu', 'pos', 'neg', 'tercbg', 'warnbg', 'warnln', 'warntx']) r.setProperty('--' + k, T[k]);
+  for (const k of ['bg', 'c1', 'c2', 'ln', 'tx', 'mu', 'pos', 'neg', 'terc', 'tercbg', 'warnbg', 'warnln', 'warntx']) r.setProperty('--' + k, T[k]);
   r.setProperty('--acc', cor); r.setProperty('--acc2', T.claro ? mix(cor, '#000000', .12) : mix(cor, '#ffffff', .28));
   r.setProperty('--glass', `rgba(${cr},${cg},${cb},${al})`); r.setProperty('--sheetbg', `rgba(${cr},${cg},${cb},${Math.max(al, .85)})`);
   r.setProperty('color-scheme', T.claro ? 'light' : 'dark');
@@ -340,6 +342,26 @@ function saldos0(ate) {
   return { B: r2(s.B), V: r2(s.V), R: r2(s.R) };
 }
 // cobranças do cartão: [{fm, v, quando, l, desc, prev(previsto?)}]
+// 4.5: assinaturas ativas (a última cobrança lançada sem cancelamento depois)
+function assinaturas() {
+  const L = valid(), t = today(), out = [];
+  for (const it of DB.items.filter(i => i.ass)) {
+    const ls = L.filter(l => l.i === it.n); const ult = ls.filter(l => +l.v > 0).pop(); if (!ult || ls.some(x => +x.v === 0 && x.d >= ult.d)) continue;
+    let k = 0, prox = ult.d; while (prox < t && k < 120) prox = addMonths(ult.d, ++k);
+    out.push({ n: it.n, v: +ult.v, prox, l: ult });
+  }
+  return out.sort((a, b) => a.prox < b.prox ? -1 : 1);
+}
+function vAssinaturas() {
+  const A = assinaturas();
+  sheet(`<h2>Assinaturas</h2><p class="mut sm">Cobradas todo mês no cartão até você cancelar.</p>
+  <div class="card"><div class="kv"><span>Total por mês</span><b>${brl(A.reduce((a, x) => a + x.v, 0))}</b></div></div>
+  <div class="list">${A.map((x, k) => `<div class="li"><div><b>${esc(x.n)}</b><div class="mut sm">${brl(x.v)} · próxima ${dBR(x.prox)}</div></div><button class="btn sm-btn danger" data-k="${k}">Cancelar</button></div>`).join('') || '<p class="mut">Nenhuma assinatura ativa.</p>'}</div>
+  <p class="mut sm">Cancelar lança ${brl(0)} hoje: a assinatura para de aparecer nas próximas faturas. Para voltar, lance o item de novo com o valor.</p>`, b => {
+    b.querySelectorAll('button[data-k]').forEach(x => x.onclick = () => { const a = A[+x.dataset.k]; if (!confirm(`Cancelar ${a.n}? Ela some das próximas faturas.`)) return;
+      DB.lanc.push({ id: uid(), d: today(), i: a.n, v: 0, p: contaDe(a.l) === item(a.n).conta ? '' : contaDe(a.l), n: 1, o: 'assinatura cancelada' }); save(); haptic(); toast(a.n + ' cancelada ✓'); render(); vAssinaturas(); });
+  });
+}
 function cobrancas() { return memo('cob', cobrancas0); }
 function cobrancas0() {
   const out = [], t = today(), L = valid();
@@ -689,6 +711,7 @@ function abrirForm(n, pre) {
       if (d > today() && !confirm(`A data ${dBR(d)} é no futuro. Está certo?`)) return;
       if (dd > 60 && !(pre && pre.id && pre.d === d) && !confirm(`A data ${dBR(d)} é de mais de 60 dias atrás. Está certo?`)) return;
       if (g && nl.v < 0 && !(pre && pre.id)) return escolherEstorno(nl, grava);
+      if (!(pre && pre.id) && DB.lanc.some(x => x.i === nl.i && x.d === nl.d && r2(+x.v) === nl.v) && !confirm(`Parece repetido: já tem ${n} de ${brl(nl.v)} em ${dBR(nl.d)}. Lançar mesmo assim?`)) return;
       const fora = foraDoNormal(n, nl.v, pre && pre.id);
       if (fora && !confirm(`${brl(nl.v)} é bem maior que o normal de ${n} (costuma ser uns ${brl(fora)}). Está certo?`)) return;
       grava(nl);
@@ -807,6 +830,7 @@ function vMais(v) {
    ${L('☰', 'Todos os lançamentos', 'vTodos()', DB.lanc.length + ' lançamentos')}
    ${L('✓', 'Conferir com o banco', 'conferir()', 'Compare os saldos com os apps')}
    ${L('⇄', 'Dívidas', 'vDividas()')}
+   ${(A => A.length ? L('↻', 'Assinaturas', 'vAssinaturas()', A.length + ' ativa(s) · ' + brl(A.reduce((a, x) => a + x.v, 0)) + ' por mês') : '')(assinaturas())}
   </div>
   <h2>Dinheiro</h2><div class="list">
    ${L('$', 'Contas e nomes', 'cfgContas()', 'seu nome e nomes das contas')}
@@ -825,8 +849,9 @@ function vMais(v) {
    ${L('i', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '4.4 (21/12/2026)';
+const VERSAO = '4.5 (21/12/2026)';
 const NOVIDADES = [
+  ['4.5', '21/12/2026', 'Contas e nomes mais limpa (do/da em Como os itens aparecem, sem adivinhar). Aviso de versão nova com atualização em um toque. Sem clarão ao abrir. Aviso de lançamento repetido. Tela de Assinaturas com total por mês e botão Cancelar. Tema Claro revisado.'],
   ['4.4', '21/12/2026', 'Itens usam do/da e no/na conforme o nome da conta (Resgate do Cofre, Guardar na Reserva). O app adivinha pelo nome e você pode trocar em Contas e nomes.'],
   ['4.3', '21/12/2026', 'Itens e descrições acompanham o nome das contas: Resgate do…, Guardar no…, Ajuste: saldo do… e qualquer descrição com o nome antigo mudam sozinhos quando você renomeia uma conta em Contas e nomes. Lançamentos antigos acompanham.'],
   ['4.2', '18/12/2026', 'Aparência nova: prévia do app que muda na hora, temas prontos (Roxo noite, Grafite, Oceano, Verde, Pôr do sol, Claro suave), temas em miniatura, transparência em 3 níveis (Vidro, Leve, Sólido), tamanho do texto com Aa e tudo organizado em Cores, Estilo e Texto.'],
@@ -926,23 +951,33 @@ function cfgCartao() {
     };
   });
 }
+const CONTAS_T = [['B', 'Conta corrente'], ['V', 'Vale-alimentação'], ['R', 'Reserva'], ['C', 'Cartão']];
+const frase = (k, g) => k === 'R' ? `Resgate d${g} ${CONTAS.R}` : `Ajuste: saldo d${g} ${CONTAS[k]}`;
 function cfgContas() {
   const c = DB.cfg;
   sheet(`${voltar}<h2>Contas e nomes</h2>
   <label>Seu nome (aparece no Resumo)</label><input id="cn" class="inp" value="${esc(c.nome || '')}">
-  <label>Nomes das contas</label><p class="mut sm" style="margin-top:-4px">"do" ou "da" é usado nos itens, ex.: Resgate do Cofre, Guardar na Reserva.</p>
-  ${[['B', 'Conta corrente'], ['V', 'Vale-alimentação'], ['R', 'Reserva'], ['C', 'Cartão']].map(([k, t]) => `<div class="mut sm" style="margin-top:8px">${t}</div><div class="row gnr"><input id="n${k}" class="inp" value="${esc(CONTAS[k])}"><div class="seg" id="g${k}"><button data-v="o" class="${gen(k) === 'o' ? 'on' : ''}">do</button><button data-v="a" class="${gen(k) === 'a' ? 'on' : ''}">da</button></div></div>`).join('')}
-  <button class="btn acc full" id="sv">Salvar nomes</button>
-`, b => {
-    const gsel = {}, gmanual = {}; ['B', 'V', 'R', 'C'].forEach(k => { gsel[k] = gen(k); bindSeg(b, 'g' + k, v => { gsel[k] = v; gmanual[k] = 1; });
-      $('#n' + k, b).addEventListener('input', e => { if (gmanual[k]) return; gsel[k] = genPalpite(e.target.value); b.querySelectorAll('#g' + k + ' button').forEach(y => y.classList.toggle('on', y.dataset.v === gsel[k])); }); });
-    $('#sv', b).onclick = () => {
-      c.gen = { ...gsel };
+  ${CONTAS_T.map(([k, t]) => `<label>${t}</label><input id="n${k}" class="inp" value="${esc(CONTAS[k])}">`).join('')}
+  <div class="list" style="margin-top:16px"><div class="li tap" id="frs"><div><b>Como os itens aparecem</b><div class="mut sm">${esc(frase('R', gen('R')))} · Guardar n${gen('R')} ${esc(CONTAS.R)} · …</div></div><span class="mut">›</span></div></div>
+  <button class="btn acc full" id="sv">Salvar nomes</button>`, b => {
+    const salvaNomes = () => {
       c.nome = $('#cn', b).value.trim().slice(0, 30);
       const antes = { ...NOMES0, ...(c.nomes || {}) }; c.nomes = {}; ['B', 'V', 'R', 'C'].forEach(k => c.nomes[k] = ($('#n' + k, b).value.trim() || NOMES0[k]).slice(0, 30));
-      const mud = {}; ['B', 'V', 'R', 'C'].forEach(k => { if (antes[k] !== c.nomes[k]) mud[k] = antes[k]; }); sincNomes(mud); // sincNomes também refaz do/da
-      save(); closeSheet(); render(); toast(Object.keys(mud).length ? 'Salvo ✓ Itens e descrições atualizados' : 'Salvo ✓');
+      const mud = {}; ['B', 'V', 'R', 'C'].forEach(k => { if (antes[k] !== c.nomes[k]) mud[k] = antes[k]; }); sincNomes(mud); save(); return Object.keys(mud);
     };
+    $('#frs', b).onclick = () => { salvaNomes(); cfgFrases(); };
+    $('#sv', b).onclick = () => { const mud = salvaNomes(); render(); if (mud.length) { cfgFrases(mud); toast('Salvo ✓ Escolha como os itens aparecem'); } else { closeSheet(); toast('Salvo ✓'); } };
+  });
+}
+// sub-tela: para cada conta, você toca na frase que soa certa (do/da)
+function cfgFrases(so) {
+  const ks = so && so.length ? so : ['B', 'V', 'R', 'C'];
+  sheet(`<button class="back" id="frV">‹ Contas e nomes</button><h2>Como os itens aparecem</h2>
+  <p class="mut sm">${so && so.length ? 'Você mudou o nome. Toque na frase que soa certa.' : 'Toque na frase que soa certa para cada conta.'}</p>
+  ${ks.map(k => `<label>${esc(CONTAS[k])}</label><div class="frs" id="f${k}">${['o', 'a'].map(g => `<button data-v="${g}" class="${gen(k) === g ? 'on' : ''}">${esc(frase(k, g))}${k === 'R' ? `<span class="mut sm">Guardar n${g} ${esc(CONTAS.R)}</span>` : ''}</button>`).join('')}</div>`).join('')}
+  <button class="btn acc full" id="frOk" style="margin-top:16px">Pronto</button>`, b => {
+    ks.forEach(k => b.querySelectorAll('#f' + k + ' button').forEach(x => x.onclick = () => { (DB.cfg.gen || (DB.cfg.gen = {}))[k] = x.dataset.v; sincNomes({}); save(); haptic(); b.querySelectorAll('#f' + k + ' button').forEach(y => y.classList.toggle('on', y === x)); }));
+    $('#frV', b).onclick = cfgContas; $('#frOk', b).onclick = () => { closeSheet(); render(); toast('Salvo ✓'); };
   });
 }
 function cfgDados() {
@@ -1413,11 +1448,8 @@ function renomeiaItem(de, para) {
   Object.keys(DB.learn || {}).forEach(x => { if (DB.learn[x] === de) DB.learn[x] = para; });
   const dp = DB.cfg.dispensa || {}; Object.keys(dp).forEach(k => { const [m, n] = k.split('|'); if (n === de) { dp[m + '|' + para] = dp[k]; delete dp[k]; } });
 }
-// 4.4: "do" ou "da" conforme o nome (Cofre → do; Reserva → da). Dá para trocar em Contas e nomes.
-function genPalpite(nome) { const w = String(nome || '').trim().split(/[\s-]+/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  if (['dia', 'mapa', 'sistema', 'problema', 'programa', 'clima', 'tema'].includes(w)) return 'o';
-  return /(a|cao|dade|agem|gem)$/.test(w) ? 'a' : 'o'; }
-const gen = k => ((DB && DB.cfg.gen) || {})[k] || genPalpite(CONTAS[k]);
+// 4.5: do/da escolhido por você em Contas e nomes → Como os itens aparecem (sem escolha = do)
+const gen = k => ((DB && DB.cfg.gen) || {})[k] || 'o';
 const DO = k => 'd' + gen(k), NO = k => 'n' + gen(k);
 const nomeFixo = it => it.tipo === 'Ajuste de saldo' ? `Ajuste: saldo ${DO(it.conta)} ${CONTAS[it.conta]}` : it.tipo === 'Resgate da reserva' ? `Resgate ${DO('R')} ${CONTAS.R}` : /^Guardar/.test(it.tipo) ? `Guardar ${NO('R')} ${CONTAS.R}` : null;
 function sincNomes(antigos) { // antigos = { B: 'nome velho', ... } (o que mudou)
@@ -1434,7 +1466,8 @@ function nomesVelhos() {
   return o;
 }
 function migra() { if (DB && !DB.cfg.nomes) { DB.cfg.nomes = { ...NOMES0 }; if (DB.cfg.nome === undefined) DB.cfg.nome = ''; save(); }
-  if (DB && (DB.cfg.sincNomes || 0) < 2) { sincNomes(nomesVelhos()); DB.cfg.sincNomes = 2; save(); } }
+  if (DB && (DB.cfg.sincNomes || 0) < 2) { sincNomes(nomesVelhos()); DB.cfg.sincNomes = 2; save(); }
+  if (DB && DB.cfg.sincNomes < 3) { const g = DB.cfg.gen || (DB.cfg.gen = {}); DB.items.forEach(it => { let m; if (it.tipo === 'Ajuste de saldo' && !g[it.conta] && (m = /^Ajuste: saldo d([oa]) /.exec(it.n))) g[it.conta] = m[1]; if (it.tipo === 'Resgate da reserva' && !g.R && (m = /^Resgate d([oa]) /.exec(it.n))) g.R = m[1]; }); DB.cfg.sincNomes = 3; save(); } }
 function abrir() { zera(); ANIM = true; try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } migra(); $('#lock').classList.remove('on'); $('#pinMsg').textContent = ''; pinBuf = ''; mexeu(); render(); }
 async function trocarPin() {
   closeSheet();
@@ -1492,6 +1525,14 @@ document.addEventListener('touchstart', e => { if (TAB !== 'resumo' || !DB || wi
 document.addEventListener('touchmove', e => { if (!PTR) return; PTR.d = Math.max(0, e.touches[0].clientY - PTR.y); const p = $('#ptr'); p.style.height = Math.min(70, PTR.d * .45) + 'px'; p.classList.toggle('ok', PTR.d > 110); p.textContent = PTR.d > 110 ? '↻ solte para atualizar' : '↓ puxe para atualizar'; }, { passive: true });
 document.addEventListener('touchend', () => { if (!PTR) return; const ok = PTR.d > 110; PTR = null; const p = $('#ptr'); p.style.height = '0'; if (ok) { zera(); ANIM = true; haptic(); render(); toast('Atualizado ✓'); } }, { passive: true });
 
+/* ---------- VERSÃO NOVA (4.5): avisa e atualiza com um toque ---------- */
+let VNOVA = false;
+async function checaVersao(forcar) {
+  if (VNOVA || !navigator.onLine || (!forcar && location.protocol !== 'https:')) return;
+  try { const r = await fetch('index.html', { cache: 'no-store' }); const m = /const VERSAO = '([^']+)'/.exec(await r.text()); if (m && m[1] !== VERSAO) { VNOVA = true; mostraVersao(m[1].split(' ')[0]); } } catch (e) { }
+}
+function mostraVersao(v) { const d = document.createElement('div'); d.id = 'vnova'; d.innerHTML = `Versão ${esc(v)} pronta · <b>toque para atualizar</b>`; d.onclick = () => location.reload(); document.body.appendChild(d); }
+
 /* ================== INÍCIO ================== */
 window.addEventListener('DOMContentLoaded', () => {
   apAplicar();
@@ -1502,5 +1543,6 @@ window.addEventListener('DOMContentLoaded', () => {
   const keep = DB; lock(); DB = keep;
   $('#pinAlt').onclick = altLen;
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+  checaVersao(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checaVersao(); });
 });
 </script></body></html>

@@ -695,7 +695,7 @@ function vResumo(v) {
   <div class="nav2"><h1>Olá${DB.cfg.nome ? ', ' + esc(DB.cfg.nome) : ''}</h1><div class="hbt"><button onclick="sec().disc=!sec().disc;save();render()" class="eye" aria-label="mostrar ou esconder valores">${OLHO ? ICO_OLHO : ICO_OLHO_X}</button><button class="eye" onclick="go('mais')" aria-label="Ajustes">${ICO_ENG}</button></div></div><p class="mut dt">${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}</p>
   ${DB.novo ? `<div class="card"><b>App vazio</b><p class="mut sm">Nenhum dado importado. Tudo aqui está zerado.</p><p class="mut sm">Para colocar seus dados: engrenagem no topo → Dados e backup → Restaurar backup.</p></div>` : ''}
   ${DB.novo ? '' : recibo()}${DB.novo ? '' : (P => P.length ? `<div class="warn atras">${AVISO} Problema nos dados: ${P.map(esc).join('; ')}. Faça um backup e me mande print disso.</div>` : '')(checaIntegridade())}${fatPendentes().filter(f => f.info.venc < today()).map(f => `<div class="warn atras tap" onclick="VIEWF=${f.m};go('fatura')">${AVISO} Fatura de ${dShort(f.info.venc)} venceu: falta lançar o pagamento de ${brl(f.total - f.pago)}</div>`).join('')}${DB.novo ? '' : avisosResumo(div)}
-  ${DB.novo ? '' : `<div class="balc tap" id="qbal" onclick="tocaBal()">${quadro('bal')}</div>`}
+  ${DB.novo ? '' : `<div class="balc" id="qbal">${quadro('bal')}</div>`}
   <div class="balc" id="qcon">${quadro('con')}</div>
   <div class="grp">  <div class="fbox tap" id="vabox" onclick="vTodosConta('V', DB.cfg.inicio)"><div><div class="lb" style="margin:0">${esc(CONTAS.V)}</div><div class="mut sm">gastos em ${MESESF[m % 12]}: ${brl(M.va)}</div></div><div class="fv"><b>${brl(s.V)}</b><span class="mut">›</span></div></div><div class="fbox tap" onclick="VIEWF=${fa.m};go('fatura')"><div><div class="lb" style="margin:0">Fatura · vence ${dShort(fa.info.venc)}</div><div class="mut sm">fecha ${dShort(fa.info.fech)}</div></div><div class="fv"><b>${brl(fa.suaCobrada)}</b><span class="mut">›</span></div></div></div>
   ${(() => { const cats = Object.entries(M.cat).sort((x, y) => y[1] - x[1]); if (!cats.length) return ''; const top = cats.slice(0, 4), mx = top[0][1]; return `<div class="card tap" onclick="VIEWM=${m};VIEWA=null;go('mes')"><div class="kv" style="padding-top:0"><span>Onde mais gastou em ${MESESF[m % 12]}</span><span class="mut">›</span></div>${top.map(([k, x]) => `<div class="hb2"><div class="kv"><span>${esc(k)}</span><b>${brl(x)}</b></div><div class="bar sm"><i style="width:${x / mx * 100}%"></i></div></div>`).join('')}${cats.length > 4 ? `<div class="mut sm">+ ${cats.length - 4} categorias · ver no Mês ›</div>` : ''}</div>`; })()}
@@ -780,7 +780,7 @@ const selPer = k => `<label class="per" onclick="event.stopPropagation()"><span>
 function quadro(q) {
   const K = QUADRO[q], a = ABA[q];
   return `<div class="qh"><div class="qt" role="tablist">${K.map((k, i) => `<button role="tab" aria-selected="${i === a}" class="${i === a ? 'on' : ''}" onclick="event.stopPropagation();vaiAba('${q}',${i})"><span>${esc(nomeG(k))}</span></button>`).join('')}</div>${selPer(K[a])}</div>
-  <div class="qp" data-q="${q}">${K.map((k, i) => `<div data-g="${k}">${k === 'pat' && i !== a ? ESPERA : corpoG(k)}</div>`).join('')}</div>`;
+  <div class="qp" data-q="${q}">${K.map((k, i) => `<div data-g="${k}"${q === 'bal' ? ' onclick="tocaBal()"' : ''}>${k === 'pat' && i !== a ? ESPERA : corpoG(k)}</div>`).join('')}</div>`;
 }
 const ESPERA = `<div class="big">&nbsp;</div><div class="mut sm">&nbsp;</div><svg class="balg" width="100%" viewBox="0 -4 ${GW} ${GH + 26}"></svg>`; // o patrimônio é a conta mais pesada: entra logo depois da tela aparecer
 function poeAbas() {
@@ -810,7 +810,7 @@ function corpoG(k) {
   const p = perDe(k);
   if (k === 'bal' && p === 7) { // semana não tem meta: só o que entrou menos o que saiu
     const h = pd(today()), de = iso(new Date(h.getFullYear(), h.getMonth(), h.getDate() - 6)), b = r2(valid().reduce((a, l) => a + (l.d >= de && l.d <= today() && l.d >= DB.cfg.inicio ? dvBal(l) : 0), 0));
-    return `<div class="big ${b < 0 ? 'neg' : ''}">${brl(b, true)}</div><div class="mut sm">entrou menos saiu em 7 dias</div>${graficoBal(de, today(), null)}`;
+    return `<div class="big ${b < 0 ? 'neg' : ''}">${brl(b, true)}</div><div class="mut sm">${b > 0 ? 'entrou mais do que saiu em 7 dias' : b < 0 ? 'saiu mais do que entrou em 7 dias' : 'entrou o mesmo que saiu em 7 dias'}</div>${graficoBal(de, today(), null)}`;
   }
   if (k === 'bal') {
     const m = ym(today()), m0 = Math.max(Math.min(m, ym(DB.cfg.inicio)), p ? m - p + 1 : 0), n = m - m0 + 1, meta = r2(DB.cfg.metaBal * n); let b = 0; for (let x = m0; x <= m; x++) b += mes(x).bal; b = r2(b); const dm = n > 1 ? ` de ${n} meses` : '';
@@ -841,13 +841,17 @@ function graficoBal(de, ate, meta) { // soma dia a dia, de "de" até hoje; sem m
     vals.push(r2(acc)); marcas.push([maxE, maxS]);
   }
   if (!vals.length) return '';
-  const W = GW, H = GH, mx = Math.max(meta || 0, ...vals, 1) * 1.12, lo = Math.min(0, ...vals), mn = lo ? lo - (mx - lo) * .17 : -mx * .08; // folga para o nome embaixo da linha
+  const W = GW, H = GH, mx = Math.max(meta || 0, ...vals, 1) * 1.3, lo = Math.min(0, ...vals), mn = lo ? lo - (mx - lo) * .24 : -mx * .08; // folga para o nome embaixo da linha
   const Y = v => (H - (v - mn) / (mx - mn) * H), X = i => i * (W - 12) / (n - 1);
   const pts = vals.map((v, i) => [X(i), Y(v)]), z = Y(0), mt = Y(meta), [lx, ly] = pts[pts.length - 1];
   const p = 'M' + pts.map(([a, b]) => a.toFixed(1) + ' ' + b.toFixed(1)).join(' L'), area = `${p} L${lx.toFixed(1)} ${z.toFixed(1)} L0 ${z.toFixed(1)} Z`;
   // marca os maiores movimentos (ex.: salário e fatura)
   let iE = -1, iS = -1; marcas.forEach(([e, sv], i) => { if (e && (iE < 0 || e.v > marcas[iE][0].v)) iE = i; if (sv && (iS < 0 || sv.v > marcas[iS][1].v)) iS = i; });
-  const lab = (i, t, up) => { if (i < 0) return ''; const [a, b] = pts[i], tt = /fatura/i.test(t) ? 'fatura' : t.length > 14 ? t.split(/[\s/+]+/)[0] : t; return `<text x="${Math.min(W - 40, Math.max(30, a))}" y="${up ? Math.max(11, b - 8) : Math.min(H - 2, b + 15)}" fill="var(--tx)" font-size="11" font-weight="600" text-anchor="middle" stroke="var(--c1)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(tt.toLowerCase())}</text>`; };
+  // nome acima (ou abaixo) do trecho inteiro da linha que passa por ele, para nunca cobrir a linha
+  const lab = (i, t, up) => { if (i < 0) return ''; const tt = (/fatura/i.test(t) ? 'fatura' : t.length > 14 ? t.split(/[\s/+]+/)[0] : t).toLowerCase(), meio = tt.length * 3.3 + 3, x = Math.min(W - meio, Math.max(meio, pts[i][0])), Ys = [pts[i][1]];
+    pts.forEach(([a, b], k) => { if (Math.abs(a - x) <= meio) Ys.push(b); const q = pts[k + 1]; if (q) [x - meio, x + meio].forEach(l => { if (a < l && q[0] > l) Ys.push(b + (q[1] - b) * (l - a) / (q[0] - a)); }); });
+    const bola = Math.abs(lx - x) < meio + 11 ? 5 : 0, y = up ? Math.max(6, Math.min(...Ys) - 7 - bola) : Math.min(H + 1, Math.max(...Ys) + 14 + bola);
+    return `<text class="nm" x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="var(--tx)" font-size="11" font-weight="600" text-anchor="middle">${esc(tt)}</text>`; };
   const cor = vals[vals.length - 1] < 0 ? 'var(--neg)' : 'var(--pos)';
   return `<svg class="balg" width="100%" viewBox="0 -4 ${W} ${H + 26}"><defs><clipPath id="cUp"><rect x="0" y="-10" width="${W}" height="${z + 10}"/></clipPath><clipPath id="cDn"><rect x="0" y="${z}" width="${W}" height="${H - z + 10}"/></clipPath></defs>
   ${meta === null ? '' : `<line x1="0" x2="${W}" y1="${mt}" y2="${mt}" stroke="var(--pos)" stroke-dasharray="4 5" opacity=".55"/><text x="${W}" y="${mt - 6}" fill="var(--pos)" font-size="10.5" text-anchor="end" opacity=".85">meta ${brl(meta)}</text>`}
@@ -1195,8 +1199,9 @@ function vMais(v) {
    ${L('info', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '6.1 (22/12/2026)';
+const VERSAO = '6.2 (22/12/2026)';
 const NOVIDADES = [
+  ['6.2', '22/12/2026', 'Balanço e Patrimônio trocam arrastando, igual ao quadro das contas. A frase do balanço de 7 dias ficou clara e os nomes não cobrem mais a linha do gráfico.'],
   ['6.1', '22/12/2026', 'Período de 7 dias nos gráficos do Resumo e da Carteira.'],
   ['6.0', '22/12/2026', 'Gráficos do Resumo: arraste para trocar entre Balanço e Patrimônio, e entre a conta e a reserva, em dois quadros iguais. Cada gráfico tem período: 1 mês, 3 meses, 6 meses, 1 ano ou tudo.'],
   ['5.9', '22/12/2026', 'Mais virou Carteira: quanto você tem com gráfico, dívidas, assinaturas e lançamentos. Os ajustes foram para a engrenagem no topo do Resumo. No quadro do balanço dá para trocar para Quanto tem.'],

@@ -208,7 +208,6 @@ h2{font-size:19px;color:var(--tx);font-weight:700;text-transform:none;letter-spa
 nav button{gap:4px}nav button:not(.plus) b{height:25px;display:flex}nav button.on{font-weight:600}
 .pt{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;flex:0 0 9px}
 .avs{margin:12px 0}.avs .li{min-height:48px;padding:5px 14px;font-size:15px}.avs .li>div{flex:1;min-width:0}.avs .pt{margin:0}.avs .esq{align-items:flex-start;padding-top:12px}.avs .esq .pt{margin-top:5px}.avs .ech{background:var(--c2)}
-.es2{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ln2);margin:8px -16px 0;padding:12px 16px 10px}.es2 span{display:block;color:var(--mu);font-size:13px}.es2 b{font-size:17px;font-variant-numeric:tabular-nums}body.disc .es2 b{filter:blur(8px)}
 .fch{display:flex;justify-content:space-between;align-items:center}.fch .lb{margin:0}.fcard .big{font-size:36px}.fcard .mut{font-size:14px}.pil{background:color-mix(in srgb,var(--acc) 30%,var(--c1));font-size:12.5px;font-weight:600;border-radius:20px;padding:4px 11px}.pil.pos{background:color-mix(in srgb,var(--pos) 18%,var(--c1))}.pil.neg{background:color-mix(in srgb,var(--neg) 18%,var(--c1))}.pil.terc{background:color-mix(in srgb,var(--terc) 18%,var(--c1));color:var(--terc)}
 .stk{display:flex;gap:3px;height:10px;margin:14px 0 8px}.stk i{border-radius:5px;min-width:5px}.fcard .kv:first-of-type{margin-top:8px}.cfl{margin:4px 0 0;min-height:44px}
 .filebtn svg{vertical-align:-5px;margin-right:8px}.lsub{text-align:center;margin:4px 0 0}.lsub .lnk{margin:0 0 0 6px;min-height:44px;font-size:13px;font-weight:600}
@@ -601,7 +600,7 @@ function vResumo(v) {
   ${DB.novo ? `<div class="card"><b>App vazio</b><p class="mut sm">Nenhum dado importado. Tudo aqui está zerado.</p><p class="mut sm">Para colocar seus dados: Mais → Dados e backup → Restaurar backup.</p></div>` : ''}
   ${DB.novo ? '' : recibo()}${DB.novo ? '' : (P => P.length ? `<div class="warn atras">⚠ Problema nos dados: ${P.map(esc).join('; ')}. Faça um backup e me mande print disso.</div>` : '')(checaIntegridade())}${fatPendentes().filter(f => f.info.venc < today()).map(f => `<div class="warn atras tap" onclick="VIEWF=${f.m};go('fatura')">⚠ Fatura de ${dShort(f.info.venc)} venceu: falta lançar o pagamento de ${brl(f.total - f.pago)}</div>`).join('')}${DB.novo ? '' : avisosResumo(div)}
   ${DB.novo ? '' : `<div class="balc tap" onclick="VIEWM=${m};VIEWA=null;go('mes')"><div class="lb">Balanço de ${MESESF[m % 12]}</div><div class="big ${M.bal < 0 ? 'neg' : M.bal >= DB.cfg.metaBal ? 'pos' : ''}">${brl(M.bal, true)}</div>
-  <div class="mut sm">${M.bal >= DB.cfg.metaBal ? `${brl(M.bal - DB.cfg.metaBal)} acima da meta` : `faltam ${brl(DB.cfg.metaBal - M.bal)} para a meta`}</div>${graficoBal(m)}<div class="es2"><div><span><i class="pt" style="background:var(--pos)"></i>Entrou</span><b>${brl(M.entr)}</b></div><div><span><i class="pt" style="background:var(--mu)"></i>Saiu</span><b>${brl(M.contas + M.fat)}</b></div></div></div>`}
+  <div class="mut sm">${M.bal >= DB.cfg.metaBal ? `${brl(M.bal - DB.cfg.metaBal)} acima da meta` : `faltam ${brl(DB.cfg.metaBal - M.bal)} para a meta`}</div>${graficoBal(m)}</div>`}
   <div class="car" id="car">
     <div class="cc cc1"><div class="lb">${esc(CONTAS.B)}</div><div class="big ${s.B < 0 ? 'neg' : ''}">${brl(s.B)}</div>${sparkB()}<div class="mut sm">últimos 30 dias</div></div>
     <div class="cc"><div class="lb">${esc(CONTAS.R)}</div><div class="big">${brl(s.R)}</div>${graficoRes()}<div class="mut sm" style="margin-top:8px">${pct}% da meta de ${brl(DB.cfg.metaRes)}</div></div>
@@ -1030,8 +1029,9 @@ function vMais(v) {
    ${L('i', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '4.8 (22/12/2026)';
+const VERSAO = '4.9 (22/12/2026)';
 const NOVIDADES = [
+  ['4.9', '22/12/2026', 'Balanço do Resumo mais limpo: só o valor, a meta e o gráfico. Entradas e saídas continuam na aba Mês.'],
   ['4.8', '22/12/2026', 'Visual novo: ícones na barra, quadros sem contorno e títulos maiores. Resumo com Entrou e Saiu em destaque e avisos num quadro só. Fatura mostra primeiro a sua parte e separa as compras por dia. Lançar com os itens em lista.'],
   ['4.7', '22/12/2026', 'Aviso de versão nova mais confiável e aviso de que atualizou. Backup com senha própria (os antigos abrem com o PIN). Corrigido: estorno de compra dividida desconta de cada um; print de dezembro lido em janeiro fica no ano certo; print de parcela 1 entra com o total e as parcelas. Resumo da semana, para marcar o que foi exceção. Antecipar parcelas, com o desconto. Importar extrato OFX e ver só o que falta. Lançar mais curto, tudo na mesma tela. Botões pequenos maiores e texto legível em todas as cores.'],
   ['4.6', '21/12/2026', 'De quem é: compra minha, dividida ou de outra pessoa, e só a sua parte entra nos seus gastos. Dívidas ganhou Me devem, com Recebi. Tela do Ano na aba Mês. Mês mais curto, com Ver todas. Parcelas em botões, com total e última fatura. Aviso quando a assinatura muda de preço. Corrigido: assinatura com preço novo somava o antigo, e estorno de assinatura se repetia. App bem mais rápido com muitos lançamentos. Texto dos botões roxos legível no tema Claro.'],

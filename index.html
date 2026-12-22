@@ -275,6 +275,9 @@ body::after{height:calc(env(safe-area-inset-bottom) + 80px)}
 .dst>.troc{flex:0 0 54%;min-width:0}.dst>div:first-child{min-width:0;overflow-wrap:anywhere}.dst .troc select{padding:10px 30px 10px 14px;font-size:15px;margin:0;min-height:44.5px}.dst .troc span{right:12px}#dk:disabled{opacity:.5}
 .qt{display:flex;gap:18px;margin:-2px 0 6px}.qt button{position:relative;background:none;border:0;border-bottom:2px solid transparent;color:var(--mu);font:500 14px inherit;font-family:inherit;padding:0 0 3px;margin:0;min-height:0}.qt button::after{content:"";position:absolute;inset:-14px -9px -10px}.qt button.on{color:var(--tx);font-weight:600;border-color:var(--acc2)}.balc .sm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.balc .troca{animation:fd .25s ease-out}
 .hbt{display:flex;gap:10px;flex:none}.nav2 h1{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.qh{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:-2px 0 6px}.qh .qt{margin:0;min-width:0}.qh .lb{margin:0}.qt button{min-width:0}.qt button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.per{margin:0;line-height:1.2;position:relative;flex:none;display:flex;align-items:center;gap:6px;color:var(--acc2);font-size:13px;font-weight:600}.per::after{content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:translateY(-2px) rotate(45deg);margin-right:2px}.per select{position:absolute;inset:-14px -14px -12px;opacity:0;font-size:16px;width:calc(100% + 28px);-webkit-appearance:none;appearance:none;border:0}
+.qp{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px}.qp::-webkit-scrollbar{display:none}.qp>div{flex:0 0 100%;box-sizing:border-box;padding:0 16px;scroll-snap-align:start;scroll-snap-stop:always;min-width:0}#qcon{margin-top:14px}
 </style></head><body>
 <div id="ptr"></div><div id="view"></div>
 <nav><button data-t="resumo" class="on"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/></svg></b>Resumo</button><button data-t="fatura"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg></b>Fatura</button><button data-t="lancar" class="plus"><b>+</b></button><button data-t="mes"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></b>Mês</button><button data-t="carteira"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3"/><path d="M4 7.5V17a2.5 2.5 0 0 0 2.5 2.5H20V8H5"/><path d="M16 13.7h.01"/></svg></b>Carteira</button></nav>
@@ -686,30 +689,28 @@ function vResumo(v) {
   const OLHO = !sec().disc;
   const s = saldos(today()), m = ym(today()), M = mes(m), fa = fatura(fatAberta());
   const div = dividas().reduce((a, d) => a + d.falta, 0);
-  const pct = Math.min(100, Math.round(s.R / DB.cfg.metaRes * 100));
   const ult = valid().slice(-6).reverse();
   document.body.classList.toggle('disc', !OLHO);
   v.innerHTML = `
   <div class="nav2"><h1>Olá${DB.cfg.nome ? ', ' + esc(DB.cfg.nome) : ''}</h1><div class="hbt"><button onclick="sec().disc=!sec().disc;save();render()" class="eye" aria-label="mostrar ou esconder valores">${OLHO ? ICO_OLHO : ICO_OLHO_X}</button><button class="eye" onclick="go('mais')" aria-label="Ajustes">${ICO_ENG}</button></div></div><p class="mut dt">${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}</p>
   ${DB.novo ? `<div class="card"><b>App vazio</b><p class="mut sm">Nenhum dado importado. Tudo aqui está zerado.</p><p class="mut sm">Para colocar seus dados: engrenagem no topo → Dados e backup → Restaurar backup.</p></div>` : ''}
   ${DB.novo ? '' : recibo()}${DB.novo ? '' : (P => P.length ? `<div class="warn atras">${AVISO} Problema nos dados: ${P.map(esc).join('; ')}. Faça um backup e me mande print disso.</div>` : '')(checaIntegridade())}${fatPendentes().filter(f => f.info.venc < today()).map(f => `<div class="warn atras tap" onclick="VIEWF=${f.m};go('fatura')">${AVISO} Fatura de ${dShort(f.info.venc)} venceu: falta lançar o pagamento de ${brl(f.total - f.pago)}</div>`).join('')}${DB.novo ? '' : avisosResumo(div)}
-  ${DB.novo ? '' : `<div class="balc tap" id="qbal" onclick="tocaBal()">${quadroBal()}</div>`}
-  <div class="car" id="car">
-    <div class="cc cc1"><div class="lb">${esc(CONTAS.B)}</div><div class="big ${s.B < 0 ? 'neg' : ''}">${brl(s.B)}</div>${sparkB()}<div class="mut sm">últimos 30 dias</div></div>
-    <div class="cc"><div class="lb">${esc(CONTAS.R)}</div><div class="big">${brl(s.R)}</div>${graficoRes()}<div class="mut sm" style="margin-top:8px">${pct}% da meta de ${brl(DB.cfg.metaRes)}</div></div>
-  </div>
-  <div class="dots" id="cdots"><i class="on"></i><i></i></div>
+  ${DB.novo ? '' : `<div class="balc tap" id="qbal" onclick="tocaBal()">${quadro('bal')}</div>`}
+  <div class="balc" id="qcon">${quadro('con')}</div>
   <div class="grp">  <div class="fbox tap" id="vabox" onclick="vTodosConta('V', DB.cfg.inicio)"><div><div class="lb" style="margin:0">${esc(CONTAS.V)}</div><div class="mut sm">gastos em ${MESESF[m % 12]}: ${brl(M.va)}</div></div><div class="fv"><b>${brl(s.V)}</b><span class="mut">›</span></div></div><div class="fbox tap" onclick="VIEWF=${fa.m};go('fatura')"><div><div class="lb" style="margin:0">Fatura · vence ${dShort(fa.info.venc)}</div><div class="mut sm">fecha ${dShort(fa.info.fech)}</div></div><div class="fv"><b>${brl(fa.suaCobrada)}</b><span class="mut">›</span></div></div></div>
   ${(() => { const cats = Object.entries(M.cat).sort((x, y) => y[1] - x[1]); if (!cats.length) return ''; const top = cats.slice(0, 4), mx = top[0][1]; return `<div class="card tap" onclick="VIEWM=${m};VIEWA=null;go('mes')"><div class="kv" style="padding-top:0"><span>Onde mais gastou em ${MESESF[m % 12]}</span><span class="mut">›</span></div>${top.map(([k, x]) => `<div class="hb2"><div class="kv"><span>${esc(k)}</span><b>${brl(x)}</b></div><div class="bar sm"><i style="width:${x / mx * 100}%"></i></div></div>`).join('')}${cats.length > 4 ? `<div class="mut sm">+ ${cats.length - 4} categorias · ver no Mês ›</div>` : ''}</div>`; })()}
   <h2>Últimos lançamentos</h2>${listaL(ult)}
   <button class="btn ghost full" onclick="vTodos()">Ver todos</button>`;
+  poeAbas();
 }
-function graficoRes() { // 4.1: colunas mês a mês (últimos 6 meses), mês atual em destaque
-  const pts = []; for (let k = Math.max(ym(DB.cfg.inicio), ym(today()) - 5); k <= ym(today()); k++) { const fim = iso(new Date(Math.floor(k / 12), k % 12 + 1, 0)); pts.push([k, saldos(fim < today() ? fim : today()).R]); }
-  const W = 260, H = 64, mx = Math.max(1, ...pts.map(p => p[1])) * 1.18, Y = v => H - Math.max(0, v) / mx * H, slot = W / Math.max(pts.length, 3), bw = Math.min(40, slot * .6), x0 = (W - slot * pts.length) / 2;
+function graficoRes(per) { // colunas: 1 mês de 3 em 3 dias, 3 meses por semana, o resto mês a mês (4.1; período na 6.0)
+  const t = today(), at = ym(t), dias = per === 1 ? 3 : per === 3 ? 7 : 0, D = [];
+  if (dias) for (let k = per === 1 ? 9 : 12; k >= 0; k--) { const h = pd(t), d = iso(new Date(h.getFullYear(), h.getMonth(), h.getDate() - k * dias)); if (d >= DB.cfg.inicio) D.push([d, dShort(d)]); }
+  else for (let k = Math.max(ym(DB.cfg.inicio), per ? at - per + 1 : 0); k <= at; k++) { const fim = iso(new Date(Math.floor(k / 12), k % 12 + 1, 0)); D.push([fim < t ? fim : t, MESES[k % 12]]); }
+  const pts = D.map(([d, n]) => [n, saldos(d).R]), N = pts.length, W = GW, H = GH, mx = Math.max(1, ...pts.map(p => p[1])) * 1.2, Y = v => H - Math.max(0, v) / mx * H, slot = W / Math.max(N, 3), bw = Math.min(56, slot * .62), x0 = (W - slot * N) / 2, salto = Math.ceil(N / (dias ? 5 : 12));
   const curto = v => Math.abs(v) >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : Math.round(v).toLocaleString('pt-BR');
-  const cols = pts.map((p, i) => { const x = x0 + i * slot + (slot - bw) / 2, y = Y(p[1]), ult = i === pts.length - 1; return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, H - y).toFixed(1)}" rx="5" fill="var(--acc${ult ? '2' : ''})" opacity="${ult ? 1 : .55}"/><text x="${(x + bw / 2).toFixed(1)}" y="${Math.max(7, y - 4).toFixed(1)}" fill="var(--tx)" font-size="10" font-weight="600" text-anchor="middle" opacity="${ult ? 1 : .7}" stroke="var(--c1)" stroke-width="3" paint-order="stroke">${curto(p[1])}</text><text x="${(x + bw / 2).toFixed(1)}" y="${H + 15}" fill="var(--${ult ? 'tx' : 'mu'})" font-size="10" text-anchor="middle" ${ult ? 'font-weight="600"' : ''}>${MESES[p[0] % 12]}</text>`; }).join('');
-  return `<svg width="100%" viewBox="0 -4 ${W} ${H + 22}" class="resg"><line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--ln)"/>${cols}</svg>`;
+  const cols = pts.map((p, i) => { const x = x0 + i * slot + (slot - bw) / 2, y = Y(p[1]), ult = i === N - 1, cx = x + bw / 2, tx = Math.min(W - 20, Math.max(20, cx)).toFixed(1); return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, H - y).toFixed(1)}" rx="${Math.min(6, bw / 3).toFixed(1)}" fill="var(--acc${ult ? '2' : ''})" opacity="${ult ? 1 : .55}"/>${ult || N <= 7 ? `<text x="${tx}" y="${Math.max(8, y - 5).toFixed(1)}" fill="var(--tx)" font-size="11" font-weight="600" text-anchor="middle" opacity="${ult ? 1 : .7}">${curto(p[1])}</text>` : ''}${(N - 1 - i) % salto === 0 ? `<text x="${tx}" y="${H + 18}" fill="var(--${ult ? 'tx' : 'mu'})" font-size="11" text-anchor="middle">${dias && ult ? 'hoje' : p[0]}</text>` : ''}`; }).join('');
+  return `<svg width="100%" viewBox="0 -4 ${W} ${H + 26}" class="balg"><line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--ln)"/>${cols}</svg>`;
 }
 // 3: recibo do mês que acabou (dias 1 a 5)
 function recibo() {
@@ -769,34 +770,66 @@ function esquecidos() {
   return out.slice(0, 3);
 }
 function dispensar(n) { (DB.cfg.dispensa || (DB.cfg.dispensa = {}))[ymStr(ym(today())) + '|' + n] = 1; save(); haptic(); render(); toast('Não vou lembrar de ' + n + ' este mês'); }
-// 5.9: o quadro do Resumo troca entre o balanço do mês e quanto você tem. Abre sempre no balanço
-let QT = false;
-function quadroBal() {
-  const m = ym(today()), M = mes(m), t = (q, n) => `<button role="tab" aria-selected="${QT === q}" class="${QT === q ? 'on' : ''}" onclick="event.stopPropagation();trocaBal(${q})">${n}</button>`;
-  return `<div class="qt" role="tablist">${t(false, 'Balanço')}${t(true, 'Quanto tem')}</div>` + (QT ? corpoPat() : `<div class="big ${M.bal < 0 ? 'neg' : M.bal >= DB.cfg.metaBal ? 'pos' : ''}">${brl(M.bal, true)}</div>
-  <div class="mut sm">${M.bal >= DB.cfg.metaBal ? `${brl(M.bal - DB.cfg.metaBal)} acima da meta` : `faltam ${brl(DB.cfg.metaBal - M.bal)} para a meta`}</div>${graficoBal(m)}`);
+// 6.0: os dois quadros do Resumo são iguais: dois gráficos que trocam com o dedo ou no nome, cada um com o seu período. Abre sempre no primeiro
+const GW = 380, GH = 88, PERS = [[1, '1 mês'], [3, '3 meses'], [6, '6 meses'], [12, '1 ano'], [0, 'Todo o período']];
+let ABA = { bal: 0, con: 0 };
+const QUADRO = { bal: ['bal', 'pat'], con: ['B', 'R'] }, nomeG = k => ({ bal: 'Balanço', pat: 'Patrimônio' })[k] || CONTAS[k];
+const perDe = k => { const p = (DB.cfg.per || {})[k]; return PERS.some(x => x[0] === p) ? p : k === 'R' ? 6 : 1; };
+const perTx = p => p ? PERS.find(x => x[0] === p)[1] : 'Tudo';
+const selPer = k => `<label class="per" onclick="event.stopPropagation()"><span>${perTx(perDe(k))}</span><select aria-label="Período de ${esc(nomeG(k))}" data-k="${k}" onchange="trocaPer(this.dataset.k,+this.value)">${PERS.map(([v, n]) => `<option value="${v}" ${v === perDe(k) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+function quadro(q) {
+  const K = QUADRO[q], a = ABA[q];
+  return `<div class="qh"><div class="qt" role="tablist">${K.map((k, i) => `<button role="tab" aria-selected="${i === a}" class="${i === a ? 'on' : ''}" onclick="event.stopPropagation();vaiAba('${q}',${i})"><span>${esc(nomeG(k))}</span></button>`).join('')}</div>${selPer(K[a])}</div>
+  <div class="qp" data-q="${q}">${K.map((k, i) => `<div data-g="${k}">${k === 'pat' && i !== a ? ESPERA : corpoG(k)}</div>`).join('')}</div>`;
 }
-function trocaBal(q) { if (QT === q) return; QT = q; const c = $('#qbal'); if (!c) return; c.innerHTML = quadroBal(); centavos(c); c.querySelectorAll('.big,.sm,svg').forEach(x => x.classList.add('troca')); haptic(); }
-function tocaBal() { if (QT) return go('carteira'); VIEWM = ym(today()); VIEWA = null; go('mes'); }
-const pat30 = () => memo('pat30', () => { const o = []; for (let k = 29; k >= 0; k--) { const h = pd(today()), d = iso(new Date(h.getFullYear(), h.getMonth(), h.getDate() - k)); if (d >= DB.cfg.inicio) o.push([d, patrimonio(d).tot]); } return o; });
-function corpoPat() {
-  const P = pat30(), T = P.length ? P[P.length - 1][1] : 0, dif = P.length ? r2(T - P[0][1]) : 0;
-  return `<div class="big ${T < 0 ? 'neg' : ''}">${brl(T)}</div><div class="mut sm">tirando o que deve${P.length > 1 ? ` · ${brl(dif, true)} em ${P.length} dias` : ''}</div>${grafPat(P)}`;
+const ESPERA = `<div class="big">&nbsp;</div><div class="mut sm">&nbsp;</div><svg class="balg" width="100%" viewBox="0 -4 ${GW} ${GH + 26}"></svg>`; // o patrimônio é a conta mais pesada: entra logo depois da tela aparecer
+function poeAbas() {
+  document.querySelectorAll('#view .qp').forEach(e => { const a = ABA[e.dataset.q]; if (a) e.scrollLeft = a * e.clientWidth; });
+  if (!ABA.bal) setTimeout(() => { const e = $('#qbal [data-g=pat]'); if (e && DB && TAB === 'resumo') { e.innerHTML = corpoG('pat'); centavos(e); } }, 60);
 }
-function grafPat(P) { // mesmo tamanho do gráfico do balanço, para o quadro não pular na troca
-  const W = 380, H = 126, v = P.map(x => x[1]), mx = Math.max(...v), mn = Math.min(...v), Y = x => mx === mn ? H / 2 : 12 + (mx - x) / (mx - mn) * (H - 24);
+function vaiAba(q, i) { const e = $(`.qp[data-q=${q}]`); if (e) e.scrollTo({ left: i * e.clientWidth, behavior: calmo() ? 'instant' : 'smooth' }); }
+document.addEventListener('scroll', e => {
+  const c = e.target; if (!c || !c.classList || !c.classList.contains('qp') || !c.clientWidth) return; const q = c.dataset.q, i = Math.min(1, Math.max(0, Math.round(c.scrollLeft / c.clientWidth))); if (i === ABA[q]) return;
+  ABA[q] = i; haptic(); const h = c.previousElementSibling; h.querySelectorAll('.qt button').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); }); h.querySelector('.per').outerHTML = selPer(QUADRO[q][i]);
+}, true);
+function trocaPer(k, p) {
+  (DB.cfg.per || (DB.cfg.per = {}))[k] = p; save(); haptic();
+  document.querySelectorAll(`#view [data-g=${k}]`).forEach(e => { e.innerHTML = corpoG(k); centavos(e); e.querySelectorAll('.big,.sm,svg').forEach(x => x.classList.add('troca')); });
+  document.querySelectorAll(`#view .per select[data-k=${k}]`).forEach(x => { x.previousElementSibling.textContent = perTx(p); });
+}
+function tocaBal() { if (ABA.bal) return go('carteira'); VIEWM = ym(today()); VIEWA = null; go('mes'); }
+// dias do período: começa no início do controle se o período for maior; no máximo "max" pontos, sempre com o primeiro e o de hoje
+function diasPer(p, max) {
+  const h = pd(today()), menos = k => iso(new Date(h.getFullYear(), h.getMonth(), h.getDate() - k)); let de = p === 1 ? menos(29) : p ? addMonths(today(), -p) : DB.cfg.inicio; const curto = !p || de < DB.cfg.inicio; if (curto) de = DB.cfg.inicio;
+  const n = Math.max(0, Math.round((pd(today()) - pd(de)) / 864e5)), N = Math.min(n, max - 1), D = []; for (let i = 0; i <= N; i++) D.push(menos(n - (N ? Math.round(i * n / N) : 0)));
+  return { D, tx: curto ? 'desde ' + (de.slice(0, 4) === today().slice(0, 4) ? dShort(de) : dBR(de)) : p === 1 ? 'em 30 dias' : 'em ' + perTx(p) };
+}
+const seriePat = p => memo('pat' + p, () => { const { D, tx } = diasPer(p, 46); return { P: D.map(d => [d, patrimonio(d).tot]), tx }; });
+const serieB = p => memo('sB' + p, () => { const { D, tx } = diasPer(p, 370); return { P: D.map(d => [d, saldos(d).B]), tx }; });
+function corpoG(k) {
+  const p = perDe(k);
+  if (k === 'bal') {
+    const m = ym(today()), m0 = Math.max(Math.min(m, ym(DB.cfg.inicio)), p ? m - p + 1 : 0), n = m - m0 + 1, meta = r2(DB.cfg.metaBal * n); let b = 0; for (let x = m0; x <= m; x++) b += mes(x).bal; b = r2(b); const dm = n > 1 ? ` de ${n} meses` : '';
+    return `<div class="big ${b < 0 ? 'neg' : b >= meta ? 'pos' : ''}">${brl(b, true)}</div><div class="mut sm">${b >= meta ? `${brl(b - meta)} acima da meta${dm}` : `faltam ${brl(meta - b)} para a meta${dm}`}</div>${graficoBal(m0, m, meta)}`;
+  }
+  if (k === 'R') { const v = saldos(today()).R; return `<div class="big ${v < 0 ? 'neg' : ''}">${brl(v)}</div><div class="mut sm">${Math.min(100, Math.round(v / DB.cfg.metaRes * 100))}% da meta de ${brl(DB.cfg.metaRes)}</div>${graficoRes(p)}`; }
+  const { P, tx } = k === 'pat' ? seriePat(p) : serieB(p), T = P[P.length - 1][1], dif = r2(T - P[0][1]);
+  return `<div class="big ${T < 0 ? 'neg' : ''}">${brl(T)}</div><div class="mut sm">${k === 'pat' ? 'tirando o que deve' + (P.length > 1 ? ' · ' : '') : ''}${P.length > 1 ? `${brl(dif, true)} ${tx}` : k === 'pat' ? '' : 'saldo de hoje'}</div>${grafLinha(P)}`;
+}
+function grafLinha(P) {
+  const W = GW, H = GH, v = P.map(x => x[1]), mx = Math.max(...v), mn = Math.min(...v), Y = x => mx === mn ? H / 2 : 10 + (mx - x) / (mx - mn) * (H - 20);
   if (P.length < 2) return `<svg class="balg" width="100%" viewBox="0 -4 ${W} ${H + 26}"><text x="${W / 2}" y="${H / 2}" fill="var(--mu)" font-size="12" text-anchor="middle">O gráfico aparece a partir de amanhã</text></svg>`;
-  const q = v.map((x, i) => [i * (W - 12) / (P.length - 1), Y(x)]), p = 'M' + q.map(([a, b]) => a.toFixed(1) + ' ' + b.toFixed(1)).join(' L'), [lx, ly] = q[q.length - 1];
+  const q = v.map((x, i) => [i * (W - 12) / (P.length - 1), Y(x)]), p = 'M' + q.map(([a, b]) => a.toFixed(1) + ' ' + b.toFixed(1)).join(' L'), [lx, ly] = q[q.length - 1], ini = P[0][0];
   return `<svg class="balg" width="100%" viewBox="0 -4 ${W} ${H + 26}"><path d="${p} L${lx} ${H} L0 ${H} Z" fill="var(--acc)" opacity=".18"/>${mn < 0 && mx > 0 ? `<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mu)" opacity=".35"/>` : ''}<path d="${p}" fill="none" stroke="var(--acc2)" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="${lx}" cy="${ly}" r="11" fill="var(--acc2)" opacity=".18"/><circle cx="${lx}" cy="${ly}" r="6" fill="var(--acc2)" stroke="var(--c1)" stroke-width="3"/><text x="0" y="${H + 18}" fill="var(--mu)" font-size="11">${dShort(P[0][0])}</text><text x="${W}" y="${H + 18}" fill="var(--tx)" font-size="11" text-anchor="end">hoje</text></svg>`;
+  <circle cx="${lx}" cy="${ly}" r="11" fill="var(--acc2)" opacity=".18"/><circle cx="${lx}" cy="${ly}" r="6" fill="var(--acc2)" stroke="var(--c1)" stroke-width="3"/><text x="0" y="${H + 18}" fill="var(--mu)" font-size="11">${ini.slice(0, 4) === today().slice(0, 4) ? dShort(ini) : dBR(ini)}</text><text x="${W}" y="${H + 18}" fill="var(--tx)" font-size="11" text-anchor="end">hoje</text></svg>`;
 }
-function graficoBal(m) {
-  const y0 = Math.floor(m / 12), mo = m % 12, n = new Date(y0, mo + 1, 0).getDate(), hoje = today(), meta = DB.cfg.metaBal;
+function graficoBal(m0, m, meta) { // soma do dia 1 do primeiro mês até hoje
+  const y0 = Math.floor(m0 / 12), mo = m0 % 12, um = m0 === m, n = Math.round((new Date(Math.floor(m / 12), m % 12 + 1, 0) - new Date(y0, mo, 1)) / 864e5) + 1, hoje = today(), PD = {}; valid().forEach(l => (PD[l.d] || (PD[l.d] = [])).push(l));
   const vals = [], marcas = []; let acc = 0;
   for (let k = 1; k <= n; k++) {
     const d = iso(new Date(y0, mo, k)); if (d > hoje) break;
     let maxE = null, maxS = null;
-    if (d >= DB.cfg.inicio) for (const l of valid().filter(x => x.d === d)) {
+    if (d >= DB.cfg.inicio) for (const l of PD[d] || []) {
       const it = item(l.i), c = contaDe(l), v = +l.v; let dv = 0;
       if (it.tipo === 'Entrada' && c !== 'V') dv = v; else if (it.tipo === 'Gasto' && c === 'B') dv = -v; else if (it.tipo === 'Pagamento de fatura') dv = -v;
       acc += dv; if (dv > 0 && (!maxE || dv > maxE.v)) maxE = { v: dv, n: l.i }; if (dv < 0 && (!maxS || -dv > maxS.v)) maxS = { v: -dv, n: l.i };
@@ -804,7 +837,7 @@ function graficoBal(m) {
     vals.push(r2(acc)); marcas.push([maxE, maxS]);
   }
   if (!vals.length) return '';
-  const W = 380, H = 126, mx = Math.max(meta, ...vals, 1) * 1.12, lo = Math.min(0, ...vals), mn = lo ? lo - (mx - lo) * .17 : -mx * .08; // folga para o nome embaixo da linha
+  const W = GW, H = GH, mx = Math.max(meta, ...vals, 1) * 1.12, lo = Math.min(0, ...vals), mn = lo ? lo - (mx - lo) * .17 : -mx * .08; // folga para o nome embaixo da linha
   const Y = v => (H - (v - mn) / (mx - mn) * H), X = i => i * W / (n - 1);
   const pts = vals.map((v, i) => [X(i), Y(v)]), z = Y(0), mt = Y(meta), [lx, ly] = pts[pts.length - 1];
   const p = 'M' + pts.map(([a, b]) => a.toFixed(1) + ' ' + b.toFixed(1)).join(' L'), area = `${p} L${lx.toFixed(1)} ${z.toFixed(1)} L0 ${z.toFixed(1)} Z`;
@@ -819,17 +852,8 @@ function graficoBal(m) {
   <g clip-path="url(#cDn)"><path d="${area}" fill="var(--neg)" opacity=".18"/><path d="${p}" fill="none" stroke="var(--neg)" stroke-width="2.5" stroke-linejoin="round"/></g>
   <circle cx="${lx}" cy="${ly}" r="11" fill="${cor}" opacity=".18"/><circle cx="${lx}" cy="${ly}" r="6" fill="${cor}" stroke="var(--c1)" stroke-width="3"/>
   ${lab(iE, marcas[iE]?.[0]?.n || '', true)}${iS !== iE ? lab(iS, marcas[iS]?.[1]?.n || '', false) : ''}
-  <text x="0" y="${H + 18}" fill="var(--mu)" font-size="11">1/${String(mo + 1).padStart(2, '0')}</text>${pts.length > 3 && pts.length < n - 3 ? `<text x="${lx}" y="${H + 18}" fill="var(--tx)" font-size="11" text-anchor="middle">hoje</text>` : ''}<text x="${W}" y="${H + 18}" fill="var(--mu)" font-size="11" text-anchor="end">${n}/${String(mo + 1).padStart(2, '0')}</text></svg>`;
+  <text x="0" y="${H + 18}" fill="var(--mu)" font-size="11">1/${String(mo + 1).padStart(2, '0')}${um || y0 === Math.floor(m / 12) ? '' : '/' + String(y0).slice(2)}</text>${lx > 40 && lx < W - 52 ? `<text x="${lx}" y="${H + 18}" fill="var(--tx)" font-size="11" text-anchor="middle">hoje</text>` : ''}<text x="${W}" y="${H + 18}" fill="var(--mu)" font-size="11" text-anchor="end">${new Date(Math.floor(m / 12), m % 12 + 1, 0).getDate()}/${String(m % 12 + 1).padStart(2, '0')}</text></svg>`;
 }
-function sparkB() {
-  const pts = []; for (let k = 29; k >= 0; k--) { const d = iso(new Date(pd(today()).getTime() - k * 864e5)); if (d >= DB.cfg.inicio) pts.push(saldos(d).B); }
-  if (pts.length < 2) return '<div style="height:46px"></div>';
-  const mn = Math.min(0, ...pts), mx = Math.max(...pts) || 1, W = 260, H = 44;
-  const xy = pts.map((v, i) => [i * W / (pts.length - 1), H - (v - mn) / (mx - mn || 1) * (H - 4)]);
-  const p = 'M' + xy.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join(' L');
-  return `<svg class="spark" width="100%" height="48" viewBox="0 0 ${W} ${H + 4}" preserveAspectRatio="none"><path d="${p} L${W} ${H + 4} L0 ${H + 4} Z" fill="var(--acc)" opacity=".18"/><path d="${p}" fill="none" stroke="var(--acc2)" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
-}
-document.addEventListener('scroll', e => { const c = e.target; if (!c || c.id !== 'car') return; const i = Math.round(c.scrollLeft / (c.firstElementChild.offsetWidth + 10)); document.querySelectorAll('#cdots i').forEach((d, k) => d.classList.toggle('on', k === i)); }, true);
 const DSEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 function rotuloDia(d) { const t = today(), on = iso(new Date(pd(t).getTime() - 864e5)); if (d === t) return 'Hoje'; if (d === on) return 'Ontem'; return DSEM[pd(d).getDay()] + ' · ' + dShort(d); }
 // lista agrupada por dia, com total do dia; cada linha desliza pra esquerda (Editar / Apagar)
@@ -1109,7 +1133,7 @@ const patrimonio = d => comoEstava(d, patrim0);
 function vPatrimonio() {
   const at = ym(today()), P = patrimonio(today()), M = []; for (let k = Math.max(ym(DB.cfg.inicio), at - 11); k < at; k++) M.push([k, patrimonio(iso(new Date(Math.floor(k / 12), k % 12 + 1, 0))).tot]); M.push([at, P.tot]);
   const mx = Math.max(1, ...M.map(x => Math.abs(x[1]))), ant = M[M.length - 2], dif = ant ? r2(P.tot - ant[1]) : 0, mil = v => (v < 0 ? '−' : '') + (Math.abs(v) >= 1000 ? (Math.abs(v) / 1000).toFixed(1).replace('.', ',') + ' mil' : Math.round(Math.abs(v))), kv = (a, v) => `<div class="kv"><span>${a}</span><b>${brl(v)}</b></div>`;
-  sheet(`<h2>Quanto você tem</h2><div class="card" style="margin-top:22px"><div class="lb">Tirando tudo o que deve</div><div class="big ${P.tot < 0 ? 'neg' : ''}" style="font-size:36px">${brl(P.tot)}</div>${ant ? `<div class="sm ${dif < 0 ? 'neg' : 'pos'}">${brl(dif, true)} desde o fim de ${MESESF[ant[0] % 12]}</div>` : ''}
+  sheet(`<h2>Patrimônio</h2><div class="card" style="margin-top:22px"><div class="lb">Tirando tudo o que deve</div><div class="big ${P.tot < 0 ? 'neg' : ''}" style="font-size:36px">${brl(P.tot)}</div>${ant ? `<div class="sm ${dif < 0 ? 'neg' : 'pos'}">${brl(dif, true)} desde o fim de ${MESESF[ant[0] % 12]}</div>` : ''}
   ${M.length > 1 ? `<div class="cbars pat">${M.map(([k, v]) => `<div class="cb ${k === at ? 'cur' : ''}"><em>${M.length <= 7 || k === at ? mil(v) : ''}</em><i style="height:${Math.max(2, Math.abs(v) / mx * 72)}%${v < 0 ? ';background:var(--neg)' : ''}"></i><span>${MESES[k % 12]}</span></div>`).join('')}</div>` : ''}</div>
   <h2>Tem</h2><div class="card">${kv(esc(CONTAS.B), P.B)}${kv(esc(CONTAS.R), P.R)}${P.dev ? kv('Me devem', P.dev) : ''}</div>
   <h2>Deve</h2><div class="card">${P.fec ? kv('Faturas fechadas a pagar', P.fec) : ''}${kv('Fatura aberta', P.ab)}${kv('Parcelas que ainda vão chegar', P.fut)}${kv('Dívidas', P.div)}</div>
@@ -1136,7 +1160,7 @@ function vCarteira(v) {
   const L = linM, A = assinaturas(), me = r2(meDevem().reduce((x, p) => x + Math.max(0, p.falta), 0)), eu = r2(dividas().reduce((x, d) => x + Math.max(0, d.falta), 0));
   document.body.classList.toggle('disc', !!sec().disc); // o olho do Resumo vale aqui também
   v.innerHTML = `<h1>Carteira</h1>
-  ${DB.novo ? '' : `<div class="balc tap" onclick="vPatrimonio()"><div class="fch"><div class="lb">Quanto você tem</div><span class="mut">›</span></div>${corpoPat()}</div>`}
+  ${DB.novo ? '' : `<div class="balc tap" onclick="vPatrimonio()"><div class="qh"><div class="lb">Patrimônio <span>›</span></div>${selPer('pat')}</div><div data-g="pat">${corpoG('pat')}</div></div>`}
   <h2>Compromissos</h2><div class="list">
    ${L('trocas', 'Dívidas', me && !eu ? "vDividas('me')" : 'vDividas()', [eu ? 'você deve ' + brl(eu) : '', me ? 'me devem ' + brl(me) : ''].filter(Boolean).join(' · '))}
    ${A.length ? L('repete', 'Assinaturas', 'vAssinaturas()', `${A.length} ativa${A.length > 1 ? 's' : ''} · ${brl(A.reduce((a, x) => a + x.v, 0))} por mês`) : ''}
@@ -1167,8 +1191,9 @@ function vMais(v) {
    ${L('info', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '5.9 (22/12/2026)';
+const VERSAO = '6.0 (22/12/2026)';
 const NOVIDADES = [
+  ['6.0', '22/12/2026', 'Gráficos do Resumo: arraste para trocar entre Balanço e Patrimônio, e entre a conta e a reserva, em dois quadros iguais. Cada gráfico tem período: 1 mês, 3 meses, 6 meses, 1 ano ou tudo.'],
   ['5.9', '22/12/2026', 'Mais virou Carteira: quanto você tem com gráfico, dívidas, assinaturas e lançamentos. Os ajustes foram para a engrenagem no topo do Resumo. No quadro do balanço dá para trocar para Quanto tem.'],
   ['5.8', '22/12/2026', 'Dá para apagar um item que tem lançamentos: você escolhe para qual item eles vão, todos juntos ou um por um. A observação dos itens saiu.'],
   ['5.7', '22/12/2026', 'Dá para mudar o item de um lançamento: toque nele, escolha outro em Item e salve. Valor, data, conta e fatura continuam iguais.'],
@@ -1994,7 +2019,7 @@ function vOrganiza() {
     $('#o6', b).onclick = () => { const ids = M().map(x => x.dataset.id); let n = 0; L.forEach(x => { if (ids.includes(x.l.id)) { mudaItem(x.l, x.para); n++; } }); DB.cfg.org56 = 1; save(); haptic(); closeSheet(); render(); toast(n > 1 ? `${n} lançamentos mudados ✓` : '1 lançamento mudado ✓'); };
   });
 }
-function abrir() { zera(); ANIM = true; POS = {}; QT = false; VIEWM = VIEWF = VIEWA = null; rola(0); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } migra(); $('#lock').classList.remove('on'); $('#pinMsg').textContent = ''; pinBuf = ''; mexeu(); render(); avisoAtualizou(); if (sugere56().length) setTimeout(() => { if (DB && !$('#lock').classList.contains('on') && !$('#sheet').classList.contains('on')) vOrganiza(); }, 700); }
+function abrir() { zera(); ANIM = true; POS = {}; ABA = { bal: 0, con: 0 }; VIEWM = VIEWF = VIEWA = null; rola(0); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } migra(); $('#lock').classList.remove('on'); $('#pinMsg').textContent = ''; pinBuf = ''; mexeu(); render(); avisoAtualizou(); if (sugere56().length) setTimeout(() => { if (DB && !$('#lock').classList.contains('on') && !$('#sheet').classList.contains('on')) vOrganiza(); }, 700); }
 async function trocarPin() {
   closeSheet();
   sheet(`<h2>Trocar PIN</h2><label>PIN atual</label><input id="p0" class="inp" type="password" inputmode="numeric" maxlength="6" autocomplete="off">

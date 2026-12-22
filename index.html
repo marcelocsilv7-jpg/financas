@@ -1048,26 +1048,6 @@ function vCategoria(k, m) {
   <p class="mut sm">Compras parceladas aparecem pela data da compra.</p>`);
 }
 
-/* ---------- WIDGET (arquivo ponte para o Scriptable) ---------- */
-function dadosWidget() {
-  const m = ym(today()), M = mes(m), y0 = Math.floor(m / 12), mo = m % 12, n = new Date(y0, mo + 1, 0).getDate(), serie = []; let acc = 0;
-  for (let k = 1; k <= n; k++) { const d = iso(new Date(y0, mo, k)); if (d > today()) break; if (d >= DB.cfg.inicio) for (const l of valid().filter(x => x.d === d)) { const it = item(l.i), c = contaDe(l), v = +l.v; if (it.tipo === 'Entrada' && c !== 'V') acc += v; else if (it.tipo === 'Gasto' && c === 'B') acc -= v; else if (it.tipo === 'Pagamento de fatura') acc -= v; } serie.push(r2(acc)); }
-  const W = DB.cfg.widget || {}, fa = fatAberta(), F = fatInfo(fa);
-  return { formato: 'financas-widget', versao: 1, gerado: new Date().toISOString(), mes: MESESF[mo], dias: n, oculto: !!W.oculto, balanco: r2(M.bal), meta: +DB.cfg.metaBal, serie, fatura: { fecha: F.fech, vence: F.venc }, aparencia: (ap => ({ tema: ap.tema, cor: /^#[0-9a-f]{6}$/i.test(ap.cor) ? ap.cor : AP0.cor }))(apLer()), app: location.href.split('#')[0] };
-}
-function cfgWidget() {
-  const W = DB.cfg.widget || (DB.cfg.widget = {});
-  sheet(`${voltar}<h2>Widget</h2><p class="mut sm">O widget do iPhone (pelo app Scriptable) mostra o balanço da última vez que você tocar em Atualizar.</p>
-  <div class="card"><div class="kv"><span>Última atualização</span><b>${W.last ? new Date(W.last).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'nunca'}</b></div></div>
-  <button class="btn acc full" id="wup">Atualizar widget</button>
-  <p class="mut sm">Toque em <b>Salvar em Arquivos</b> → iCloud Drive → <b>Scriptable</b> e substitua o arquivo anterior (financas-widget.json).</p>
-  <label class="ck" style="margin-top:14px"><input type="checkbox" id="woc" ${W.oculto ? 'checked' : ''}> Esconder valores no widget</label>
-  <div class="card"><p class="mut sm" style="margin:0">Vai no arquivo: só o balanço do mês, a meta, o gráfico, as datas da fatura e o tema e a cor da Aparência. Nada de lançamentos, contas ou nomes. O arquivo não é criptografado.</p></div>`, b => {
-    $('#woc', b).onchange = e => { W.oculto = e.target.checked; save(); toast('Salvo ✓ Toque em Atualizar para valer no widget'); };
-    $('#wup', b).onclick = async () => { const ok = await baixar('financas-widget.json', new Blob([JSON.stringify(dadosWidget())], { type: 'application/json' })); if (ok === false) return toast('Cancelado'); W.last = new Date().toISOString(); save(); toast('Widget atualizado ✓'); cfgWidget(); };
-  });
-}
-
 /* ---------- MAIS ---------- */
 function vMais(v) {
   const bkDias = DB.lastBk ? Math.round((pd(today()) - pd(DB.lastBk)) / 864e5) : null;
@@ -1091,7 +1071,6 @@ function vMais(v) {
   </div>
   <h2>App</h2><div class="list">
    ${L('◐', 'Aparência', 'cfgAparencia()', 'tema, cor, transparência, texto')}
-   ${L('▣', 'Widget', 'cfgWidget()', DB.cfg.widget && DB.cfg.widget.last ? 'atualizado ' + new Date(DB.cfg.widget.last).toLocaleDateString('pt-BR') : 'para a tela de início do iPhone')}
    ${L('🔒', 'Segurança e PIN', 'cfgSeg()', `PIN de ${meta() ? meta().len : 4} dígitos · trava em ${sec().idleMin} min`)}
   </div>
   <h2>Dados</h2><div class="list">
@@ -1099,8 +1078,9 @@ function vMais(v) {
    ${L('i', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '5.1 (22/12/2026)';
+const VERSAO = '5.2 (22/12/2026)';
 const NOVIDADES = [
+  ['5.2', '22/12/2026', 'Widget retirado do app.'],
   ['5.1', '22/12/2026', 'Visual novo, no estilo dos Ajustes do iPhone: quadros mais arredondados, botões em pílula e títulos menores. Barra de baixo solta, com o + à direita.'],
   ['5.0', '22/12/2026', 'Se o arquivo salvo estragar, o app avisa e abre uma cópia interna, em vez de dizer PIN errado. O backup é testado na hora. Fixo e variável na aba Mês. Quanto você tem, em Mais. Gráfico da categoria e Entrou × saiu mostram 12 meses por vez.'],
   ['4.9', '22/12/2026', 'Balanço do Resumo mais limpo: só o valor, a meta e o gráfico. Entradas e saídas continuam na aba Mês.'],
@@ -1866,7 +1846,7 @@ function nomesVelhos() {
     if (it.tipo === 'Resgate da reserva' && (m = /^Resgate d[oa] (.+)$/.exec(it.n)) && m[1] !== CONTAS.R) o.R = o.R || m[1]; });
   return o;
 }
-function migra() { if (DB && !DB.cfg.nomes) { DB.cfg.nomes = { ...NOMES0 }; if (DB.cfg.nome === undefined) DB.cfg.nome = ''; save(); }
+function migra() { if (DB && DB.cfg.widget) { delete DB.cfg.widget; save(); } if (DB && !DB.cfg.nomes) { DB.cfg.nomes = { ...NOMES0 }; if (DB.cfg.nome === undefined) DB.cfg.nome = ''; save(); }
   if (DB && (DB.cfg.sincNomes || 0) < 2) { sincNomes(nomesVelhos()); DB.cfg.sincNomes = 2; save(); }
   if (DB && DB.cfg.sincNomes < 3) { const g = DB.cfg.gen || (DB.cfg.gen = {}); DB.items.forEach(it => { let m; if (it.tipo === 'Ajuste de saldo' && !g[it.conta] && (m = /^Ajuste: saldo d([oa]) /.exec(it.n))) g[it.conta] = m[1]; if (it.tipo === 'Resgate da reserva' && !g.R && (m = /^Resgate d([oa]) /.exec(it.n))) g.R = m[1]; }); DB.cfg.sincNomes = 3; save(); } }
 function abrir() { zera(); ANIM = true; try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } migra(); $('#lock').classList.remove('on'); $('#pinMsg').textContent = ''; pinBuf = ''; mexeu(); render(); avisoAtualizou(); }

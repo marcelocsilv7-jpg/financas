@@ -213,6 +213,10 @@ nav button{gap:4px}nav button:not(.plus) b{height:25px;display:flex}nav button.o
 .filebtn svg{vertical-align:-5px;margin-right:8px}.lsub{text-align:center;margin:4px 0 0}.lsub .lnk{margin:0 0 0 6px;min-height:44px;font-size:13px;font-weight:600}
 .l2{display:grid;grid-template-columns:1fr 1fr}.chip.lin{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border:0;border-bottom:1px solid var(--ln2);border-radius:0!important;min-height:52px;padding:8px 14px;font-size:15px;min-width:0;overflow-wrap:anywhere}.chip.lin::after{content:"›";color:var(--mu)}.chip.lin:nth-child(odd){border-right:1px solid var(--ln2)}.chip.lin:last-child:nth-child(odd){grid-column:span 2;border-right:0}.chip.lin:last-child,.chip.lin:nth-last-child(2):nth-child(odd){border-bottom:0}
 .car .cc1{background-origin:border-box}.apv-nav i{display:flex}.apv-nav svg{width:18px;height:18px}
+/* 5.0 */
+#ruim{position:fixed;inset:0;z-index:21;background:var(--bg);padding:calc(env(safe-area-inset-top) + 60px) 18px calc(env(safe-area-inset-bottom) + 24px);overflow:auto}#ruim .card,#ruim .list{margin:14px 0}body.comruim #sheet{z-index:22}body.comruim #toast{z-index:30}
+.pct{color:var(--mu);font-weight:500;font-size:13px;margin-right:8px}.fxl{color:var(--tx);margin:0;font-size:16px;min-height:52px}.fxl input{flex:0 0 22px;width:22px;height:22px}#cfx .stk{margin:12px 0 6px}
+.jan{display:flex;justify-content:space-between}.jan .lnk{margin:0;min-height:44px}.cb{min-width:0}.cb em{white-space:nowrap}.pat{height:130px;margin-top:10px}#mais12{margin:12px 0 0}body.disc .pct{filter:blur(6px)}
 </style></head><body>
 <div id="ptr"></div><div id="view"></div>
 <nav><button data-t="resumo" class="on"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/></svg></b>Resumo</button><button data-t="fatura"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg></b>Fatura</button><button data-t="lancar" class="plus"><b>+</b></button><button data-t="mes"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></b>Mês</button><button data-t="mais"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg></b>Mais</button></nav>
@@ -287,7 +291,7 @@ function cfgAparencia() {
 
 /* ================== DADOS ================== */
 let DB;
-const today = () => iso(new Date());
+const today = () => HOJE || iso(new Date());
 function iso(d) { const z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
 function pd(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
 function ym(s) { const [y, m] = s.split('-').map(Number); return y * 12 + m - 1; }
@@ -542,7 +546,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const js = v => esc(JSON.stringify(v));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function haptic() { try { if (navigator.vibrate) navigator.vibrate(12); let l = document.getElementById('hapL'); if (!l) { l = document.createElement('label'); l.id = 'hapL'; l.style.display = 'none'; l.innerHTML = '<input type="checkbox" switch>'; document.body.appendChild(l); } l.click(); } catch (e) { } }
-function toast(t) { const e = $('#toast'); e.onclick = null; e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); }
+function toast(t, ms) { const e = $('#toast'); e.onclick = null; e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), ms || 2600); }
 let SCROLLY = 0;
 function sheet(html, onOpen) {
   const s = $('#sheet'), sb = $('#sheetC');
@@ -550,7 +554,7 @@ function sheet(html, onOpen) {
   if (!s.classList.contains('on')) { SCROLLY = window.scrollY; document.body.style.top = -SCROLLY + 'px'; document.body.classList.add('noscroll'); }
   s.classList.add('on'); onOpen && onOpen(sb);
 }
-let REDRAW = false;
+let REDRAW = false, VIEWH = 1;
 function closeSheet() {
   if (REDRAW) { REDRAW = false; setTimeout(render, 0); }
   const s = $('#sheet'); if (!s.classList.contains('on')) return;
@@ -955,26 +959,73 @@ function vMes(v) {
   const P = m - 1 >= ym(DB.cfg.inicio) ? mes(m - 1).cat : null;
   const dif = (k, x) => { if (!P) return ''; const d = r2(x - (P[k] || 0)); if (Math.abs(d) < 0.005) return ''; return `<span class="cmp">${d > 0 ? '▲' : '▼'} ${brl(Math.abs(d))}</span>`; };
   const cats = Object.entries(M.cat).sort((a, b) => b[1] - a[1]); const tot = cats.reduce((a, c) => a + c[1], 0);
-  const hist = []; for (let k = ym(DB.cfg.inicio); k <= ym(today()); k++) hist.push(mes(k));
+  const h0 = ym(DB.cfg.inicio), hist = []; for (let k = Math.max(h0, Math.min(m, ym(today()) - 12 * VIEWH + 1)); k <= ym(today()); k++) hist.push(mes(k));
   v.innerHTML = `${segMA(0)}<div class="nav2" style="margin-top:14px"><button onclick="mudaMes(1)">‹</button><h1>${MESESF[m % 12]} ${Math.floor(m / 12)}</h1><button onclick="mudaMes(-1)">›</button></div>${dica('m') ? '<p class="mut sm swipehint">Deslize para os lados para trocar de mês</p>' : ''}
   ${(() => { const atual = ym(today()), alvo = m < atual ? m : m - 1; if (alvo < ym(DB.cfg.inicio)) return ''; const A = mes(alvo); if (A.bal < DB.cfg.metaBal) return ''; return `<div class="good">✓ ${MESESF[alvo % 12][0].toUpperCase() + MESESF[alvo % 12].slice(1)} fechou <b>${brl(A.bal, true)}</b>${A.bal - DB.cfg.metaBal >= 0.005 ? `: ${brl(A.bal - DB.cfg.metaBal)} acima da meta` : ', bem na meta'}. Boa!</div>`; })()}
   <div class="card"><div class="lb">Balanço (caixa) · meta ${brl(DB.cfg.metaBal)} <button class="info" aria-label="o que é" onclick="this.parentNode.nextElementSibling.classList.toggle('on')">ⓘ</button></div><div class="mut sm dobra">Dinheiro que entrou e saiu da conta no mês. Fatura conta quando é paga. VA não entra.</div><div class="big ${M.bal < 0 ? 'neg' : ''}">${brl(M.bal, true)}</div>
    <div class="kv"><span>Entradas</span><b class="pos">${brl(M.entr)}</b></div><div class="kv"><span>− Contas no ${esc(CONTAS.B)}</span><b>${brl(M.contas)}</b></div>
    <div class="kv"><span>− Fatura paga</span><b>${brl(M.fat)}</b></div></div>
+  ${cartaoFixo(m)}
   <h2>Gastos por categoria · ${brl(tot)} <button class="info" aria-label="o que é" onclick="this.parentNode.nextElementSibling.classList.toggle('on')">ⓘ</button></h2><p class="mut sm dobra" style="margin-top:-6px">O que você comprou no mês (conta, VA e cartão), mesmo que a fatura seja paga depois.</p>
   <div class="card">${listaCat(cats, 6, (k, x) => ({ a: `onclick="vCategoria(${js(k)},${m})"`, c: 'tap', d: dif(k, x) })) || '<p class="mut">Sem gastos.</p>'}</div>
   <p class="mut sm">Cartão entra pela data da compra (parcelado: uma parcela por mês). Compra dividida conta só a sua parte.${P ? ' ▲▼ = diferença para ' + MESESF[(m - 1) % 12] + '.' : ''}</p>
-  <h2>Entrou × saiu</h2><div class="card">${(() => { const H = hist.slice().reverse(), mx = Math.max(1, ...H.map(h => Math.max(h.entr, h.contas + h.fat))); return H.map(h => { const sai = r2(h.contas + h.fat); return `<div class="es tap ${h.m === m ? 'cur' : ''}" onclick="VIEWM=${h.m};render()"><span class="hl">${mLabel(h.m)}</span><div class="esb"><div><i class="ent" style="width:${h.entr / mx * 100}%"></i><em>${brl(h.entr)}</em></div><div><i class="sai" style="width:${sai / mx * 100}%"></i><em>${brl(sai)}</em></div></div><b class="${h.bal < 0 ? 'neg' : 'pos'}">${brl(h.bal, true)}${h.bal >= DB.cfg.metaBal ? ' ✓' : ''}</b></div>`; }).join('') + '<div class="esl"><span><i class="ent"></i>entrou</span><span><i class="sai"></i>saiu (contas + VA + fatura paga)</span></div>'; })()}</div>`;
+  <h2>Entrou × saiu</h2><div class="card">${(() => { const H = hist.slice().reverse(), mx = Math.max(1, ...H.map(h => Math.max(h.entr, h.contas + h.fat))); return H.map(h => { const sai = r2(h.contas + h.fat); return `<div class="es tap ${h.m === m ? 'cur' : ''}" onclick="VIEWM=${h.m};render()"><span class="hl">${mLabel(h.m)}</span><div class="esb"><div><i class="ent" style="width:${h.entr / mx * 100}%"></i><em>${brl(h.entr)}</em></div><div><i class="sai" style="width:${sai / mx * 100}%"></i><em>${brl(sai)}</em></div></div><b class="${h.bal < 0 ? 'neg' : 'pos'}">${brl(h.bal, true)}${h.bal >= DB.cfg.metaBal ? ' ✓' : ''}</b></div>`; }).join('') + '<div class="esl"><span><i class="ent"></i>entrou</span><span><i class="sai"></i>saiu (contas + VA + fatura paga)</span></div>' + (hist[0] && hist[0].m > h0 ? '<button class="btn ghost full" id="mais12" onclick="VIEWH++;render()">Ver meses mais antigos</button>' : ''); })()}</div>`;
 }
 
+// 5.0: fixo = o que vem todo mês. Você escolhe por item (it.fx); assinatura e cobrança mensal já vêm marcadas
+const ehFixo = it => !!it && (it.fx === undefined ? !!(it.ass || it.mensal) : !!it.fx);
+function separa(m) { const F = [], V = []; Object.entries(mes(m).cat).sort((a, b) => b[1] - a[1]).forEach(c => (ehFixo(item(c[0])) ? F : V).push(c)); const s = L => r2(L.reduce((a, c) => a + c[1], 0)); return { F, V, f: s(F), v: s(V) }; }
+const barraFV = S => S.f > 0 || S.v > 0 ? `<div class="stk"><i style="flex:${Math.max(0, S.f)} 0 0;background:var(--acc2)"></i><i style="flex:${Math.max(0, S.v)} 0 0;background:var(--mu)"></i></div>` : '';
+const linhasFV = S => { const t = S.f + S.v, p = x => t > 0 && S.f >= 0 && S.v >= 0 ? ` <span class="pct">${Math.round(x / t * 100)}%</span>` : ''; return `<div class="kv"><span><i class="pt" style="background:var(--acc2)"></i>Fixo</span><b>${p(S.f)}${brl(S.f)}</b></div><div class="kv"><span><i class="pt" style="background:var(--mu)"></i>Variável</span><b>${p(S.v)}${brl(S.v)}</b></div>`; };
+function cartaoFixo(m) {
+  const S = separa(m); if (!S.F.length && !S.V.length) return '';
+  if (!DB.items.some(i => i.fx !== undefined)) return `<div class="card tap" id="cfx" onclick="escolheFixo(${m})"><div class="kv" style="padding:0"><span>Fixo e variável</span><span class="mut">›</span></div><div class="mut sm">Marque uma vez o que vem todo mês · <b style="color:var(--acc2)">escolher</b></div></div>`;
+  return `<div class="card tap" id="cfx" onclick="vFixo(${m})"><div class="kv" style="padding:0"><span>Fixo e variável</span><span class="mut">›</span></div>${barraFV(S)}${linhasFV(S)}</div>`;
+}
+function vFixo(m) {
+  const S = separa(m), lst = (t, L) => L.length ? `<h2>${t}</h2><div class="list">${L.map(([k, x]) => `<div class="li tap" onclick="vCategoria(${js(k)},${m})"><b>${esc(k)}</b><div class="val">${brl(x)}</div></div>`).join('')}</div>` : '';
+  sheet(`<h2>Fixo e variável</h2><div class="card" style="margin-top:22px"><div class="lb">${MESESF[m % 12]} ${Math.floor(m / 12)} · ${brl(r2(S.f + S.v))}</div>${barraFV(S)}${linhasFV(S)}</div>
+  <button class="btn full" onclick="escolheFixo(${m})">Escolher o que é fixo</button>${lst('Fixo', S.F)}${lst('Variável', S.V)}`);
+}
+function escolheFixo(m) {
+  const u = usoItens(), L = DB.items.filter(i => i.tipo === 'Gasto').sort((a, b) => (u[b.n] || 0) - (u[a.n] || 0));
+  sheet(`<h2>O que é fixo?</h2><p class="mut sm">Marque o que vem todo mês, mesmo que o valor mude: aluguel, luz, internet. O resto fica como variável.</p>
+  <div class="list">${L.map(i => `<label class="li ck fxl"><span>${esc(i.n)}</span><input type="checkbox" data-n="${esc(i.n)}" ${ehFixo(i) ? 'checked' : ''}></label>`).join('')}</div><button class="btn acc full" id="fxk">Pronto</button>`, b => {
+    $('#fxk', b).onclick = () => { b.querySelectorAll('[data-n]').forEach(x => { const i = item(x.dataset.n); if (i) i.fx = x.checked; }); save(); haptic(); render(); vFixo(m); };
+  });
+}
+// ---------- 5.0 quanto você tem: conta + reserva + o que te devem, menos tudo o que já está comprado e não foi pago
+let HOJE = null; // só durante o cálculo de um mês passado
+function comoEstava(d, f) {
+  if (d >= today()) d = today(); const L = DB.lanc, O = DB.old, an = x => x.an ? { ...x, an: x.an.filter(a => a.d <= d) } : x;
+  try { DB.lanc = L.filter(l => l.d <= d).map(an); DB.old = O.map(an); HOJE = d; zera(); return f(); } finally { DB.lanc = L; DB.old = O; HOJE = null; zera(); }
+}
+function patrim0() {
+  const s = saldos(today()), fa = fatAberta(), F = fatura(fa), semDono = L => L.reduce((a, x) => a + (x.o && !x.q ? x.o : 0), 0), pos = x => Math.max(0, r2(x)); // parte de outra pessoa sem nome: ela paga, não conta
+  const conta = x => !(x.prev && x.l && item(x.l.i).ass), soma = L => L.reduce((a, x) => a + x.v, 0) - semDono(L); // assinatura futura não é dívida
+  const o = { B: s.B, R: s.R, dev: r2(meDevem().reduce((a, p) => a + p.falta, 0)), fec: r2(fatPendentes().reduce((a, f) => a + pos(f.total - f.pago - semDono(f.itens.filter(x => !x.prev))), 0)), ab: r2(soma(F.itens.filter(x => !x.prev)) - F.pago), fut: r2(soma(cobrancas().filter(x => (x.fm > fa || (x.fm === fa && x.prev)) && conta(x)))), div: r2(dividas().reduce((a, d) => a + Math.max(0, d.falta), 0)) };
+  o.tot = r2(o.B + o.R + o.dev - o.fec - o.ab - o.fut - o.div); return o;
+}
+const patrimonio = d => comoEstava(d, patrim0);
+function vPatrimonio() {
+  const at = ym(today()), P = patrimonio(today()), M = []; for (let k = Math.max(ym(DB.cfg.inicio), at - 11); k < at; k++) M.push([k, patrimonio(iso(new Date(Math.floor(k / 12), k % 12 + 1, 0))).tot]); M.push([at, P.tot]);
+  const mx = Math.max(1, ...M.map(x => Math.abs(x[1]))), ant = M[M.length - 2], dif = ant ? r2(P.tot - ant[1]) : 0, mil = v => (v < 0 ? '−' : '') + (Math.abs(v) >= 1000 ? (Math.abs(v) / 1000).toFixed(1).replace('.', ',') + ' mil' : Math.round(Math.abs(v))), kv = (a, v) => `<div class="kv"><span>${a}</span><b>${brl(v)}</b></div>`;
+  sheet(`<h2>Quanto você tem</h2><div class="card" style="margin-top:22px"><div class="lb">Tirando tudo o que deve</div><div class="big ${P.tot < 0 ? 'neg' : ''}" style="font-size:36px">${brl(P.tot)}</div>${ant ? `<div class="sm ${dif < 0 ? 'neg' : 'pos'}">${brl(dif, true)} desde o fim de ${MESESF[ant[0] % 12]}</div>` : ''}
+  ${M.length > 1 ? `<div class="cbars pat">${M.map(([k, v]) => `<div class="cb ${k === at ? 'cur' : ''}"><em>${M.length <= 7 || k === at ? mil(v) : ''}</em><i style="height:${Math.max(2, Math.abs(v) / mx * 72)}%${v < 0 ? ';background:var(--neg)' : ''}"></i><span>${MESES[k % 12]}</span></div>`).join('')}</div>` : ''}</div>
+  <h2>Tem</h2><div class="card">${kv(esc(CONTAS.B), P.B)}${kv(esc(CONTAS.R), P.R)}${P.dev ? kv('Me devem', P.dev) : ''}</div>
+  <h2>Deve</h2><div class="card">${P.fec ? kv('Faturas fechadas a pagar', P.fec) : ''}${kv('Fatura aberta', P.ab)}${kv('Parcelas que ainda vão chegar', P.fut)}${kv('Dívidas', P.div)}</div>
+  <p class="mut sm">${esc(CONTAS.V)} não entra, porque só serve para comida. Assinaturas futuras também não: ainda não são dívida. A fatura entra inteira, porque é você que paga ao banco; a parte dos outros aparece em Me devem.</p>`);
+}
 function vCategoria(k, m) {
-  const ms = []; for (let x = ym(DB.cfg.inicio); x <= ym(today()); x++) ms.push([x, r2(mes(x).cat[k] || 0)]);
-  const mx = Math.max(1, ...ms.map(x => x[1])), media = ms.length > 1 ? r2(ms.slice(0, -1).reduce((a, x) => a + x[1], 0) / (ms.length - 1)) : null;
+  const at = ym(today()), ini0 = ym(DB.cfg.inicio); let fimJ = at; while (m <= fimJ - 12) fimJ -= 12; const iniJ = Math.max(ini0, fimJ - 11); // 12 meses por vez
+  const ms = []; for (let x = iniJ; x <= fimJ; x++) ms.push([x, r2(mes(x).cat[k] || 0)]); const muitos = ms.length > 7, fech = ms.filter(x => x[0] < at);
+  const mx = Math.max(1, ...ms.map(x => x[1])), media = fech.length ? r2(fech.reduce((a, x) => a + x[1], 0) / fech.length) : null;
   const ini = iso(new Date(Math.floor(m / 12), m % 12, 1)), fim = iso(new Date(Math.floor(m / 12), m % 12 + 1, 0));
   const L = valid().filter(l => l.i === k && l.d >= ini && l.d <= fim).reverse();
   sheet(`<h2>${esc(k)}</h2>
-  <div class="cbars">${ms.map(([x, v]) => `<div class="cb ${x === m ? 'cur' : ''}" onclick="vCategoria(${js(k)},${x})"><em>${v ? brl(v).replace('R$ ', '') : ''}</em><i style="height:${Math.max(2, v / mx * 100)}%"></i><span>${MESES[x % 12]}</span></div>`).join('')}</div>
-  ${media !== null ? `<p class="mut sm">Média dos meses anteriores: ${brl(media)}</p>` : ''}
+  <div class="cbars">${ms.map(([x, v]) => `<div class="cb ${x === m ? 'cur' : ''}" onclick="vCategoria(${js(k)},${x})"><em>${v && (!muitos || x === m) ? brl(v).replace(/R\$\s/, '') : ''}</em><i style="height:${Math.max(2, v / mx * 100)}%"></i><span>${MESES[x % 12]}</span></div>`).join('')}</div>
+  ${iniJ > ini0 || fimJ < at ? `<div class="jan">${iniJ > ini0 ? `<button class="lnk" onclick="vCategoria(${js(k)},${iniJ - 1})">‹ 12 meses antes</button>` : '<span></span>'}${fimJ < at ? `<button class="lnk" onclick="vCategoria(${js(k)},${Math.min(at, fimJ + 12)})">12 meses depois ›</button>` : ''}</div>` : ''}
+  ${media !== null ? `<p class="mut sm">Média ${fech.length > 1 ? `dos ${fech.length} meses fechados` : 'do mês fechado'} acima: ${brl(media)}</p>` : ''}
   <h2>${MESESF[m % 12]} ${Math.floor(m / 12)} · ${brl(ms.find(x => x[0] === m)?.[1] || 0)}</h2>${listaL(L)}
   <p class="mut sm">Compras parceladas aparecem pela data da compra.</p>`);
 }
@@ -1009,6 +1060,7 @@ function vMais(v) {
    ${L('☰', 'Todos os lançamentos', 'vTodos()', DB.lanc.length + ' lançamentos')}
    ${L('✓', 'Conferir com o banco', 'conferir()', 'Compare os saldos com os apps')}
    ${L('↓', 'Importar extrato', 'ajudaOFX()', 'arquivo OFX do banco')}
+   ${DB.novo ? '' : L('=', 'Quanto você tem', 'vPatrimonio()', brl(patrimonio(today()).tot) + ' tirando o que deve')}
    ${(a => L('⇄', 'Dívidas', a ? "vDividas('me')" : 'vDividas()', a ? 'me devem ' + brl(a) : ''))(meDevem().reduce((x, p) => x + Math.max(0, p.falta), 0))}
    ${(A => A.length ? L('↻', 'Assinaturas', 'vAssinaturas()', A.length + ' ativa(s) · ' + brl(A.reduce((a, x) => a + x.v, 0)) + ' por mês') : '')(assinaturas())}
   </div>
@@ -1029,8 +1081,9 @@ function vMais(v) {
    ${L('i', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '4.9 (22/12/2026)';
+const VERSAO = '5.0 (22/12/2026)';
 const NOVIDADES = [
+  ['5.0', '22/12/2026', 'Se o arquivo salvo estragar, o app avisa e abre uma cópia interna, em vez de dizer PIN errado. O backup é testado na hora. Fixo e variável na aba Mês. Quanto você tem, em Mais. Gráfico da categoria e Entrou × saiu mostram 12 meses por vez.'],
   ['4.9', '22/12/2026', 'Balanço do Resumo mais limpo: só o valor, a meta e o gráfico. Entradas e saídas continuam na aba Mês.'],
   ['4.8', '22/12/2026', 'Visual novo: ícones na barra, quadros sem contorno e títulos maiores. Resumo com Entrou e Saiu em destaque e avisos num quadro só. Fatura mostra primeiro a sua parte e separa as compras por dia. Lançar com os itens em lista.'],
   ['4.7', '22/12/2026', 'Aviso de versão nova mais confiável e aviso de que atualizou. Backup com senha própria (os antigos abrem com o PIN). Corrigido: estorno de compra dividida desconta de cada um; print de dezembro lido em janeiro fica no ano certo; print de parcela 1 entra com o total e as parcelas. Resumo da semana, para marcar o que foi exceção. Antecipar parcelas, com o desconto. Importar extrato OFX e ver só o que falta. Lançar mais curto, tudo na mesma tela. Botões pequenos maiores e texto legível em todas as cores.'],
@@ -1079,7 +1132,7 @@ const voltar = `<button class="back" onclick="go('mais');closeSheet()">‹ Confi
 function cfgSeg() {
   const S = sec(), m = meta();
   sheet(`${voltar}<h2>Segurança e PIN</h2>
-  <div class="card"><div class="kv"><span>PIN atual</span><b>${m.len} dígitos</b></div><div class="kv"><span>Criptografia</span><b>AES-256 ✓</b></div><div class="kv"><span>Tentativas erradas</span><b>${m.fails || 0}</b></div></div>
+  <div class="card"><div class="kv"><span>PIN atual</span><b>${m.len} dígitos</b></div><div class="kv"><span>Criptografia</span><b>AES-256 ✓</b></div><div class="kv"><span>Tentativas erradas</span><b>${m.fails || 0}</b></div><div class="kv"><span>Cópia interna</span><b>${(c => c && c.L[0] ? quando(c.L[0].t) : 'na próxima abertura')(copias())}</b></div></div>
   <div class="card"><div class="kv"><span>Face ID</span><b class="${m.bio ? 'pos' : ''}">${m.bio ? 'ativado ✓' : 'desligado'}</b></div>
   ${m.bio ? '<button class="btn full" id="bioOff">Desligar Face ID</button>' : '<button class="btn acc full" id="bioOn">Ativar Face ID</button>'}
   <p class="mut sm">O PIN continua valendo. Se o Face ID falhar, use o PIN.</p></div>
@@ -1180,10 +1233,10 @@ function cfgDados() {
   <button class="btn ghost full danger" id="zap">Apagar todos os dados deste aparelho</button>`, b => {
     $('#bks', b).onclick = () => senhaBackup(false);
     bindSeg(b, 'bd', x => { S.bkDias = +x; save(); toast('Salvo ✓'); });
-    const zera = () => { DB = vazio(); save(); closeSheet(); go('resumo'); toast('App limpo ✓ Para voltar: Mais > Dados e backup > Restaurar backup'); };
+    const zera = () => { DB = vazio(); apagaCopias(); save(); closeSheet(); go('resumo'); toast('App limpo ✓ Para voltar: Mais > Dados e backup > Restaurar backup'); };
     $('#limpa', b).onclick = async () => { if (!(await backup())) return; sheet(`<h2>Backup feito</h2><p class="mut sm">Confira se salvou o arquivo no iCloud Drive. Depois toque em Limpar.</p><button class="btn acc full" id="z1">Limpar agora</button><button class="btn ghost full" onclick="closeSheet()">Cancelar</button>`, bb => { $('#z1', bb).onclick = zera; }); };
     $('#limpa2', b).onclick = () => { if (confirm('Limpar o app agora? Só faça isso se já tiver um backup atual guardado.')) zera(); };
-    $('#zap', b).onclick = () => { if (!confirm('Apagar TUDO deste aparelho? Sem backup, não tem volta.')) return; if (prompt('Digite APAGAR para confirmar') !== 'APAGAR') return; localStorage.removeItem(DATA); localStorage.removeItem(META); localStorage.removeItem(KEY); location.reload(); };
+    $('#zap', b).onclick = () => { if (!confirm('Apagar TUDO deste aparelho? Sem backup, não tem volta.')) return; if (prompt('Digite APAGAR para confirmar') !== 'APAGAR') return; apagaCopias(); localStorage.removeItem(DATA); localStorage.removeItem(META); localStorage.removeItem(KEY); location.reload(); };
   });
 }
 function cfgSobre() {
@@ -1314,7 +1367,8 @@ function editItem(k) {
   <label>Nome</label><input id="in" class="inp" value="${esc(i.n)}" ${fixo ? 'disabled' : ''}>
   ${g ? `<label>Pago com (padrão)</label>${opt('ic', ['C', 'B', 'V'], i.conta, x => PAGO[x])}
   <label class="ck" style="margin-top:14px"><input type="checkbox" id="ia" ${i.ass ? 'checked' : ''}> Assinatura (repete todo mês no cartão)</label>
-  <label class="ck"><input type="checkbox" id="im" ${i.mensal ? 'checked' : ''}> Parcelado cobrado um por mês (ex.: academia)</label>` : `<p class="mut sm">Tipo: ${esc(i.tipo)} (não dá para mudar)</p>`}
+  <label class="ck"><input type="checkbox" id="im" ${i.mensal ? 'checked' : ''}> Parcelado cobrado um por mês (ex.: academia)</label>
+  <label class="ck"><input type="checkbox" id="ifx" ${ehFixo(i) ? 'checked' : ''}> Gasto fixo (vem todo mês, mesmo que o valor mude)</label>` : `<p class="mut sm">Tipo: ${esc(i.tipo)} (não dá para mudar)</p>`}
   <label>Observação</label><input id="io" class="inp" value="${esc(i.obs)}">
   <button class="btn acc full" id="isv">Salvar</button>
   ${!novo && !fixo ? `<button class="btn ghost full danger" id="idel">${usos ? `Apagar (em uso em ${usos} lançamento(s): não dá)` : 'Apagar item'}</button>` : ''}`, b => {
@@ -1324,7 +1378,7 @@ function editItem(k) {
       if (novo) DB.items.push(i);
       if (n !== i.n && !novo) { DB.lanc.forEach(l => { if (l.i === i.n) l.i = n; }); Object.keys(DB.learn).forEach(x => { if (DB.learn[x] === i.n) DB.learn[x] = n; }); }
       i.n = n; i.obs = $('#io', b).value.trim();
-      if (g) { i.conta = c; i.ass = $('#ia', b).checked; i.mensal = $('#im', b).checked && !i.ass; }
+      if (g) { const f = $('#ifx', b).checked; if (i.fx !== undefined || f !== ehFixo(i)) i.fx = f; i.conta = c; i.ass = $('#ia', b).checked; i.mensal = $('#im', b).checked && !i.ass; }
       save(); render(); toast('Salvo ✓'); vItens();
     };
     if ($('#idel', b)) $('#idel', b).onclick = () => { if (usos) return toast('Item em uso: renomeie ou mude os lançamentos antes'); if (!confirm('Apagar o item ' + i.n + '?')) return; DB.items.splice(k, 1); save(); render(); vItens(); };
@@ -1352,11 +1406,16 @@ function senhaBackup(depois) {
 async function backup() {
   if (!DB.cfg.bkSenha && !(await senhaBackup(true))) { toast('Backup não foi feito'); return false; }
   await SAVEQ;
-  const salt = b64(rnd(16)), iv = rnd(12), k = await derive(DB.cfg.bkSenha, salt, ITERB), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(JSON.stringify(DB)));
-  const f = { fmt: 'financas-backup-cripto', v: 3, senha: 1, salt, iter: ITERB, iv: b64(iv), ct: b64(ct) };
-  const ok = await baixar('backup-financas-' + today() + '.json', new Blob([JSON.stringify(f)], { type: 'application/json' }));
+  const salt = b64(rnd(16)), txt = JSON.stringify(DB), n = DB.lanc.length, k = await derive(DB.cfg.bkSenha, salt, ITERB), f = JSON.stringify({ fmt: 'financas-backup-cripto', v: 3, senha: 1, salt, iter: ITERB, ...await cifra(txt, k) });
+  // 5.0: conferência rápida antes (o iPhone só abre a tela de salvar logo depois do toque) e o teste completo, com a senha, depois
+  if (await decifra(JSON.parse(f), k).catch(() => '') !== txt) { toast('O backup saiu com defeito e não foi salvo. Tente de novo', 4500); return false; }
+  const ok = await baixar('backup-financas-' + today() + '.json', new Blob([f], { type: 'application/json' }));
   if (!ok) { toast('Backup cancelado'); return false; }
-  DB.lastBk = today(); save(); toast('Backup feito ✓ Guarde no iCloud Drive (Salvar em Arquivos)'); render(); return true;
+  if (!(await testaBackup(f, DB.cfg.bkSenha, txt, n))) { toast('Esse backup não abriu no teste. Apague o arquivo e faça outro', 6000); return false; }
+  DB.lastBk = today(); localStorage.removeItem(RUIM_K); save(); render(); toast(`Backup feito ✓ Testado: abre certinho, ${n} ${n === 1 ? 'lançamento' : 'lançamentos'}`, 4500); return true;
+}
+async function testaBackup(arq, senha, txt, n) {
+  try { const f = JSON.parse(arq), t = await decifra(f, await derive(senha, f.salt, f.iter)); return t === txt && validaDB(JSON.parse(t)).lanc.length === n; } catch (e) { return false; }
 }
 function validaDB(d) {
   const ok = d && typeof d === 'object' && Array.isArray(d.lanc) && Array.isArray(d.items) && d.cfg && d.cfg.ini && typeof d.cfg.inicio === 'string';
@@ -1398,8 +1457,9 @@ function pedirPinBackup(f) {
 }
 function aplicarRestauro(d) {
   try { d = validaDB(d); } catch (e) { return toast('Arquivo inválido (' + e.message + ')'); }
-  if (!DB.novo && !confirm(`Substituir tudo por este backup (${d.lanc.length} lançamentos)?`)) return;
-  DB = d; migra(); save(); closeSheet(); go('resumo'); toast('Importado ✓ Pode apagar o arquivo do iCloud se for o meus-dados.json');
+  if (!RUIM && !DB.novo && !confirm(`Substituir tudo por este backup (${d.lanc.length} lançamentos)?`)) return;
+  if (RUIM) { closeSheet(); assumeRuim(d); } else { DB = d; migra(); save(); closeSheet(); go('resumo'); }
+  toast('Importado ✓ Pode apagar o arquivo do iCloud se for o meus-dados.json');
 }
 async function exportXlsx() {
   toast('Gerando planilha…');
@@ -1619,13 +1679,55 @@ async function derive(pin, salt, iter) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(pin)), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: ub64(salt), iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
+async function cifra(txt, key) { const iv = rnd(12); return { iv: b64(iv), ct: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(txt))) }; }
+async function decifra(o, key) { return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(o.iv) }, key, ub64(o.ct))); }
 async function encStore(txt) {
-  const iv = rnd(12), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, KEYC, new TextEncoder().encode(txt));
-  localStorage.setItem(DATA, JSON.stringify({ iv: b64(iv), ct: b64(ct) }));
+  const t = JSON.stringify(await cifra(txt, KEYC));
+  try { localStorage.setItem(DATA, t); } catch (e) { localStorage.removeItem(RUIM_K); localStorage.removeItem(COPIAS); localStorage.setItem(DATA, t); } // sem espaço: os dados de hoje valem mais que as cópias
 }
+// 5.0: cópias internas (até 3 dias diferentes), com a mesma criptografia. Servem para quando o arquivo salvo estraga; não substituem o backup.
+const COPIAS = 'fin_copias', RUIM_K = 'fin_ruim', diaDe = t => iso(new Date(t));
+const estrutura = d => { if (!d || !Array.isArray(d.lanc) || !Array.isArray(d.items) || !d.cfg || !d.cfg.ini) throw new Error('estrutura'); return d; };
+function copias() { try { const c = JSON.parse(localStorage.getItem(COPIAS)); return c && c.salt && Array.isArray(c.L) ? c : null; } catch (e) { return null; } }
+function gravaCopias(c) { try { localStorage.setItem(COPIAS, JSON.stringify(c)); } catch (e) { } }
+function guardaCopia(raw, d, m) {
+  if (d.novo || !d.lanc.length) return; const c = copias(), hoje = diaDe(Date.now()); let L;
+  try { L = [{ t: Date.now(), ...JSON.parse(raw) }, ...(c && c.salt === m.salt ? c.L.filter(x => diaDe(x.t) !== hoje) : [])]; } catch (e) { return; }
+  if (L.length > 3) L = [L[0], L[1], Date.now() - L[3].t < 14 * 864e5 ? L[3] : L[2]]; // hoje, a anterior e uma de até 2 semanas
+  gravaCopias({ salt: m.salt, iter: m.iter, len: m.len, chk: m.chk, L });
+}
+const apagaCopias = () => { localStorage.removeItem(COPIAS); localStorage.removeItem(RUIM_K); };
+async function abreCopias(key) { const o = [], c = copias(); for (const x of c ? c.L : []) try { o.push({ t: x.t, d: estrutura(JSON.parse(await decifra(x, key))) }); } catch (e) { } return o; }
+// abre com o PIN. true = abriu; 'ruim' = PIN certo, mas o arquivo está danificado; false = PIN errado
+async function tentaAbrir(pin) {
+  const m = meta(), c = copias(), key = await derive(pin, m.salt, m.iter);
+  try { const raw = localStorage.getItem(DATA), d = await decLoad(key); await entra(key, d, m, raw); return true; } catch (e) { if (KEYC) throw e; }
+  if (c && c.salt !== m.salt) try { // a troca de PIN parou no meio: os dados já estão com o PIN novo
+    const k2 = await derive(pin, c.salt, c.iter), raw = localStorage.getItem(DATA), d = await decLoad(k2);
+    await entra(k2, d, { salt: c.salt, iter: c.iter, len: c.len, chk: c.chk }, raw); return true;
+  } catch (e) { if (KEYC) throw e; }
+  let certo = false; try { certo = !!m.chk && await decifra(m.chk, key) === 'ok'; } catch (e) { }
+  const L = await abreCopias(key); if (!certo && !L.length) return false;
+  m.fails = 0; m.until = 0; setMeta(m); telaRuim(key, L); return 'ruim';
+}
+async function entra(key, d, m, raw) {
+  if (!m.chk) m.chk = await cifra('ok', key);
+  m.fails = 0; m.until = 0; setMeta(m); guardaCopia(raw, d, m); KEYC = key; DB = d; abrir();
+}
+let RUIM = null;
+const quando = t => { const d = diaDe(t), h = new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), on = iso(new Date(Date.now() - 864e5)); return (d === diaDe(Date.now()) ? 'hoje' : d === on ? 'ontem' : dBR(d)) + ', ' + h; };
+function telaRuim(key, L) {
+  RUIM = { key, L }; const o = $('#ruim'); if (o) o.remove(); const e = document.createElement('div'); e.id = 'ruim';
+  e.innerHTML = `<h1>Seus dados não abriram</h1><div class="card"><b>O PIN está certo.</b><div class="mut">O arquivo salvo no iPhone está danificado. ${L.length ? 'O app guardou uma cópia de quando tudo estava bom.' : 'Não há cópia interna: restaure o seu último backup.'}</div></div>
+  ${L.length ? `<div class="list">${L.map((x, k) => `<div class="li tap" onclick="abrirCopia(${k})"><div><b>Cópia de ${quando(x.t)}</b><div class="mut sm">${x.d.lanc.length} lançamentos</div></div><span class="mut">›</span></div>`).join('')}</div><button class="btn acc full" onclick="abrirCopia(0)">Abrir a cópia mais nova</button>` : ''}
+  <button class="btn full" onclick="restaurar()">Restaurar um backup</button><p class="mut sm">Nada é apagado: o arquivo danificado fica guardado até o seu próximo backup.</p>`;
+  document.body.appendChild(e); document.body.classList.add('comruim');
+}
+function saiRuim() { RUIM = null; const e = $('#ruim'); if (e) e.remove(); document.body.classList.remove('comruim'); }
+function assumeRuim(d) { const k = RUIM.key, v = localStorage.getItem(DATA); if (v) try { localStorage.setItem(RUIM_K, v); } catch (e) { } saiRuim(); KEYC = k; DB = d; save(); abrir(); go('resumo'); }
+function abrirCopia(k) { const x = RUIM && RUIM.L[k]; if (!x) return; if (!confirm(`Abrir a cópia de ${quando(x.t)}, com ${x.d.lanc.length} lançamentos? O que foi lançado depois dela precisa ser lançado de novo.`)) return; assumeRuim(x.d); toast('Cópia aberta ✓ Confira os últimos lançamentos'); }
 async function decLoad(key) {
-  const raw = JSON.parse(localStorage.getItem(DATA)); const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(raw.iv) }, key, ub64(raw.ct));
-  return JSON.parse(new TextDecoder().decode(pt));
+  return estrutura(JSON.parse(await decifra(JSON.parse(localStorage.getItem(DATA)), key)));
 }
 /* ---------- FACE ID (passkey + PRF) ----------
    Ativar: cria uma chave de acesso no chaveiro do iPhone. O Face ID libera um segredo (PRF)
@@ -1667,16 +1769,15 @@ async function entrarBio(auto) {
     const k = await comPrazo(bioGet(m.bio), 45000);
     if (KEYC) return; // já entrou pelo PIN
     const pin = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(m.bio.iv) }, k, ub64(m.bio.ct)));
-    const key = await derive(pin, m.salt, m.iter); const d = await decLoad(key);
-    KEYC = key; DB = d; m.fails = 0; m.until = 0; setMeta(m); abrir();
+    if (!(await tentaAbrir(pin))) throw new Error('pin');
   } catch (e) {
     $('#pinMsg').textContent = KEYC ? '' : e && e.name === 'NotAllowedError' ? (auto ? 'Toque em Entrar com Face ID ou use o PIN' : 'Face ID cancelado. Use o PIN.') : 'Face ID não abriu. Use o PIN.';
   } finally { bioBusy = false; }
 }
 let pinBuf = '', pinMode = 'check', pinFirst = '', pinLen = 4, busy = false;
 function lock() {
-  KEYC = null; DB = null; closeSheet(); $('#view').innerHTML = ''; pinBuf = '';
-  const m = meta();
+  KEYC = null; DB = null; saiRuim(); closeSheet(); $('#view').innerHTML = ''; pinBuf = '';
+  let m = meta(); if (!m) { const c = copias(); if (c) { setMeta({ salt: c.salt, iter: c.iter, len: c.len, chk: c.chk, fails: 0, until: 0 }); m = meta(); } } // o registro do PIN sumiu: refaz pela cópia
   pinMode = m ? 'check' : 'new'; pinLen = m ? m.len : 4;
   $('#lock').classList.add('on'); $('#pinT').textContent = m ? 'Digite seu PIN' : 'Crie um PIN de 4 dígitos';
   $('#pinAlt').style.display = m ? 'none' : ''; $('#pinAlt').textContent = 'Prefiro 6 dígitos (mais seguro)';
@@ -1700,10 +1801,8 @@ async function pinKey(k) {
   try {
     if (pinMode === 'check') {
       const m = meta();
-      try {
-        const key = await derive(pin, m.salt, m.iter); const d = await decLoad(key);
-        KEYC = key; DB = d; m.fails = 0; m.until = 0; setMeta(m); abrir();
-      } catch (e) {
+      if (await tentaAbrir(pin)) { pinBuf = ''; dots(); }
+      else {
         m.fails = (m.fails || 0) + 1; if (m.fails >= 5) m.until = Date.now() + Math.min(15 * 60, 30 * 2 ** (m.fails - 5)) * 1000;
         setMeta(m); errou('PIN errado'); bloqueio();
       }
@@ -1713,7 +1812,7 @@ async function pinKey(k) {
       else {
         const salt = b64(rnd(16)); KEYC = await derive(pin, salt, ITER);
         if (!DB) DB = vazio();
-        await encStore(JSON.stringify(DB)); setMeta({ salt, iter: ITER, len: pinLen, fails: 0, until: 0 });
+        await encStore(JSON.stringify(DB)); setMeta({ salt, iter: ITER, len: pinLen, fails: 0, until: 0, chk: await cifra('ok', KEYC) });
         abrir(); toast('PIN criado ✓ Dados protegidos');
       }
     }
@@ -1764,7 +1863,9 @@ async function trocarPin() {
       if (p1 !== p2) return toast('Os PINs novos não batem');
       try { await decLoad(await derive(p0, m.salt, m.iter)); } catch (e) { return toast('PIN atual errado'); }
       await SAVEQ; const salt = b64(rnd(16)); KEYC = await derive(p1, salt, ITER);
-      await encStore(JSON.stringify(DB)); setMeta({ salt, iter: ITER, len: p1.length, fails: 0, until: 0 });
+      const txt = JSON.stringify(DB), chk = await cifra('ok', KEYC), nm = { salt, iter: ITER, len: p1.length, fails: 0, until: 0, chk };
+      gravaCopias({ salt, iter: ITER, len: p1.length, chk, L: DB.novo ? [] : [{ t: Date.now(), ...await cifra(txt, KEYC) }] }); // antes dos dados: se parar no meio, dá para abrir com um dos dois PINs
+      await encStore(txt); setMeta(nm);
       closeSheet(); toast(m.bio ? 'PIN trocado ✓ Ative o Face ID de novo' : 'PIN trocado ✓');
     };
   });

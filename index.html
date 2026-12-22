@@ -272,6 +272,7 @@ html{min-height:100vh}html.faixa.comjan{background:var(--c1)!important}html.faix
 #dab{margin:12px 0 14px}.balc{padding-bottom:14px}.car .resg{height:74px}.car .spark{min-height:44px}.car .cc{padding:14px 16px}
 body::after{height:calc(env(safe-area-inset-bottom) + 80px)}
 .troc{position:relative}.troc select{padding-right:78px;-webkit-appearance:none;appearance:none;text-overflow:ellipsis}.troc span{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--acc2);font-size:14px;font-weight:600;pointer-events:none}
+.dst>.troc{flex:0 0 54%;min-width:0}.dst>div:first-child{min-width:0;overflow-wrap:anywhere}.dst .troc select{padding:10px 30px 10px 14px;font-size:15px;margin:0;min-height:44.5px}.dst .troc span{right:12px}#dk:disabled{opacity:.5}
 </style></head><body>
 <div id="ptr"></div><div id="view"></div>
 <nav><button data-t="resumo" class="on"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/></svg></b>Resumo</button><button data-t="fatura"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg></b>Fatura</button><button data-t="lancar" class="plus"><b>+</b></button><button data-t="mes"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></b>Mês</button><button data-t="mais"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg></b>Mais</button></nav>
@@ -886,7 +887,7 @@ function vLancar(v) {
 function abrirForm(n, pre) {
   const it = item(n); if (it.dev && !(pre && pre.id)) return vDividas('me'); const l = pre || { d: today(), i: n, v: '', p: '', n: 1, o: '' }; const p0 = pre && pre.id ? (l.p || it.conta) : null; // lançamento novo: Pago com sempre escolhido na hora
   const g = it.tipo === 'Gasto', n0 = n, w0 = !(parteDe(l) > 0) ? 'm' : parteDe(l) >= +l.v ? 'o' : 'd';
-  sheet(`<h2>${esc(n)}</h2>${it.obs ? `<p class="mut sm">${esc(it.obs)}</p>` : ''}
+  sheet(`<h2>${esc(n)}</h2>
   ${(() => { const T = pre && pre.id ? trocaveis(it) : []; return T.length > 1 ? `<label>Item</label><div class="troc"><select id="fi" class="inp" aria-label="Item">${T.map(x => `<option ${x.n === n ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select><span>mudar</span></div>${pre.base && (it.ass || it.mensal) ? `<p class="mut sm" id="fia">${esc(n)} ${it.ass ? 'é assinatura: passa a repetir todo mês no cartão até você cancelar.' : 'é cobrado um por mês: as parcelas contam assim.'}</p>` : ''}` : ''; })()}
   <label id="fvl">Valor${it.tipo === 'Ajuste de saldo' ? ' (o que o app mostra)' : ''}</label>
   <input id="fv" class="inp big-inp" inputmode="decimal" placeholder="0,00" value="${l.v !== '' ? String(Math.abs(+l.v).toFixed(2)).replace('.', ',') : ''}">
@@ -1135,8 +1136,9 @@ function vMais(v) {
    ${L('info', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '5.7 (22/12/2026)';
+const VERSAO = '5.8 (22/12/2026)';
 const NOVIDADES = [
+  ['5.8', '22/12/2026', 'Dá para apagar um item que tem lançamentos: você escolhe para qual item eles vão, todos juntos ou um por um. A observação dos itens saiu.'],
   ['5.7', '22/12/2026', 'Dá para mudar o item de um lançamento: toque nele, escolha outro em Item e salve. Valor, data, conta e fatura continuam iguais.'],
   ['5.6', '22/12/2026', 'Itens novos: Presentes, Manutenção da casa, Livros e cursos, Saúde e Rendimentos, com uma tela para passar os lançamentos antigos. Mês e Fatura: só o conteúdo desliza, o topo fica parado. Resumo mostra a Fatura sem rolar. Corrigido: faixa preta embaixo das janelas, sinal dobrado no estorno e espaço nas Dívidas.'],
   ['5.5', '22/12/2026', 'Layout ajustado ao tamanho do iPhone: margens certas nos grandes, Resumo mostra mais sem rolar, fundo suave atrás da barra, botões no tamanho recomendado, letra pequena mais legível e teclado do PIN inteiro nos iPhones pequenos.'],
@@ -1421,6 +1423,28 @@ function vItens() {
   sheet(`${voltar}<h2>Itens</h2><p class="mut sm">Toque para editar.</p><div class="list">${DB.items.map((i, k) => `<div class="li" onclick="editItem(${k})"><div><b>${esc(i.n)}</b><div class="mut sm">${esc(i.tipo)} · padrão ${i.tipo === 'Gasto' ? PAGO[i.conta] : CONTAS[i.conta]}${i.ass ? ' · assinatura' : ''}${i.mensal ? ' · cobrada todo mês' : ''} · ${u[i.n] || 0} uso(s)</div></div><span class="mut">›</span></div>`).join('')}</div>
   <button class="btn acc full" onclick="editItem(-1)">+ Novo item de gasto</button>`);
 }
+// 5.8: apagar um item em uso. Ele escolhe para onde vão os lançamentos: um destino para todos ou um para cada
+function apagaItem(k) {
+  const i = DB.items[k], L = DB.lanc.filter(l => l.i === i.n && !(i.ass && +l.v === 0)).sort((a, b) => a.d < b.d ? 1 : -1), D = DB.items.filter(x => x.tipo === 'Gasto' && x !== i && !x.ass && !x.mensal);
+  if (!D.length) return toast('Crie outro item antes'); const op = D.map(x => `<option>${esc(x.n)}</option>`).join(''), sel = (at, t) => `<div class="troc"><select class="inp" ${at}><option value="">${t}</option>${op}</select><span>›</span></div>`;
+  sheet(`<button class="back" onclick="editItem(${k})">‹ ${esc(i.n)}</button><h2>Apagar ${esc(i.n)}</h2><p class="mut sm">Para onde vão os lançamentos dele? Só o item muda: valor, data, conta e fatura continuam iguais.${i.ass ? ' As cobranças que já passaram ficam guardadas, e ela para de repetir daqui para a frente.' : ''}</p>
+  ${L.length ? `<label>${L.length > 1 ? `Mandar os ${L.length} para` : 'Mandar para'}</label>${sel('id="dt" aria-label="Destino"', 'Escolher item')}` : ''}
+  ${L.length > 1 ? `<h2>Ou escolha um por um</h2><div class="list">${L.map(l => `<div class="li dst"><div><b>${brl(l.v)}</b><div class="mut sm">${dShort(l.d)}${l.o ? ' · ' + esc(l.o) : ''}</div></div>${sel(`data-id="${esc(l.id)}" aria-label="Destino de ${esc(l.o || brl(l.v))}"`, 'Escolher')}</div>`).join('')}</div>` : ''}
+  <button class="btn acc full" id="dk"></button><button class="btn ghost full" onclick="editItem(${k})">Cancelar</button>`, b => {
+    const S = [...b.querySelectorAll('select[data-id]')], um = $('#dt', b), falta = () => S.length ? S.filter(x => !x.value).length : um && !um.value ? 1 : 0;
+    const t = () => { const f = falta(); $('#dk', b).disabled = !!f; $('#dk', b).textContent = f ? (L.length > 1 && f < L.length ? `Falta escolher ${f}` : 'Escolha para onde vão') : L.length ? `Mover ${L.length} e apagar o item` : 'Apagar o item'; }; t();
+    b.onchange = e => { if (e.target === um) { if (um.value) S.forEach(x => { x.value = um.value; }); } else if (um && S.some(x => x.value !== um.value)) um.value = ''; t(); };
+    $('#dk', b).onclick = () => {
+      if (falta()) return; const para = {}; L.forEach(l => { para[l.id] = S.length ? S.find(x => x.dataset.id === l.id).value : um.value; });
+      const extra = i.ass ? cobrancas().filter(x => x.l && x.l.i === i.n && x.k > 0 && !x.prev).map(x => ({ ...x.l, id: uid(), d: x.quando, n: 1, de: x.l.id })) : []; // assinatura: cada cobrança que já veio vira um lançamento
+      extra.forEach(x => { para[x.id] = para[x.de]; delete x.de; delete x.fit; DB.lanc.push(x); });
+      DB.lanc = DB.lanc.filter(l => l.i !== i.n || para[l.id]); DB.lanc.forEach(l => { if (l.i === i.n) { if (i.ass) l.n = 1; mudaItem(l, para[l.id]); } });
+      const V = Object.values(para), mais = V.sort((a, c) => V.filter(x => x === c).length - V.filter(x => x === a).length)[0];
+      Object.keys(DB.learn || {}).forEach(x => { if (DB.learn[x] === i.n) { if (mais) DB.learn[x] = mais; else delete DB.learn[x]; } });
+      DB.items = DB.items.filter(x => x !== i); save(); haptic(); render(); vItens(); toast(`${i.n} apagado ✓`);
+    };
+  });
+}
 function editItem(k) {
   const novo = k < 0, i = novo ? { n: '', conta: 'C', tipo: 'Gasto', obs: '', ass: false, mensal: false } : DB.items[k], g = i.tipo === 'Gasto', usos = usoItens()[i.n] || 0;
   const fixo = !novo && i.tipo !== 'Gasto';
@@ -1430,19 +1454,18 @@ function editItem(k) {
   <label class="ck" style="margin-top:14px"><input type="checkbox" id="ia" ${i.ass ? 'checked' : ''}> Assinatura (repete todo mês no cartão)</label>
   <label class="ck"><input type="checkbox" id="im" ${i.mensal ? 'checked' : ''}> Parcelado cobrado um por mês (ex.: academia)</label>
   <label class="ck"><input type="checkbox" id="ifx" ${ehFixo(i) ? 'checked' : ''}> Gasto fixo (vem todo mês, mesmo que o valor mude)</label>` : `<p class="mut sm">Tipo: ${esc(i.tipo)} (não dá para mudar)</p>`}
-  <label>Observação</label><input id="io" class="inp" value="${esc(i.obs)}">
   <button class="btn acc full" id="isv">Salvar</button>
-  ${!novo && !fixo ? `<button class="btn ghost full danger" id="idel">${usos ? `Apagar (em uso em ${usos} lançamento(s): não dá)` : 'Apagar item'}</button>` : ''}`, b => {
+  ${!novo && !fixo ? `<button class="btn ghost full danger" id="idel">Apagar item</button>` : ''}`, b => {
     let c = i.conta; if (g) bindSeg(b, 'ic', x => c = x);
     $('#isv', b).onclick = () => {
       const n = $('#in', b).value.trim(); if (!n) return toast('Nome vazio'); if (n !== i.n && item(n)) return toast('Já existe um item com esse nome');
       if (novo) DB.items.push(i);
       if (n !== i.n && !novo) { DB.lanc.forEach(l => { if (l.i === i.n) l.i = n; }); Object.keys(DB.learn).forEach(x => { if (DB.learn[x] === i.n) DB.learn[x] = n; }); }
-      i.n = n; i.obs = $('#io', b).value.trim();
+      i.n = n;
       if (g) { const f = $('#ifx', b).checked; if (i.fx !== undefined || f !== ehFixo(i)) i.fx = f; i.conta = c; i.ass = $('#ia', b).checked; i.mensal = $('#im', b).checked && !i.ass; }
       save(); render(); toast('Salvo ✓'); vItens();
     };
-    if ($('#idel', b)) $('#idel', b).onclick = () => { if (usos) return toast('Item em uso: renomeie ou mude os lançamentos antes'); if (!confirm('Apagar o item ' + i.n + '?')) return; DB.items.splice(k, 1); save(); render(); vItens(); };
+    if ($('#idel', b)) $('#idel', b).onclick = () => { if (DB.lanc.some(l => l.i === i.n)) return apagaItem(k); if (!confirm('Apagar o item ' + i.n + '?')) return; DB.items.splice(k, 1); save(); render(); vItens(); };
   });
 }
 
@@ -1562,7 +1585,7 @@ function sugerir(merch, conta, entrada, v) {
   if (entrada) return /SALARIO|FOLHA|PROVENTOS/.test(M) && item('Salário') ? 'Salário' : 'Outra entrada';
   if (conta === 'V') return /PIZZA|LANCH/.test(M) ? 'Comer fora' : 'Mercado';
   for (const [r, n] of REGRAS) if (r.test(M)) { const it = DB.items.find(i => i.tipo === 'Gasto' && i.n.startsWith(n)); if (it) return it.n; }
-  return 'Outros';
+  return (item('Outros') || DB.items.find(i => i.tipo === 'Gasto' && !i.ass && !i.mensal) || { n: 'Outros' }).n;
 }
 const MESX = { jan: 1, fev: 2, mar: 3, abr: 4, mai: 5, jun: 6, jul: 7, ago: 8, set: 9, out: 10, nov: 11, dez: 12, janeiro: 1, fevereiro: 2, marco: 3, abril: 4, maio: 5, junho: 6, julho: 7, agosto: 8, setembro: 9, outubro: 10, novembro: 11, dezembro: 12 };
 // data sem ano: se cair no futuro (print de dezembro lido em janeiro), é do ano passado

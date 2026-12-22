@@ -11,7 +11,7 @@
 :root{--bg:#0b0b12;--c1:#181824;--c2:#232332;--ln:#2a2a3a;--tx:#ececf3;--mu:#8b8ba0;--acc:#5b4fe0;--acc2:#7d73ff;--pos:#4ade80;--neg:#f87171;--terc:#f5a524}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
-#view{padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 96px);max-width:640px;margin:0 auto}
+#view,.vg{padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 96px);max-width:640px;margin:0 auto}
 h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.5px}h2{font-size:15px;color:var(--mu);font-weight:600;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.4px}
 .mut{color:var(--mu)}.sm{font-size:13px}.pos{color:var(--pos)}.neg{color:var(--neg)}
 .card{background:var(--c1);border:1px solid var(--ln);border-radius:16px;padding:14px 16px;margin:10px 0}
@@ -60,7 +60,7 @@ input[type=date].inp,input[type=month].inp{min-height:46px}
 
 /* iPhone 17 Pro Max (440x956pt, Dynamic Island) */
 html{-webkit-text-size-adjust:100%}body{overscroll-behavior-y:none}
-#view{padding:calc(env(safe-area-inset-top) + 8px) 18px calc(env(safe-area-inset-bottom) + 104px)}
+#view,.vg{padding:calc(env(safe-area-inset-top) + 8px) 18px calc(env(safe-area-inset-bottom) + 104px)}
 h1{font-size:32px}.big{font-size:30px}.grid3 .big{font-size:22px}
 .card{padding:16px 18px;border-radius:20px}.list{border-radius:20px}.li{padding:14px 16px;min-height:60px}
 .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.chip{padding:14px 8px;min-height:56px;font-size:14px;line-height:1.2;border-radius:14px}
@@ -87,8 +87,8 @@ body.noscroll{position:fixed;left:0;right:0;overflow:hidden}
 .nav2 h1+button{font-size:20px}
 body.disc .big,body.disc .val,body.disc .kv b,body.disc #view .sm{filter:blur(9px)}
 
-#view{padding-top:calc(env(safe-area-inset-top) + 34px)}
-@media (display-mode: browser){#view{padding-top:calc(env(safe-area-inset-top) + 18px)}}
+#view,.vg{padding-top:calc(env(safe-area-inset-top) + 34px)}
+@media (display-mode: browser){#view,.vg{padding-top:calc(env(safe-area-inset-top) + 18px)}}
 #sheetBody{max-height:calc(100vh - env(safe-area-inset-top) - 40px)}
 #toast{top:calc(env(safe-area-inset-top) + 14px)}
 #lock{padding-top:calc(env(safe-area-inset-top) + 30px)}
@@ -113,7 +113,7 @@ html{scroll-behavior:smooth}
 #sheetBody{background:var(--sheetbg);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
 body.reto .card,body.reto .list,body.reto .btn,body.reto .inp,body.reto .chip,body.reto .seg,body.reto .seg button,body.reto .rv,body.reto .warn,body.reto .bkbar,body.reto .nav2 button,body.reto #toast{border-radius:6px}
 body.reto #sheetBody{border-radius:10px 10px 0 0}body.reto .bar,body.reto .bar i,body.reto .ht,body.reto .ht i{border-radius:2px}
-#view,#sheetC{zoom:.96}body.tP #view,body.tP #sheetC{zoom:.92}body.tG #view,body.tG #sheetC{zoom:1}
+#view,.vg,#sheetC{zoom:.96}body.tP #view,body.tP .vg,body.tP #sheetC{zoom:.92}body.tG #view,body.tG .vg,body.tG #sheetC{zoom:1}
 .sw{display:grid;grid-template-columns:repeat(9,1fr);gap:7px;margin:6px 0}.sw button{aspect-ratio:1;border-radius:50%;border:3px solid transparent;outline:1px solid var(--ln)}.sw button.on{border-color:var(--tx)}
 .sw label{margin:0;aspect-ratio:1;border-radius:50%;border:1px dashed var(--mu);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--mu);position:relative;overflow:hidden}.sw label input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 input[type=range]{width:100%;accent-color:var(--acc);height:30px}
@@ -139,7 +139,7 @@ body.disc .esb em,body.disc .es b,body.disc .cb em{filter:blur(6px)}
 .hb2{margin:8px 0}.hb2 .kv{padding:2px 0}.hb2 .bar{margin-top:4px}
 .nav2 .lnk{width:auto;height:auto;border:0;white-space:nowrap;font-size:14px;background:none}.lnk{background:none;border:0;color:var(--acc2);font:500 14px inherit;font-family:inherit;margin-top:16px;padding:0}
 body.disc .spark,body.disc .fv b,body.disc .hb2 b{filter:blur(8px)}
-html,body{overflow-x:hidden}#view{overflow-x:clip}
+html,body{overflow-x:hidden}#view,.vg{overflow-x:clip}
 .balc{background:var(--c1);border:1px solid var(--ln);border-radius:22px;padding:16px 16px 4px;margin:10px 0 0}.balc .big{font-size:36px}.balg{display:block;margin-top:6px;font-family:inherit}
 body.disc .balg,body.disc .balc .sm{filter:blur(8px)}
 
@@ -199,7 +199,7 @@ body.reto .prontos button{border-radius:6px}
 .sm-btn{position:relative;min-height:38px;padding:8px 14px}.sm-btn::after{content:"";position:absolute;inset:-4px}.bkbar{min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:0 4px}.info{min-width:44px;min-height:44px;margin:-8px 0}
 .stp{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:4px}.stp button{width:56px;height:46px;border:0;border-radius:10px;background:var(--c2);color:var(--tx);font-size:24px}.stp b{flex:1;text-align:center;font-size:18px}
 .feb{text-align:center}.feb button{background:none;border:0;color:var(--mu);font:15px inherit;font-family:inherit;min-height:44px;padding:0 12px}.feb button b{color:var(--acc2)}.feb button.on{display:none}
-.dto{align-items:flex-start}.dto>div{min-width:0}.exs{width:100%;display:flex;gap:8px}.exs .fchip{min-height:40px}#fnp button{padding:10px 1px}
+.dto{align-items:flex-start}.dto>div{min-width:0}#fnp button{padding:10px 1px}
 /* 4.8 visual: sem contorno, títulos maiores, avisos juntos. Dentro das janelas os quadros usam um tom a mais (--c1s) */
 :root{--c1s:color-mix(in srgb,var(--c2) 75%,var(--c1));--ln2:color-mix(in srgb,var(--ln) 65%,var(--c1))}#sheetC{--c1:var(--c1s);--ln2:var(--ln)}
 .card,.list,.balc,.grp,.car .cc,.fbox,.chip,.nav2 button{border-color:transparent}.li,.swr,.grp .fbox+.fbox{border-color:var(--ln2)}
@@ -222,7 +222,7 @@ nav{left:18px;right:18px;bottom:max(14px,calc(env(safe-area-inset-bottom) - 10px
 nav::before{content:"";position:absolute;left:0;right:74px;top:0;bottom:0;border-radius:33px;background:var(--glassb,var(--c2));backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--ln)}
 nav button{position:relative;height:56px;min-height:0;min-width:0;padding:5px 0 4px;border-radius:28px;justify-content:center;gap:2px}nav button.on:not(.plus){background:color-mix(in srgb,var(--acc) 15%,transparent)}
 nav .plus{position:absolute;right:0;top:0;width:66px;height:66px;padding:0;font-size:0}nav .plus b{width:66px;height:66px;border-radius:50%;margin:0}
-#view{padding-bottom:calc(env(safe-area-inset-bottom) + 112px)}
+#view,.vg{padding-bottom:calc(env(safe-area-inset-bottom) + 112px)}
 .card,.list,.balc,.grp,.car .cc,.fcard,.avs,.rv{border-radius:26px}.bkbar,.warn{border-radius:22px;padding-left:16px;padding-right:16px}
 .li{border:0;position:relative}.li:not(:last-child)::after{content:"";position:absolute;left:16px;right:0;bottom:0;height:1px;background:var(--ln2)}.li:has(.lic):not(:last-child)::after{left:62px}
 .ic{background:var(--acc);color:var(--sobre,#fff);border-radius:9px;width:32px;height:32px;flex-basis:32px}
@@ -236,6 +236,24 @@ body.light .seg button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.16)}
 .swr>:not(.li){visibility:hidden}.swr:has(>.li.open)>:not(.li),.swr:has(>.li[style*="translate"])>:not(.li){visibility:visible}
 body.reto nav::before,body.reto nav button,body.reto nav .plus b,body.reto .balc,body.reto .grp,body.reto .car .cc,body.reto .stp,body.reto .stp button,body.reto .ic,body.reto .apv-nav,body.reto .apv-nav b{border-radius:6px}
 /* 5.3 */.ico{vertical-align:-3px;flex:none}.ic .ico{display:block}
+/* 5.4 fluidez */
+#toast{transform:translate(-50%,calc(-100% - env(safe-area-inset-top) - 30px));visibility:hidden;transition:transform .35s cubic-bezier(.32,.72,0,1),visibility 0s .35s}#toast.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.32,.72,0,1)}
+#sheet{opacity:1;background-color:transparent;visibility:hidden;transition:background-color .38s ease,visibility 0s .42s}#sheet.on{background-color:rgba(0,0,0,.55);visibility:visible;transition:background-color .38s ease}
+#sheetBody{transform:translate3d(0,100%,0);transition:transform .42s cubic-bezier(.32,.72,0,1)}
+#view{touch-action:pan-y pinch-zoom}#view .car,#view .fl{touch-action:pan-x pan-y}.vg{position:absolute;left:0;right:0;pointer-events:none}
+.fade{animation:fd .2s ease-out}@keyframes fd{from{opacity:.2}to{opacity:1}}
+nav::before{z-index:-2}.seg{isolation:isolate}.seg button{position:relative}
+.seg button.on,body.light .seg button.on,nav button.on:not(.plus){background:none;box-shadow:none}
+.seg button.on::before,nav button.on:not(.plus)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;transform-origin:0 0;background:color-mix(in srgb,var(--mu) 38%,var(--c2))}
+nav button.on:not(.plus)::before{background:color-mix(in srgb,var(--acc) 15%,transparent)}body.light .seg button.on::before{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.16)}
+button,.tap,.li,.chip{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.btn,.chip,.card.tap,.nav2 button,.fchip,#sheetX,nav button b,.seg button,.lnk,.back{transition:transform .3s cubic-bezier(.32,.72,0,1),background-color .25s,opacity .25s}
+.btn:active,.chip:not(.lin):active,.card.tap:active,.fchip:active{transform:scale(.97);transition-duration:.09s;opacity:.85}
+.nav2 button:active,#sheetX:active,nav button:active b,.seg button:active{transform:scale(.9);transition-duration:.09s}
+.lnk:active,.back:active{opacity:.45;transition-duration:.09s}.chip:not(.lin):active{background:var(--c2);color:var(--tx)}
+.li,.chip.lin{transition:background-color .3s}.swr>.li{transition:transform .32s cubic-bezier(.32,.72,0,1),background-color .3s}
+.li:active,.chip.lin:active{background:color-mix(in srgb,var(--tx) 9%,var(--c1));color:var(--tx);opacity:1;transition-duration:.05s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;transition-delay:0s!important}}
 </style></head><body>
 <div id="ptr"></div><div id="view"></div>
 <nav><button data-t="resumo" class="on"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/></svg></b>Resumo</button><button data-t="fatura"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg></b>Fatura</button><button data-t="lancar" class="plus"><b>+</b></button><button data-t="mes"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></b>Mês</button><button data-t="mais"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg></b>Mais</button></nav>
@@ -584,7 +602,21 @@ let TAB = 'resumo', VIEWM = null, VIEWF = null, VIEWA = null;
 // dicas de uso: aparecem só nas 3 primeiras aberturas de cada tela (guardado fora dos dados, sem nada pessoal)
 const DICA_VISTA = {};
 function dica(k) { let o = {}; try { o = JSON.parse(localStorage.getItem('fin_dicas')) || {}; } catch (e) { } if (!DICA_VISTA[k]) { DICA_VISTA[k] = 1; o[k] = (o[k] || 0) + 1; localStorage.setItem('fin_dicas', JSON.stringify(o)); } return o[k] <= 3; }
-function go(t) { if (TAB === t) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; } ANIM = true; haptic(); if (TAB !== t) { const v = $('#view'); v.classList.remove('slideL', 'slideR', 'fade'); void v.offsetWidth; v.classList.add('fade'); } TAB = t; document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); render(); window.scrollTo(0, 0); }
+// 5.4: cada aba guarda a rolagem (volta=true restaura; sem ele, abre no topo). Zera ao destravar.
+let POS = {};
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches, rola = y => window.scrollTo({ top: y, behavior: 'instant' });
+function go(t, volta) {
+  if (TAB === t) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  fimPag(); if (!$('#sheet').classList.contains('on')) POS[TAB] = window.scrollY; const y = volta && POS[t] > 8 ? POS[t] : 0; ANIM = !y; haptic();
+  const v = $('#view'); v.classList.remove('fade'); void v.offsetWidth; v.classList.add('fade');
+  TAB = t; document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); render(); rola(y);
+}
+// toque na barra: volta para onde estava; na aba já aberta, sobe; já no topo, volta para o mês ou a fatura de agora
+function irAba(t) {
+  if (TAB !== t) return go(t, true); if (window.scrollY > 2) return go(t);
+  if (t === 'mes' && (VIEWA || VIEWM !== null)) VIEWM = VIEWA = null; else if (t === 'fatura' && VIEWF !== null) VIEWF = null; else return;
+  fimPag(); haptic(); render();
+}
 
 function render() {
   if (!DB) return;
@@ -640,27 +672,9 @@ function vResumo(v) {
   </div>
   <div class="dots" id="cdots"><i class="on"></i><i></i></div>
   <div class="grp">  <div class="fbox tap" id="vabox" onclick="vTodosConta('V', DB.cfg.inicio)"><div><div class="lb" style="margin:0">${esc(CONTAS.V)}</div><div class="mut sm">gastos em ${MESESF[m % 12]}: ${brl(M.va)}</div></div><div class="fv"><b>${brl(s.V)}</b><span class="mut">›</span></div></div><div class="fbox tap" onclick="VIEWF=${fa.m};go('fatura')"><div><div class="lb" style="margin:0">Fatura · vence ${dShort(fa.info.venc)}</div><div class="mut sm">fecha ${dShort(fa.info.fech)}</div></div><div class="fv"><b>${brl(fa.suaCobrada)}</b><span class="mut">›</span></div></div></div>
-  ${cartaoSemana()}
   ${(() => { const cats = Object.entries(M.cat).sort((x, y) => y[1] - x[1]); if (!cats.length) return ''; const top = cats.slice(0, 4), mx = top[0][1]; return `<div class="card tap" onclick="VIEWM=${m};VIEWA=null;go('mes')"><div class="kv" style="padding-top:0"><span>Onde mais gastou em ${MESESF[m % 12]}</span><span class="mut">›</span></div>${top.map(([k, x]) => `<div class="hb2"><div class="kv"><span>${esc(k)}</span><b>${brl(x)}</b></div><div class="bar sm"><i style="width:${x / mx * 100}%"></i></div></div>`).join('')}${cats.length > 4 ? `<div class="mut sm">+ ${cats.length - 4} categorias · ver no Mês ›</div>` : ''}</div>`; })()}
   <h2>Últimos lançamentos</h2>${listaL(ult)}
   <button class="btn ghost full" onclick="vTodos()">Ver todos</button>`;
-}
-// 4.7: últimos 7 dias, para rever as compras maiores e marcar o que foi exceção (l.ex)
-function semana() {
-  const ini = iso(new Date(pd(today()).getTime() - 6 * 864e5 + 36e5)), G = valid().filter(l => l.d >= ini && l.d <= today() && item(l.i).tipo === 'Gasto' && +l.v), mv = l => r2(+l.v - parteDe(l));
-  const L = G.filter(l => +l.v > 0 && mv(l) > 0.004).sort((a, b) => mv(b) - mv(a)), m = ym(today());
-  return { ini, L, mv, tot: r2(G.reduce((a, l) => a + mv(l), 0)), est: r2(-G.filter(l => +l.v < 0).reduce((a, l) => a + mv(l), 0)), exc: L.filter(l => l.ex).length, excMes: r2(valid().filter(l => l.ex && ym(l.d) === m && l.d <= today()).reduce((a, l) => a + mv(l), 0)) };
-}
-function cartaoSemana() { const S = semana(); return S.L.length ? `<div class="card tap" id="sem" onclick="vSemana()"><div class="kv" style="padding:0"><span>Últimos 7 dias</span><b>${brl(S.tot)}</b></div><div class="mut sm">${S.L.length} ${S.L.length > 1 ? 'compras' : 'compra'}${S.exc ? ` · ${S.exc} ${S.exc > 1 ? 'exceções' : 'exceção'}` : ''} · <b style="color:var(--acc2)">rever a semana ›</b></div></div>` : ''; }
-function vSemana(todas) {
-  const S = semana(), A = todas ? S.L : S.L.slice(0, 5), R = S.L.slice(A.length);
-  sheet(`<h2>Sua semana</h2><div class="card" style="margin-top:22px"><div class="lb">${dShort(S.ini)} a ${dShort(today())}</div><div class="big">${brl(S.tot)}</div><div class="mut sm">${S.L.length} ${S.L.length > 1 ? 'compras' : 'compra'} no cartão, na conta e no VA${S.est > 0.004 ? ` · já tirado ${brl(S.est)} de estorno` : ''}. Compra parcelada conta inteira; dividida, só a sua parte.</div></div>
-  <h2>${R.length ? 'As maiores' : 'Compras'}</h2><div class="list">${A.map(l => `<div class="li" style="flex-wrap:wrap"><div class="tap" style="flex:1" onclick="editar(${js(l.id)})"><b>${esc(l.i)}</b><div class="mut sm">${dShort(l.d)}${+l.n > 1 ? ` · ${l.n}x` : ''}${l.o ? ' · ' + esc(l.o) : ''}</div></div><div class="val">${brl(S.mv(l))}</div><div class="exs" data-id="${esc(l.id)}"><button class="fchip ${l.ex ? '' : 'on'}" data-x="0">Normal</button><button class="fchip ${l.ex ? 'on' : ''}" data-x="1">Exceção</button></div></div>`).join('')}</div>
-  ${R.length ? `<button class="btn ghost full" onclick="vSemana(1)">Ver ${R.length > 1 ? 'outras ' + R.length : 'mais 1'} (${brl(R.reduce((a, l) => a + S.mv(l), 0))})</button>` : ''}
-  <p class="mut sm" id="exm"></p>`, b => {
-    const ex = () => { $('#exm', b).textContent = `Exceções de ${MESESF[ym(today()) % 12]} até agora: ${brl(semana().excMes)}. Normal é o que se repete; exceção é o que não costuma acontecer.`; }; ex();
-    b.querySelectorAll('.exs button').forEach(x => x.onclick = () => { const l = DB.lanc.find(z => z.id === x.parentNode.dataset.id); if (!l) return; if (x.dataset.x === '1') l.ex = 1; else delete l.ex; save(); REDRAW = true; haptic(); x.parentNode.querySelectorAll('button').forEach(y => y.classList.toggle('on', y === x)); ex(); });
-  });
 }
 function graficoRes() { // 4.1: colunas mês a mês (últimos 6 meses), mês atual em destaque
   const pts = []; for (let k = Math.max(ym(DB.cfg.inicio), ym(today()) - 5); k <= ym(today()); k++) { const fim = iso(new Date(Math.floor(k / 12), k % 12 + 1, 0)); pts.push([k, saldos(fim < today() ? fim : today()).R]); }
@@ -861,7 +875,7 @@ function abrirForm(n, pre) {
   ${g && pre && pre.id && l.v > 0 && (l.an || (l.n > 1 && parcFut('l', l.id).length)) ? `<button class="btn full" onclick="antecipar('l',${js(l.id)})">Antecipar parcelas</button>` : ''}
   ${g ? `<div id="fe" class="feb"><button data-e="1" class="${+l.v < 0 ? 'on' : ''}">É um estorno? <b>Voltou dinheiro</b></button><button data-e="0" class="${+l.v < 0 ? '' : 'on'}">É estorno · <b>mudar para compra</b></button></div>` : ''}
   ${pre && pre.id ? `<button class="btn ghost full danger" id="fdel">Apagar lançamento</button>` : ''}`, b => {
-    const fv = $('#fv', b); setTimeout(() => fv.focus(), 250);
+    const fv = $('#fv', b); setTimeout(() => fv.focus({ preventScroll: true }), 250);
     let est = +l.v < 0; const tit = () => { if (!g) return; $('#fvl', b).textContent = est ? 'Valor do estorno (voltou dinheiro)' : 'Valor'; $('#fvl', b).classList.toggle('pos', est); if (!(pre && pre.id)) $('#fs', b).textContent = est ? 'Lançar estorno' : 'Lançar'; }; tit();
     b.querySelectorAll('#fe button').forEach(x => x.onclick = () => { est = x.dataset.e === '1'; b.querySelectorAll('#fe button').forEach(y => y.classList.toggle('on', y === x)); $('#dono', b).style.display = est ? 'none' : ''; tit(); haptic(); info(); });
     let p = p0, w = w0, meio = w0 !== 'd';
@@ -886,7 +900,7 @@ function abrirForm(n, pre) {
       if (it.tipo === 'Ajuste de saldo') { const o = $('#fo', b).value.trim(); return checaAjuste(it.conta, d, r2(val), pre && pre.id, () => grava({ id: (pre && pre.id) || uid(), d, i: n, v: r2(val), p: '', n: 1, o })); }
       const nl = { id: (pre && pre.id) || uid(), d, i: n, v: r2(val), p: g ? (p === it.conta ? '' : p) : '', n: g && p === 'C' && val > 0 ? Math.max(1, parseInt($('#fn', b).value) || 1) : 1, o: $('#fo', b).value.trim() };
       if (g && w !== 'm' && val > 0) { const q = nomeP($('#fqn', b).value), pq = r2(parte(val)); if (!q) return toast('Escreva de quem é'); if (!(pq > 0) || pq > val) return toast('A parte da pessoa tem que ser entre R$ 0,01 e o total'); nl.q = q; nl.vq = pq; }
-      if (g && l.ref && nl.v < 0) nl.ref = l.ref; if (l.fit) nl.fit = l.fit; if (g && l.ex && nl.v > 0) nl.ex = 1;
+      if (g && l.ref && nl.v < 0) nl.ref = l.ref; if (l.fit) nl.fit = l.fit;
       if (l.an && nl.n > 1) { nl.an = l.an; if ((nl.n !== +l.n || nl.d !== l.d || nl.v !== +l.v) && !confirm('Essa compra tem parcelas antecipadas. Mudar valor, data ou parcelas muda também a antecipação. Continuar?')) return; }
       if (!g && l.q) { nl.q = l.q; nl.p = l.p || ''; }
       const dd = (pd(today()) - pd(d)) / 864e5;
@@ -969,7 +983,7 @@ function listaCat(cats, max, linha) {
 function graficoAno(H) {
   const meta = +DB.cfg.metaBal || 0, vs = H.filter(Boolean).map(h => h.bal), mx = Math.max(meta, 1, ...vs) * 1.08, mn = Math.min(0, ...vs) * 1.08, A = 110, Y = v => 16 + A * (mx - v) / (mx - mn), z = Y(0);
   return `<svg class="gano" viewBox="0 0 360 150" width="100%"><line x1="0" x2="360" y1="${z}" y2="${z}" stroke="var(--mu)" opacity=".35"/>${H.map((h, i) => { const x = i * 30 + 5, y = h ? Y(Math.max(0, h.bal)) : 0;
-    return `<g ${h ? `class="tap" onclick="VIEWM=${h.m};VIEWA=null;render();scrollTo(0,0)"` : ''}><rect x="${i * 30}" y="0" width="30" height="150" fill="transparent"/>${h ? `<rect x="${x}" y="${y}" width="20" height="${Math.max(2, Math.abs(Y(h.bal) - z))}" rx="4" fill="var(--${h.bal < 0 ? 'neg' : h.bal >= meta ? 'pos' : 'acc2'})"/>` : `<rect x="${x}" y="${z - 2}" width="20" height="4" rx="2" fill="var(--ln)"/>`}<text x="${x + 10}" y="147" text-anchor="middle" font-size="11" fill="var(--mu)">${MESES[i]}</text></g>`; }).join('')}
+    return `<g ${h ? `class="tap" onclick="VIEWM=${h.m};VIEWA=null;render();rola(0)"` : ''}><rect x="${i * 30}" y="0" width="30" height="150" fill="transparent"/>${h ? `<rect x="${x}" y="${y}" width="20" height="${Math.max(2, Math.abs(Y(h.bal) - z))}" rx="4" fill="var(--${h.bal < 0 ? 'neg' : h.bal >= meta ? 'pos' : 'acc2'})"/>` : `<rect x="${x}" y="${z - 2}" width="20" height="4" rx="2" fill="var(--ln)"/>`}<text x="${x + 10}" y="147" text-anchor="middle" font-size="11" fill="var(--mu)">${MESES[i]}</text></g>`; }).join('')}
   ${meta > 0 ? `<line x1="0" x2="360" y1="${Y(meta)}" y2="${Y(meta)}" stroke="var(--pos)" stroke-dasharray="4 4" opacity=".7" pointer-events="none"/>` : ''}</svg>`;
 }
 function vAno(v) {
@@ -1089,8 +1103,9 @@ function vMais(v) {
    ${L('info', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '5.3 (22/12/2026)';
+const VERSAO = '5.4 (22/12/2026)';
 const NOVIDADES = [
+  ['5.4', '22/12/2026', 'Mais fluido: janelas sobem da borda e fecham com um puxão rápido. Mês e Fatura deslizam junto com o dedo. Cada aba volta para onde você estava; toque nela de novo para subir, e mais uma vez para o mês de agora. A seleção desliza e tudo responde ao toque. Saíram os Últimos 7 dias e a marca de normal ou exceção. Corrigido: o aviso do topo ficava preso atrás da câmera do iPhone.'],
   ['5.3', '22/12/2026', 'Sem emojis coloridos: menu Mais e avisos com ícones de linha, iguais ao olho.'],
   ['5.2', '22/12/2026', 'Widget retirado do app.'],
   ['5.1', '22/12/2026', 'Visual novo, no estilo dos Ajustes do iPhone: quadros mais arredondados, botões em pílula e títulos menores. Barra de baixo solta, com o + à direita.'],
@@ -1861,7 +1876,7 @@ function nomesVelhos() {
 function migra() { if (DB && DB.cfg.widget) { delete DB.cfg.widget; save(); } if (DB && !DB.cfg.nomes) { DB.cfg.nomes = { ...NOMES0 }; if (DB.cfg.nome === undefined) DB.cfg.nome = ''; save(); }
   if (DB && (DB.cfg.sincNomes || 0) < 2) { sincNomes(nomesVelhos()); DB.cfg.sincNomes = 2; save(); }
   if (DB && DB.cfg.sincNomes < 3) { const g = DB.cfg.gen || (DB.cfg.gen = {}); DB.items.forEach(it => { let m; if (it.tipo === 'Ajuste de saldo' && !g[it.conta] && (m = /^Ajuste: saldo d([oa]) /.exec(it.n))) g[it.conta] = m[1]; if (it.tipo === 'Resgate da reserva' && !g.R && (m = /^Resgate d([oa]) /.exec(it.n))) g.R = m[1]; }); DB.cfg.sincNomes = 3; save(); } }
-function abrir() { zera(); ANIM = true; try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } migra(); $('#lock').classList.remove('on'); $('#pinMsg').textContent = ''; pinBuf = ''; mexeu(); render(); avisoAtualizou(); }
+function abrir() { zera(); ANIM = true; POS = {}; VIEWM = VIEWF = VIEWA = null; rola(0); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } migra(); $('#lock').classList.remove('on'); $('#pinMsg').textContent = ''; pinBuf = ''; mexeu(); render(); avisoAtualizou(); }
 async function trocarPin() {
   closeSheet();
   sheet(`<h2>Trocar PIN</h2><label>PIN atual</label><input id="p0" class="inp" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
@@ -1892,27 +1907,82 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', () => document.body.classList.add('priv'));
 window.addEventListener('pageshow', () => document.body.classList.remove('priv'));
 
-/* ---------- DESLIZAR (Mês e Fatura) ---------- */
-let SW = null;
-function mudaMes(dir) { // dir 1 = mês anterior (deslizou pra direita), -1 = próximo
+/* ---------- DESLIZAR (Mês e Fatura): 5.4, a tela segue o dedo e mostra o mês do lado ---------- */
+const MOLA = 'cubic-bezier(.32,.72,0,1)';
+let PG = null, PGF = null; // PG = gesto em andamento; PGF = termina na hora a animação que estiver rodando
+const fimPag = () => { if (PGF) PGF(); };
+function passo(dir) { if (TAB === 'mes' && VIEWA) VIEWA -= dir; else if (TAB === 'mes') VIEWM = (VIEWM ?? ym(today())) - dir; else VIEWF = (VIEWF ?? fatAberta()) - dir; }
+const esc1 = () => parseFloat(getComputedStyle($('#view')).zoom) || 1; // escala do tamanho de texto: as medidas de dentro da página são divididas por ela
+const poe = (el, x) => { el.style.transform = x ? `translate3d(${x / esc1()}px,0,0)` : ''; };
+function camada() { // página ao lado, do mesmo tamanho da tela principal
+  const v = $('#view'), g = document.createElement('div'); g.className = 'vg'; g.setAttribute('aria-hidden', 'true');
+  g.style.top = v.offsetTop + 'px'; document.body.appendChild(g); return g;
+}
+function vizinha(dir) {
+  const k = [VIEWM, VIEWA, VIEWF], g = camada(); passo(dir);
+  try { (TAB === 'mes' ? vMes : vFatura)(g); centavos(g); } finally { [VIEWM, VIEWA, VIEWF] = k; }
+  const y = window.scrollY, z = esc1(), max = Math.max(0, (g.offsetHeight + $('#view').offsetTop) * z - innerHeight); g.style.top = $('#view').offsetTop + (y - Math.min(y, max)) / z + 'px'; return g;
+}
+function anima(pares, depois) {
+  fimPag(); let t = 0; pares.forEach(([el, x]) => { void el.offsetWidth; el.style.transition = `transform .38s ${MOLA}`; poe(el, x); });
+  PGF = () => { PGF = null; clearTimeout(t); pares.forEach(([el]) => { el.style.transition = ''; el.style.transform = ''; }); depois(); }; t = setTimeout(PGF, 400);
+}
+function mudaMes(dir, dx = 0) { // dir 1 = mês anterior (deslizou pra direita), -1 = próximo
   if (TAB !== 'mes' && TAB !== 'fatura') return;
-  const v = $('#view'); v.classList.remove('slideL', 'slideR'); void v.offsetWidth;
-  if (TAB === 'mes' && VIEWA) VIEWA -= dir; else if (TAB === 'mes') VIEWM = (VIEWM ?? ym(today())) - dir; else VIEWF = (VIEWF ?? fatAberta()) - dir;
-  ANIM = true; haptic(); render(); v.classList.add(dir > 0 ? 'slideR' : 'slideL');
+  fimPag(); haptic(); const v = $('#view'), W = innerWidth, y = window.scrollY; v.classList.remove('fade');
+  if (calmo()) { passo(dir); render(); return; }
+  const g = camada(); g.append(...v.childNodes); passo(dir); ANIM = false; render(); rola(y); g.style.top = v.offsetTop + (window.scrollY - y) / esc1() + 'px';
+  poe(g, dx); poe(v, dx - dir * W); anima([[v, 0], [g, dir * W]], () => g.remove());
 }
 function swipeTest(dir) { mudaMes(dir); }
-document.addEventListener('touchstart', e => { if ($('#sheet').classList.contains('on') || e.touches.length > 1 || (e.target.closest && e.target.closest('.swr'))) return; SW = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }; }, { passive: true });
-document.addEventListener('touchend', e => {
-  if (!SW) return; const t = e.changedTouches[0], dx = t.clientX - SW.x, dy = t.clientY - SW.y, dt = Date.now() - SW.t; SW = null;
-  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8 && dt < 600 && SW_X(t.clientX - dx)) mudaMes(dx > 0 ? 1 : -1);
+document.addEventListener('touchstart', e => {
+  const t = e.touches[0], c = e.target.closest ? s => e.target.closest(s) : () => null;
+  if (PG) { soltaPag(0); return; }
+  if (!DB || (TAB !== 'mes' && TAB !== 'fatura') || !c('#view') || $('#sheet').classList.contains('on') || $('#lock').classList.contains('on') || e.touches.length > 1 || c('.swr,.fl,.car,input') || !SW_X(t.clientX)) return;
+  fimPag(); PG = { x: t.clientX, y: t.clientY, dx: 0, h: false, g: {}, m: [] };
 }, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!PG) return; const t = e.touches[0], dx = t.clientX - PG.x, dy = t.clientY - PG.y;
+  if (!PG.h) { if (Math.abs(dx) + Math.abs(dy) < 8) return; if (Math.abs(dx) < Math.abs(dy) * 1.2) { PG = null; return; } PG.h = true; PG.x = t.clientX; $('#view').classList.remove('fade'); if (e.cancelable) e.preventDefault(); return; }
+  if (e.cancelable) e.preventDefault(); PG.dx = dx; PG.m.push([performance.now(), dx]); if (PG.m.length > 6) PG.m.shift(); if (calmo()) return;
+  const d = dx > 0 ? 1 : -1, W = innerWidth; if (dx && !PG.g[d]) PG.g[d] = vizinha(d);
+  poe($('#view'), dx); for (const k in PG.g) poe(PG.g[k], dx - k * W);
+}, { passive: false });
+function soltaPag(ok) {
+  const p = PG; PG = null; if (!p || !p.h) return; const g = Object.values(p.g), [a, b] = [p.m[0], p.m[p.m.length - 1]], vel = a && b[0] > a[0] && performance.now() - b[0] < 80 ? (b[1] - a[1]) / (b[0] - a[0]) : 0, d = p.dx > 0 ? 1 : -1;
+  if (ok && p.dx && (vel * d > .35 && Math.abs(p.dx) > 20 || Math.abs(p.dx) > innerWidth * .4 && vel * d > -.2)) { g.forEach(x => x.remove()); poe($('#view'), 0); mudaMes(d, p.dx); }
+  else anima([[$('#view'), 0], ...Object.entries(p.g).map(([k, x]) => [x, -k * innerWidth])], () => g.forEach(x => x.remove()));
+}
+document.addEventListener('touchend', () => soltaPag(1), { passive: true });
+document.addEventListener('touchcancel', () => soltaPag(0), { passive: true });
 function SW_X(x0) { return x0 > 24 && x0 < innerWidth - 24; } // não briga com o gesto de voltar do iOS na borda
 
 /* ---------- FECHAR JANELA PUXANDO PARA BAIXO ---------- */
 let SD = null;
-document.addEventListener('touchstart', e => { const b = $('#sheetBody'); if (!$('#sheet').classList.contains('on') || !b.contains(e.target) || b.scrollTop > 0 || (e.target.closest && e.target.closest('input,textarea,select,.swr,.car'))) return; SD = { y: e.touches[0].clientY, d: 0 }; }, { passive: true });
-document.addEventListener('touchmove', e => { if (!SD) return; SD.d = e.touches[0].clientY - SD.y; const b = $('#sheetBody'); if (SD.d > 0 && b.scrollTop <= 0) { b.style.transition = 'none'; b.style.transform = `translateY(${SD.d}px)`; } else { b.style.transform = ''; } }, { passive: true });
-document.addEventListener('touchend', () => { if (!SD) return; const b = $('#sheetBody'), d = SD.d; SD = null; b.style.transition = ''; b.style.transform = ''; if (d > 110) { haptic(); closeSheet(); } }, { passive: true });
+document.addEventListener('touchstart', e => { const b = $('#sheetBody'); if (!$('#sheet').classList.contains('on') || !b.contains(e.target) || b.scrollTop > 0 || (e.target.closest && e.target.closest('input,textarea,select,.swr,.car,.fl'))) return; SD = { x: e.touches[0].clientX, y: e.touches[0].clientY, d: 0, on: false, m: [] }; }, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!SD) return; const t = e.touches[0], dy = t.clientY - SD.y, b = $('#sheetBody');
+  if (!SD.on) { if (Math.abs(dy) < 6) return; if (dy < 0 || b.scrollTop > 0 || Math.abs(t.clientX - SD.x) > dy) { SD = null; return; } SD.on = true; SD.y = t.clientY; b.style.transition = $('#sheet').style.transition = 'none'; if (e.cancelable) e.preventDefault(); return; }
+  if (e.cancelable) e.preventDefault(); SD.d = Math.max(0, dy); SD.m.push([performance.now(), dy]); if (SD.m.length > 6) SD.m.shift();
+  b.style.transform = `translate3d(0,${SD.d}px,0)`; $('#sheet').style.backgroundColor = `rgba(0,0,0,${(.55 * (1 - Math.min(1, SD.d / b.offsetHeight))).toFixed(3)})`;
+}, { passive: false });
+function soltaJan(ok) {
+  const p = SD; SD = null; if (!p || !p.on) return; const s = $('#sheet'), b = $('#sheetBody'), [a, z] = [p.m[0], p.m[p.m.length - 1]], vel = a && z[0] > a[0] && performance.now() - z[0] < 80 ? (z[1] - a[1]) / (z[0] - a[0]) : 0;
+  void b.offsetWidth; b.style.transition = s.style.transition = ''; if (ok && (vel > .4 && p.d > 20 || p.d > 110 && vel > -.2)) { haptic(); closeSheet(); } b.style.transform = s.style.backgroundColor = '';
+}
+document.addEventListener('touchend', () => soltaJan(1), { passive: true });
+document.addEventListener('touchcancel', () => soltaJan(0), { passive: true });
+
+/* ---------- SELEÇÃO QUE DESLIZA (barra de baixo e botões de escolha) ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.seg button, nav button'); if (!b || calmo()) return;
+  const g = b.parentNode, on = g.querySelector('button.on:not(.plus)'); if (!on || on === b) return; const r = on.getBoundingClientRect(), id = g.id;
+  requestAnimationFrame(() => {
+    const G = g.isConnected ? g : id && document.getElementById(id), n = G && G.querySelector('button.on:not(.plus)'); if (!n || n === on || !n.animate) return;
+    const q = n.getBoundingClientRect(); if (!q.width) return;
+    try { n.animate([{ transform: `translate(${r.left - q.left}px,${r.top - q.top}px) scaleX(${r.width / q.width})` }, { transform: 'none' }], { duration: 340, easing: MOLA, pseudoElement: '::before' }); } catch (x) { }
+  });
+}, true);
 
 /* ---------- PUXAR PARA ATUALIZAR (Resumo) ---------- */
 let PTR = null;
@@ -1952,7 +2022,7 @@ function mostraVersao(v) { const d = document.createElement('div'); d.id = 'vnov
 window.addEventListener('DOMContentLoaded', () => {
   apAplicar();
   $('#pad').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map(k => k ? `<button onclick="haptic();pinKey('${k}')">${k}</button>` : '<span></span>').join('');
-  document.querySelectorAll('nav button').forEach(b => b.onclick = () => { if (b.dataset.t === 'fatura') VIEWF = null; if (b.dataset.t === 'mes') VIEWM = VIEWA = null; go(b.dataset.t); });
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => irAba(b.dataset.t));
   $('#sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
   // migra versão antiga (sem criptografia): pede para criar PIN novo e criptografa
   const keep = DB; lock(); DB = keep;

@@ -1199,8 +1199,9 @@ function vMais(v) {
    ${L('info', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '6.2 (22/12/2026)';
+const VERSAO = '6.3 (22/12/2026)';
 const NOVIDADES = [
+  ['6.3', '22/12/2026', 'Planilha nova, com 9 abas para análise: meses, categorias, faturas, contas futuras, estimativas e dívidas. Funciona sem internet e pode esconder os nomes das pessoas.'],
   ['6.2', '22/12/2026', 'Balanço e Patrimônio trocam arrastando, igual ao quadro das contas. A frase do balanço de 7 dias ficou clara e os nomes não cobrem mais a linha do gráfico.'],
   ['6.1', '22/12/2026', 'Período de 7 dias nos gráficos do Resumo e da Carteira.'],
   ['6.0', '22/12/2026', 'Gráficos do Resumo: arraste para trocar entre Balanço e Patrimônio, e entre a conta e a reserva, em dois quadros iguais. Cada gráfico tem período: 1 mês, 3 meses, 6 meses, 1 ano ou tudo.'],
@@ -1613,27 +1614,125 @@ function aplicarRestauro(d) {
   if (RUIM) { closeSheet(); assumeRuim(d); } else { DB = d; migra(); save(); closeSheet(); go('resumo'); }
   toast('Importado ✓ Pode apagar o arquivo do iCloud se for o meus-dados.json');
 }
-async function exportXlsx() {
-  toast('Gerando planilha…');
-  try { await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'); } catch (e) { return toast('Precisa de internet para exportar'); }
-  const X = window.XLSX, wb = X.utils.book_new(), fmt = '#,##0.00';
-  const L = valid().map(l => { const it = item(l.i); return [pd(l.d), l.i, +l.v, it.tipo === 'Gasto' ? PAGO[contaDe(l)] : '', +l.n > 1 ? +l.n : '', l.o, CONTAS[contaDe(l)], l.q || '', parteDe(l) || '']; });
-  const ws = X.utils.aoa_to_sheet([['Data', 'Item', 'Valor', 'Pago com', 'Parcelas', 'Observação', 'Conta', 'Pessoa', 'Parte da pessoa'], ...L], { cellDates: true });
-  for (let r = 1; r <= L.length; r++) { ws['A' + (r + 1)].z = 'dd/mm/yyyy'; ws['C' + (r + 1)].z = fmt; }
-  ws['!cols'] = [{ wch: 11 }, { wch: 28 }, { wch: 12 }, { wch: 11 }, { wch: 9 }, { wch: 40 }, { wch: 11 }, { wch: 14 }, { wch: 14 }];
-  X.utils.book_append_sheet(wb, ws, 'Lançamentos');
-  const s = saldos(today()), rows = [['Resumo em', pd(today())], [], ['Conta', 'Saldo'], [CONTAS.B, s.B], [CONTAS.V, s.V], [CONTAS.R, s.R], [], ['Mês', 'Entradas', 'Contas ' + CONTAS.B, 'Gastos VA', 'Fatura paga', 'Balanço']];
-  for (let k = ym(DB.cfg.inicio); k <= ym(today()); k++) { const M = mes(k); rows.push([mLabel(k), M.entr, M.contas, M.va, M.fat, M.bal]); }
-  rows.push([], ['Fatura', 'Fecha', 'Vence', 'Total (cobrado)', 'Sua parte', 'Não é sua', 'Pago']);
-  for (let k = ym(DB.cfg.inicio); k <= fatAberta() + 2; k++) { const F = fatura(k); rows.push([mLabel(k), pd(F.info.fech), pd(F.info.venc), F.total, F.suaCobrada, F.terc, F.pago]); }
-  const w2 = X.utils.aoa_to_sheet(rows, { cellDates: true });
-  Object.keys(w2).forEach(c => { if (c[0] !== '!' && typeof w2[c].v === 'number') w2[c].z = fmt; if (w2[c].v instanceof Date) w2[c].z = 'dd/mm/yyyy'; });
-  w2['!cols'] = [{ wch: 18 }, { wch: 14 }, { wch: 16 }, { wch: 15 }, { wch: 13 }, { wch: 12 }, { wch: 12 }];
-  X.utils.book_append_sheet(wb, w2, 'Resumo');
-  const out = X.write(wb, { bookType: 'xlsx', type: 'array' });
-  baixar('Financas ' + today() + '.xlsx', new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+// 6.3: planilha completa para análise, gerada no próprio aparelho (sem biblioteca de fora). O que é estimado fica separado e marcado
+function exportXlsx() {
+  const N = pessoasXl(); let esconde = N.length > 0;
+  sheet(`<h2>Exportar planilha</h2><p class="mut sm">9 abas com lançamentos, meses, categorias, faturas, contas futuras, estimativas e dívidas. Serve para o Claude analisar.</p>
+  ${N.length ? `<label>Nomes das pessoas</label><div class="seg" id="xn"><button data-k="1" class="on">Esconder</button><button data-k="0">Mostrar</button></div><p class="mut sm">Escondidos, viram Pessoa 1, Pessoa 2. Nome que você só escreveu numa observação, sem dívida nem divisão, o app não reconhece.</p>` : ''}
+  <div class="warn">${AVISO} A planilha não tem senha. Quem receber o arquivo vê seus valores.</div>
+  <button class="btn acc full" id="xk">Gerar planilha</button>`, b => {
+    b.querySelectorAll('#xn button').forEach(x => x.onclick = () => { esconde = x.dataset.k === '1'; b.querySelectorAll('#xn button').forEach(y => y.classList.toggle('on', y === x)); haptic(); });
+    $('#xk', b).onclick = async () => { let f; try { f = zipXl(partesXl(abasXl(esconde))); } catch (e) { return toast('Não consegui gerar a planilha: ' + e.message); }
+      if (await baixar('Financas ' + today() + '.xlsx', new Blob([f], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }))) { closeSheet(); toast('Planilha pronta ✓'); } };
+  });
 }
-const SRI = {"https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js": "sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw", "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js": "sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F", "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js": "sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e"};
+function pessoasXl() { const o = {}; [...DB.lanc.map(l => l.q), ...DB.old.map(x => x.q), ...DB.dividas.map(d => d.nome)].forEach(q => { q = String(q || '').trim(); if (q && !o[chaveP(q)]) o[chaveP(q)] = q; }); return Object.values(o); }
+// contas que se repetem, com o último valor de cada uma. SÓ para a planilha: ele não quer previsão dentro do app
+function estimaXl(meses) {
+  const L = valid(), at = ym(today()), semMarca = !DB.items.some(i => i.fx !== undefined), out = [];
+  for (const it of DB.items) {
+    const ent = it.tipo === 'Entrada'; if (!(ent || it.tipo === 'Gasto') || it.dev || it.ass || it.mensal || it.fx === false || /13|f[ée]rias|^outr/i.test(it.n)) continue;
+    const X = L.filter(l => l.i === it.n && +l.v > 0); if (!X.length || +X[X.length - 1].n > 1) continue; // parcelado já está nas faturas
+    const pm = {}; X.forEach(l => { (pm[ym(l.d)] || (pm[ym(l.d)] = [])).push(l); }); const ms = Object.keys(pm).map(Number).sort((a, b) => b - a), rec = ms.filter(m => m >= at - 3 && m < at).length >= 2;
+    if (ms[0] < at - 2) continue;
+    if (!(it.fx || (ent && (rec || /sal[áa]rio|adiantamento|vale/i.test(it.n))) || (!ent && semMarca && /aluguel|condom|energia|[áa]gua|internet|celular/i.test(it.n)))) continue;
+    const mb = ms[0] === at && ms[1] >= at - 2 && pm[ms[1]].length > pm[at].length ? ms[1] : ms[0], b = pm[mb], v = r2(b.reduce((a, l) => a + +l.v - parteDe(l), 0)), c = contaDe(b[b.length - 1]), dia = +b[b.length - 1].d.slice(8);
+    for (let k = pm[at] ? 1 : 0; k <= meses; k++) { const m = at + k, fim = new Date(Math.floor(m / 12), m % 12 + 1, 0).getDate(), d = ymStr(m) + '-' + String(Math.min(dia, fim)).padStart(2, '0'); out.push({ m, d: d < today() ? today() : d, ent, n: it.n, v, c, base: `valor de ${ymStr(mb)}${b.length > 1 ? `, soma de ${b.length} lançamentos` : ''}` }); }
+  }
+  return out.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+}
+// cada aba: { n: nome, c: [[título, largura, tipo]], l: linhas }. Tipos: R dinheiro, D data, N número, T texto
+function abasXl(esconde) {
+  const t = today(), at = ym(t), fa = fatAberta(), m0 = Math.min(at, ym(DB.cfg.inicio)), L = valid(), cob = cobrancas().slice().sort((a, b) => a.fm - b.fm || ((a.quando || '') < (b.quando || '') ? -1 : 1)), B = CONTAS.B, V = CONTAS.V, R = CONTAS.R, sn = x => x ? 'sim' : 'não';
+  const TP = { 'Guardar → Reserva Inter': 'Guardar na reserva', 'Pagar dívida': 'Pagamento de dívida' }, nTipo = it => it.dev ? 'Devolução de quem me deve' : TP[it.tipo] || it.tipo, fv = it => it && it.tipo === 'Gasto' ? (ehFixo(it) ? 'fixo' : 'variável') : '';
+  const s = saldos(t), P = patrimonio(t), M = mes(at), ass = assinaturas(), DV = dividas(), ME = meDevem();
+  // efeito de cada lançamento nos saldos; no ajuste, é a diferença que ele corrigiu (mesma ordem de saldos())
+  const sd = { ...DB.cfg.ini }, ef = new Map();
+  L.forEach((l, k) => {
+    if (item(l.i).tipo !== 'Ajuste de saldo') { const f = fluxo(l); ef.set(l, f); for (const c in f) sd[c] += f[c]; } else ef.set(l, { B: 0, V: 0, R: 0 });
+    if (!L[k + 1] || L[k + 1].d !== l.d) L.filter(a => a.d === l.d && item(a.i).tipo === 'Ajuste de saldo').forEach(a => { const c = item(a.i).conta; ef.get(a)[c] = r2(+a.v - sd[c]); sd[c] = +a.v; });
+  });
+  const sitF = m => { const F = fatura(m); return m > fa ? 'futura' : m === fa ? 'aberta' : F.total - F.pago > 0.004 ? 'fechada, falta pagar' : 'paga'; };
+  const tipoC = x => x.ant ? 'parcelas antecipadas' : x.old ? 'parcela de antes do app' : x.v < 0 ? 'estorno' : item(x.l.i).ass ? 'assinatura' : x.n > 1 ? 'parcela' : 'compra';
+  const nomeC = x => x.old ? x.desc : x.l.i;
+  const lanc = L.map(l => { const it = item(l.i), g = it.tipo === 'Gasto', c = contaDe(l), pq = g ? parteDe(l) : 0, f = ef.get(l);
+    return [l.d, ymStr(ym(l.d)), l.i, nTipo(it), fv(it), g ? PAGO[c] : '', CONTAS[c], +l.v, g ? pq : null, g ? r2(+l.v - pq) : null, donoDe(l), g && +l.n > 1 ? +l.n : null, g && c === 'C' ? ymStr(fatMesCompra(l.d)) : it.tipo === 'Pagamento de fatura' ? ymStr(fatMesPag(l.d)) : '', sn(it.ass), sn(g && +l.v < 0), r2(dvBal(l)), r2(f.B), r2(f.V), r2(f.R), l.o || '']; });
+  const meses = [], cats = {}; for (let k = m0; k <= at; k++) meses.push(k);
+  const linM = meses.map(k => { const x = mes(k), S = separa(k), fim = x.fim < t ? x.fim : t, z = saldos(fim); Object.entries(x.cat).forEach(([n, v]) => { (cats[n] || (cats[n] = {}))[k] = r2(v); });
+    return [ymStr(k), (k === at ? 'em andamento' : 'fechado') + (k === ym(DB.cfg.inicio) && DB.cfg.inicio.slice(8) !== '01' ? `, incompleto: começa em ${dBR(DB.cfg.inicio)}` : ''), x.entr, x.contas, x.fat, x.bal, DB.cfg.metaBal, r2(x.bal - DB.cfg.metaBal), r2(S.f + S.v), S.f, S.v, x.va, r2(z.B), r2(z.V), r2(z.R), patrimonio(fim).tot]; });
+  const linC = Object.entries(cats).map(([n, o]) => [n, fv(item(n)), ...meses.map(k => o[k] || 0), r2(meses.reduce((a, k) => a + (o[k] || 0), 0))]).sort((a, b) => b[b.length - 1] - a[a.length - 1]);
+  const linF = cob.map(x => { const i = fatInfo(x.fm), o = r2(x.o || 0); return [ymStr(x.fm), i.fech, i.venc, sitF(x.fm), x.old ? null : x.l.d, nomeC(x), (x.old ? x.old.o : x.l.o) || '', tipoC(x), x.n > 1 && !x.ant ? x.k + 1 : null, x.n > 1 && !x.ant ? x.n : null, r2(x.v), o, r2(x.v - o), x.q || '', sn(!x.prev)]; });
+  const ultP = cob.filter(x => x.old || (x.l && !item(x.l.i).ass)).reduce((a, x) => Math.max(a, x.fm), fa), fut = [], pend = fatPendentes().map(F => F.m);
+  const EST = estimaXl(Math.max(12, ultP - at)), somaE = (m, ent) => r2(EST.filter(e => e.m === m && e.ent === ent && e.c !== 'V').reduce((a, e) => a + e.v, 0));
+  const fimDe = {}; cob.forEach(x => { if (x.ant) return; const id = x.old ? (x.old.ate > x.old.de ? 'o' + x.old.id : null) : x.n > 1 ? 'l' + x.l.id : null; if (id) fimDe[id] = x; });
+  for (const m of [...pend, ...Array.from({ length: Math.max(12, ultP - fa + 1) }, (_, k) => fa + k)]) {
+    const F = fatura(m), so = f => r2(F.itens.filter(f).reduce((a, x) => a + x.v, 0)), as = x => !x.old && item(x.l.i).ass && x.v > 0, pa = x => !as(x) && !x.ant && (x.old || x.n > 1), out = r2(F.itens.reduce((a, x) => a + (x.o || 0), 0));
+    fut.push([ymStr(m), F.info.venc, sitF(m), so(pa), so(as), so(x => !pa(x) && !as(x)), F.totalPrev, F.pago, r2(F.totalPrev - F.pago), out, r2(F.totalPrev - out), Object.values(fimDe).filter(x => x.fm === m).map(x => `${nomeC(x)}${!x.old && x.l.o ? ' (' + x.l.o + ')' : ''}: ${brl(x.v)}`).join('; '), ...(m < fa ? [null, null, null] : [somaE(m, true), somaE(m, false), r2(somaE(m, true) - somaE(m, false) - F.totalPrev + F.pago)])]);
+  }
+  const div = DV.map(d => ['eu devo', d.nome, 'Dívida', null, r2(d.ini + d.pegou), d.pagou, d.falta, d.obs || '']);
+  ME.forEach(p => { p.itens.forEach(i => div.push(['me devem', p.nome, i.n, i.d, i.v, r2(i.v - i.falta), i.falta, [i.o, i.x].filter(Boolean).join(' · ')])); const sobra = r2(p.falta - p.itens.reduce((a, i) => a + i.falta, 0)); if (Math.abs(sobra) > 0.004) div.push(['me devem', p.nome, 'Devolveu a mais', null, 0, r2(-sobra), sobra, '']); });
+  const sit = [
+    [`Saldo ${B}`, s.B, 'conta corrente'], [`Saldo ${R}`, s.R, 'reserva'], [`Saldo ${V}`, s.V, 'só serve para comida: não entra no patrimônio'],
+    ['Me devem', P.dev, 'detalhe na aba Dívidas'], ['Faturas fechadas a pagar', P.fec, ''], ['Fatura aberta', P.ab, `${ymStr(fa)}: fecha ${dBR(fatInfo(fa).fech)}, vence ${dBR(fatInfo(fa).venc)}`],
+    ['Parcelas que ainda vão chegar', P.fut, 'já compradas, nas próximas faturas (sem assinaturas)'], ['Dívidas que eu tenho', P.div, 'sem data para pagar'],
+    ['Patrimônio', P.tot, `${B} + ${R} + me devem − faturas − parcelas − dívidas`],
+    ['Balanço do mês até hoje', M.bal, 'entradas − contas pagas da conta − fatura paga'], ['Meta de balanço por mês', DB.cfg.metaBal, ''], [`Meta de ${R}`, DB.cfg.metaRes, 'meta da reserva'],
+    ['Assinaturas por mês', r2(ass.reduce((a, x) => a + x.v, 0)), ass.map(x => `${x.n} ${brl(x.v)}, próxima ${dBR(x.prox)}`).join('; ')]];
+  const semMarca = !DB.items.some(i => i.fx !== undefined);
+  const leia = [
+    ['Sobre', 'O que é', 'Finanças pessoais de uma pessoa no Brasil, em reais (R$). Exportado do app Finanças para análise.'], ['Sobre', 'Gerado em', `${dBR(t)}, app versão ${VERSAO.split(' ')[0]}`], ['Sobre', 'Período', `Os dados começam em ${dBR(DB.cfg.inicio)}. O que veio antes não está aqui.`],
+    ['Abas', 'Situação hoje', 'Saldos, patrimônio, metas e assinaturas na data da exportação.'], ['Abas', 'Lançamentos', 'Tudo que foi lançado, um por linha.'], ['Abas', 'Meses', 'Um mês por linha: caixa, gastos e saldos no fim do mês.'], ['Abas', 'Categorias', 'Gasto da pessoa por item e por mês, já sem a parte dos outros.'], ['Abas', 'Faturas', 'Cada cobrança do cartão em cada fatura, passadas e futuras.'], ['Abas', 'Contas futuras', 'Total por fatura daqui para a frente: o que já está comprado e as assinaturas ativas. As colunas ESTIMADO, no fim, são à parte.'], ['Abas', 'Estimativas', 'Salário e contas fixas dos próximos meses, repetindo o último valor. Não é certo: serve de base para projetar.'], ['Abas', 'Dívidas', 'O que a pessoa deve e o que devem a ela.'],
+    ['Regras', 'Não somar duas vezes', 'Compra no cartão é gasto na data da compra. "Pagamento de fatura" é só a saída do dinheiro. Para saber quanto gastou, use Categorias ou Gastos em Meses; para saber o que saiu da conta, use Balanço. Não some os dois.'],
+    ['Regras', 'Balanço', `Entradas menos gastos pagos direto pela conta ${B} menos faturas pagas. ${V}, ${R}, empréstimos e pagamento de dívida não entram.`],
+    ['Regras', 'Gastos por mês', 'Cartão entra pela data da compra; parcelado conta uma parcela por mês. Só a parte da pessoa.'],
+    ['Regras', 'Fatura', `Fecha perto do dia ${DB.cfg.fechDia} e vence perto do dia ${DB.cfg.vencDia}. Compra depois do fechamento vai para a fatura seguinte. A fatura leva o nome do mês em que vence.`],
+    ['Regras', 'Parte de outra pessoa', 'A fatura vem inteira e é paga inteira; a parte dos outros volta depois e fica em Dívidas, como "me devem".'],
+    ['Regras', 'Ajuste de saldo', 'Em Lançamentos, o Valor do ajuste é o saldo certo naquele dia, não um gasto. O efeito está nas colunas "Muda em".'],
+    ['Regras', 'Saldo inicial', `${B} ${brl(DB.cfg.ini.B)}, ${V} ${brl(DB.cfg.ini.V)}, ${R} ${brl(DB.cfg.ini.R)}. Saldo inicial mais a soma da coluna "Muda em" dá o saldo de hoje.`],
+    ['Regras', 'Estorno', 'Aparece com valor negativo: é dinheiro que voltou.'], ['Regras', 'Fixo e variável', semMarca ? 'A pessoa ainda não marcou quais gastos são fixos: só assinaturas e itens cobrados um por mês estão como fixo.' : 'Marcado pela própria pessoa em cada item.'],
+    ['Limites', 'Estimativas', `O valor real pode mudar. Não entram mercado, comer fora, combustível e outros gastos variáveis, nem 13º e férias. A sobra estimada ainda não desconta esses gastos nem as dívidas. ${V} fica fora da sobra.`], ['Limites', 'Assinaturas', 'Aparecem por cerca de 14 meses à frente, mas continuam até serem canceladas.'], ['Limites', 'Pouco histórico', 'Mês incompleto ou em andamento não serve para média.']];
+  const A = [
+    { n: 'Leia-me', c: [['Parte', 11, 'T'], ['Assunto', 26, 'T'], ['Explicação', 110, 'T']], l: leia },
+    { n: 'Situação hoje', c: [['Indicador', 32, 'T'], ['Valor', 16, 'R'], ['Detalhe', 70, 'T']], l: sit },
+    { n: 'Lançamentos', c: [['Data', 12, 'D'], ['Mês', 10, 'T'], ['Item', 27, 'T'], ['Tipo', 22, 'T'], ['Fixo ou variável', 11, 'T'], ['Pago com', 12, 'T'], ['Conta', 18, 'T'], ['Valor', 15, 'R'], ['Parte de outra pessoa', 15, 'R'], ['Minha parte', 15, 'R'], ['Pessoa', 14, 'T'], ['Parcelas', 9, 'N'], ['Fatura', 10, 'T'], ['Assinatura', 11, 'T'], ['Estorno', 9, 'T'], ['Efeito no balanço', 15, 'R'], [`Muda em ${B}`, 15, 'R'], [`Muda em ${V}`, 15, 'R'], [`Muda em ${R}`, 15, 'R'], ['Observação', 45, 'T']], l: lanc },
+    { n: 'Meses', c: [['Mês', 10, 'T'], ['Situação', 42, 'T'], ['Entradas', 15, 'R'], [`Contas pagas pelo ${B}`, 16, 'R'], ['Fatura paga', 15, 'R'], ['Balanço', 15, 'R'], ['Meta', 14, 'R'], ['Acima ou abaixo da meta', 16, 'R'], ['Gastos (minha parte)', 16, 'R'], ['Gastos fixos', 15, 'R'], ['Gastos variáveis', 15, 'R'], [`Gastos no ${V}`, 15, 'R'], [`${B} no fim`, 15, 'R'], [`${V} no fim`, 15, 'R'], [`${R} no fim`, 15, 'R'], ['Patrimônio no fim', 16, 'R']], l: linM },
+    { n: 'Categorias', c: [['Item', 28, 'T'], ['Fixo ou variável', 12, 'T'], ...meses.map(k => [ymStr(k), 14, 'R']), ['Total', 15, 'R']], l: linC },
+    { n: 'Faturas', c: [['Fatura', 10, 'T'], ['Fecha', 12, 'D'], ['Vence', 12, 'D'], ['Situação', 19, 'T'], ['Data da compra', 13, 'D'], ['Item', 28, 'T'], ['Observação', 40, 'T'], ['Tipo', 24, 'T'], ['Parcela', 9, 'N'], ['De quantas', 9, 'N'], ['Valor', 15, 'R'], ['Parte de outra pessoa', 15, 'R'], ['Minha parte', 15, 'R'], ['Pessoa', 14, 'T'], ['Já cobrada', 10, 'T']], l: linF },
+    { n: 'Contas futuras', c: [['Fatura', 10, 'T'], ['Vence', 12, 'D'], ['Situação', 19, 'T'], ['Parcelas', 15, 'R'], ['Assinaturas', 15, 'R'], ['Compras à vista e estornos', 16, 'R'], ['Total da fatura', 15, 'R'], ['Já pago', 14, 'R'], ['Falta pagar', 15, 'R'], ['Parte de outras pessoas', 15, 'R'], ['Minha parte', 15, 'R'], ['Parcelas que terminam nesta fatura', 70, 'T'], ['ESTIMADO: entradas', 16, 'R'], ['ESTIMADO: contas fixas', 16, 'R'], ['ESTIMADO: sobra depois da fatura', 17, 'R']], l: fut },
+    { n: 'Estimativas', c: [['Mês', 10, 'T'], ['Data provável', 13, 'D'], ['Entra ou sai', 11, 'T'], ['Item', 28, 'T'], ['Valor estimado', 16, 'R'], ['Pago com ou conta', 18, 'T'], ['De onde veio o valor', 46, 'T']], l: EST.map(e => [ymStr(e.m), e.d, e.ent ? 'entra' : 'sai', e.n, e.v, e.ent ? CONTAS[e.c] : PAGO[e.c], e.base]) },
+    { n: 'Dívidas', c: [['Quem deve', 12, 'T'], ['Pessoa', 18, 'T'], ['O quê', 28, 'T'], ['Data', 12, 'D'], ['Valor', 15, 'R'], ['Já pago', 15, 'R'], ['Falta', 15, 'R'], ['Observação', 45, 'T']], l: div }];
+  if (esconde) {
+    const N = pessoasXl().map((q, i) => [q, 'Pessoa ' + (i + 1)]).sort((a, b) => b[0].length - a[0].length); if (!N.length) return A;
+    const mapa = {}; N.forEach(([q, n]) => { mapa[chaveP(q)] = n; }); const re = new RegExp('(?<![\\p{L}\\d])(' + N.map(([q]) => q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}\\d])', 'giu');
+    A.slice(1).forEach(a => a.l.forEach(l => a.c.forEach((c, k) => { if (c[2] === 'T' && l[k]) l[k] = String(l[k]).replace(re, q => mapa[chaveP(q)] || 'Pessoa'); })));
+  }
+  return A;
+}
+function partesXl(A) {
+  const x = v => String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const T = new Map(); let usos = 0; const st = v => { usos++; v = String(v).slice(0, 32000); if (!T.has(v)) T.set(v, T.size); return T.get(v); }, col = k => (k > 25 ? String.fromCharCode(64 + Math.floor(k / 26)) : '') + String.fromCharCode(65 + k % 26);
+  const EST = { T: 4, R: 2, D: 3, N: 0 }, dia = d => { const [a, b, c] = d.split('-').map(Number); return (Date.UTC(a, b - 1, c) - Date.UTC(1899, 11, 30)) / 864e5; };
+  const cel = (v, t, k, r) => { const ref = `r="${col(k)}${r}" s="${EST[t]}"`; if (v === null || v === undefined || v === '') return `<c ${ref}/>`; return t === 'T' ? `<c ${ref} t="s"><v>${st(v)}</v></c>` : `<c ${ref}><v>${t === 'D' ? dia(v) : +v}</v></c>`; };
+  const cab = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', o = {};
+  A.forEach((a, i) => { const fimC = col(a.c.length - 1);
+    o[`xl/worksheets/sheet${i + 1}.xml`] = `${cab}<worksheet ${ns}><dimension ref="A1:${fimC}${a.l.length + 1}"/><sheetViews><sheetView workbookViewId="0"${i ? '' : ' tabSelected="1"'} showGridLines="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="16"/><cols>${a.c.map((c, k) => `<col min="${k + 1}" max="${k + 1}" width="${c[1]}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1" ht="34" customHeight="1">${a.c.map((c, k) => `<c r="${col(k)}1" s="1" t="s"><v>${st(c[0])}</v></c>`).join('')}</row>${a.l.map((l, r) => `<row r="${r + 2}">${l.map((v, k) => cel(v, a.c[k][2], k, r + 2)).join('')}</row>`).join('')}</sheetData>${a.l.length ? `<autoFilter ref="A1:${fimC}${a.l.length + 1}"/>` : ''}<pageSetup orientation="landscape" paperSize="9" fitToHeight="0"/></worksheet>`; });
+  o['xl/sharedStrings.xml'] = `${cab}<sst ${ns} count="${usos}" uniqueCount="${T.size}">${[...T.keys()].map(v => `<si><t xml:space="preserve">${x(v)}</t></si>`).join('')}</sst>`;
+  o['xl/styles.xml'] = `${cab}<styleSheet ${ns}><numFmts count="2"><numFmt numFmtId="164" formatCode="&quot;R$&quot;\\ #,##0.00;[Red]\\-&quot;R$&quot;\\ #,##0.00"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF3F3A8C"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="hair"><color rgb="FFBBBBCC"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1" indent="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf><xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1" indent="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  o['xl/workbook.xml'] = `${cab}<workbook ${ns} xmlns:r="${rel}"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${A.map((a, i) => `<sheet name="${x(a.n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`;
+  const R1 = L => `${cab}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${L.map(([t, g], i) => `<Relationship Id="rId${i + 1}" Type="${rel}/${t}" Target="${g}"/>`).join('')}</Relationships>`;
+  o['xl/_rels/workbook.xml.rels'] = R1([...A.map((a, i) => ['worksheet', `worksheets/sheet${i + 1}.xml`]), ['styles', 'styles.xml'], ['sharedStrings', 'sharedStrings.xml']]);
+  const ct = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  return { '[Content_Types].xml': `${cab}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${ct}sheet.main+xml"/>${A.map((a, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="${ct}worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="${ct}styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="${ct}sharedStrings+xml"/></Types>`, '_rels/.rels': R1([['officeDocument', 'xl/workbook.xml']]), ...o };
+}
+// zip simples, sem compressão
+function zipXl(P) {
+  const TB = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; }), crc = b => { let c = ~0; for (let i = 0; i < b.length; i++) c = TB[(c ^ b[i]) & 255] ^ (c >>> 8); return ~c >>> 0; };
+  const n2 = v => [v & 255, v >>> 8 & 255], n4 = v => [...n2(v & 65535), ...n2(v >>> 16)], E = new TextEncoder(), out = [], cen = []; let pos = 0; const h = pd(today()), dt = n2((h.getFullYear() - 1980) << 9 | (h.getMonth() + 1) << 5 | h.getDate());
+  for (const [nome, txt] of Object.entries(P)) { const nb = E.encode(nome), b = E.encode(txt), cm = [...n2(20), ...n2(0x800), 0, 0, 0, 0, ...dt, ...n4(crc(b)), ...n4(b.length), ...n4(b.length), ...n2(nb.length), 0, 0];
+    out.push(new Uint8Array([0x50, 0x4b, 3, 4, ...cm]), nb, b); cen.push(new Uint8Array([0x50, 0x4b, 1, 2, ...n2(20), ...cm, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...n4(pos)]), nb); pos += 30 + nb.length + b.length; }
+  const tc = cen.reduce((a, b) => a + b.length, 0), q = Object.keys(P).length, T = [...out, ...cen, new Uint8Array([0x50, 0x4b, 5, 6, 0, 0, 0, 0, ...n2(q), ...n2(q), ...n4(tc), ...n4(pos), 0, 0])], f = new Uint8Array(T.reduce((a, b) => a + b.length, 0)); let i = 0; T.forEach(b => { f.set(b, i); i += b.length; }); return f;
+}
+const SRI = {"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js": "sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F", "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js": "sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e"};
 // só carrega bibliotecas externas conferindo a assinatura (se o CDN for adulterado, não roda)
 function loadScript(src) { return new Promise((ok, no) => { if (!SRI[src]) return no(new Error('script não autorizado')); if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.integrity = SRI[src]; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
 

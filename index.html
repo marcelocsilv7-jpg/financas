@@ -273,9 +273,11 @@ html{min-height:100vh}html.faixa.comjan{background:var(--c1)!important}html.faix
 body::after{height:calc(env(safe-area-inset-bottom) + 80px)}
 .troc{position:relative}.troc select{padding-right:78px;-webkit-appearance:none;appearance:none;text-overflow:ellipsis}.troc span{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--acc2);font-size:14px;font-weight:600;pointer-events:none}
 .dst>.troc{flex:0 0 54%;min-width:0}.dst>div:first-child{min-width:0;overflow-wrap:anywhere}.dst .troc select{padding:10px 30px 10px 14px;font-size:15px;margin:0;min-height:44.5px}.dst .troc span{right:12px}#dk:disabled{opacity:.5}
+.qt{display:flex;gap:18px;margin:-2px 0 6px}.qt button{position:relative;background:none;border:0;border-bottom:2px solid transparent;color:var(--mu);font:500 14px inherit;font-family:inherit;padding:0 0 3px;margin:0;min-height:0}.qt button::after{content:"";position:absolute;inset:-14px -9px -10px}.qt button.on{color:var(--tx);font-weight:600;border-color:var(--acc2)}.balc .sm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.balc .troca{animation:fd .25s ease-out}
+.hbt{display:flex;gap:10px;flex:none}.nav2 h1{min-width:0;overflow:hidden;text-overflow:ellipsis}
 </style></head><body>
 <div id="ptr"></div><div id="view"></div>
-<nav><button data-t="resumo" class="on"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/></svg></b>Resumo</button><button data-t="fatura"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg></b>Fatura</button><button data-t="lancar" class="plus"><b>+</b></button><button data-t="mes"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></b>Mês</button><button data-t="mais"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg></b>Mais</button></nav>
+<nav><button data-t="resumo" class="on"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/></svg></b>Resumo</button><button data-t="fatura"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg></b>Fatura</button><button data-t="lancar" class="plus"><b>+</b></button><button data-t="mes"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></b>Mês</button><button data-t="carteira"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3"/><path d="M4 7.5V17a2.5 2.5 0 0 0 2.5 2.5H20V8H5"/><path d="M16 13.7h.01"/></svg></b>Carteira</button></nav>
 <div id="sheet"><div id="sheetBody"><button id="sheetX" aria-label="Fechar" onclick="closeSheet()">✕</button><div id="sheetC"></div></div></div><div id="toast"></div>
 <div id="lock"><img class="logo" src="icon-180.png" alt=""><div id="pinT">Digite seu PIN</div><div id="dots"></div><div id="pinMsg" class="mut sm"></div><div id="pad"></div><button id="pinAlt" class="btn ghost" style="display:none"></button><button id="bioBtn" class="btn ghost" style="display:none" onclick="entrarBio(false)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:-5px;margin-right:6px"><path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2"/><path d="M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16a3.5 3.5 0 0 0 5 0"/></svg>Entrar com Face ID</button></div>
 <script>
@@ -318,7 +320,7 @@ function cfgAparencia() {
   <div class="apv" aria-hidden="true"><div class="apv-tela"><div class="apv-h">Olá <span>◉</span></div>
     <div class="apv-card"><div class="lb">Balanço do mês</div><div class="big">R$ 1.234<small class="ct">,56</small></div><div class="apv-bar"><i></i></div></div>
     <div class="apv-row"><div class="apv-cc"><div class="lb">Conta</div><b>R$ 980,00</b></div><div class="apv-cc"><div class="lb">Reserva</div><b class="pos">+R$ 50,00</b></div></div>
-    <div class="apv-nav">${['resumo', 'fatura', 0, 'mes', 'mais'].map(k => k ? `<i>${$(`nav button[data-t=${k}] b`).innerHTML}</i>` : '<b>+</b>').join('')}</div></div><div class="mut sm" style="text-align:center;margin-top:6px">Prévia: muda na hora</div></div>
+    <div class="apv-nav">${['resumo', 'fatura', 0, 'mes', 'carteira'].map(k => k ? `<i>${$(`nav button[data-t=${k}] b`).innerHTML}</i>` : '<b>+</b>').join('')}</div></div><div class="mut sm" style="text-align:center;margin-top:6px">Prévia: muda na hora</div></div>
   <h2>Cores</h2>
   <label>Temas prontos</label><div class="prontos">${PRONTOS.map(([n, t, c]) => { const T = TEMAS[t]; return `<button data-t="${t}" data-c="${c}" class="${ap.tema === t && ap.cor.toLowerCase() === c ? 'on' : ''}" style="background:${T.bg};color:${T.tx};border-color:${T.ln}"><i style="background:${T.c1};border-color:${T.ln}"><i style="background:${c}"></i></i><span>${n}</span></button>`; }).join('')}</div>
   <p class="mut sm">Um toque escolhe tema e cor juntos. Dá para ajustar abaixo.</p>
@@ -629,7 +631,7 @@ function go(t, volta) {
   if (TAB === t) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   fimPag(); if (!$('#sheet').classList.contains('on')) POS[TAB] = window.scrollY; const y = volta && POS[t] > 8 ? POS[t] : 0; ANIM = !y; haptic();
   const v = $('#view'); v.classList.remove('fade'); void v.offsetWidth; v.classList.add('fade');
-  TAB = t; document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); render(); rola(y);
+  TAB = t; document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === (t === 'mais' ? 'resumo' : t))); render(); rola(y); // Ajustes fica dentro do Resumo
 }
 // toque na barra: volta para onde estava; na aba já aberta, sobe; já no topo, volta para o mês ou a fatura de agora
 function irAba(t) {
@@ -642,7 +644,7 @@ function render() {
   if (!DB) return;
   document.body.classList.remove('disc');
   const v = $('#view');
-  ({ resumo: vResumo, lancar: vLancar, fatura: vFatura, mes: vMes, mais: vMais })[TAB](v);
+  ({ resumo: vResumo, lancar: vLancar, fatura: vFatura, mes: vMes, carteira: vCarteira, mais: vMais })[TAB](v);
   separaTopo(v); centavos(v);
   if (ANIM) { ANIM = false; contar(v); }
 }
@@ -676,6 +678,7 @@ const ICM = {
   cartao: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M6.5 14.5h3"/>', camadas: '<path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 13L12 17.5l8.5-4.5"/>', alvo: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>',
   tema: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>', cadeado: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2"/>', guardar: '<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4.5 13.5V18A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5v-4.5"/>', info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11.5V16M12 8h.01"/>'
 };
+const ICO_ENG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 const AVISO = ico('<path d="M12 4.5l8.5 15h-17z"/><path d="M12 10.5v4M12 17h.01"/>', 16);
 const ICO_OLHO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const ICO_OLHO_X = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.9M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
@@ -687,11 +690,10 @@ function vResumo(v) {
   const ult = valid().slice(-6).reverse();
   document.body.classList.toggle('disc', !OLHO);
   v.innerHTML = `
-  <div class="nav2"><h1>Olá${DB.cfg.nome ? ', ' + esc(DB.cfg.nome) : ''}</h1><button onclick="sec().disc=!sec().disc;save();render()" class="eye" aria-label="mostrar ou esconder valores">${OLHO ? ICO_OLHO : ICO_OLHO_X}</button></div><p class="mut dt">${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}</p>
-  ${DB.novo ? `<div class="card"><b>App vazio</b><p class="mut sm">Nenhum dado importado. Tudo aqui está zerado.</p><p class="mut sm">Para colocar seus dados: Mais → Dados e backup → Restaurar backup.</p></div>` : ''}
+  <div class="nav2"><h1>Olá${DB.cfg.nome ? ', ' + esc(DB.cfg.nome) : ''}</h1><div class="hbt"><button onclick="sec().disc=!sec().disc;save();render()" class="eye" aria-label="mostrar ou esconder valores">${OLHO ? ICO_OLHO : ICO_OLHO_X}</button><button class="eye" onclick="go('mais')" aria-label="Ajustes">${ICO_ENG}</button></div></div><p class="mut dt">${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}</p>
+  ${DB.novo ? `<div class="card"><b>App vazio</b><p class="mut sm">Nenhum dado importado. Tudo aqui está zerado.</p><p class="mut sm">Para colocar seus dados: engrenagem no topo → Dados e backup → Restaurar backup.</p></div>` : ''}
   ${DB.novo ? '' : recibo()}${DB.novo ? '' : (P => P.length ? `<div class="warn atras">${AVISO} Problema nos dados: ${P.map(esc).join('; ')}. Faça um backup e me mande print disso.</div>` : '')(checaIntegridade())}${fatPendentes().filter(f => f.info.venc < today()).map(f => `<div class="warn atras tap" onclick="VIEWF=${f.m};go('fatura')">${AVISO} Fatura de ${dShort(f.info.venc)} venceu: falta lançar o pagamento de ${brl(f.total - f.pago)}</div>`).join('')}${DB.novo ? '' : avisosResumo(div)}
-  ${DB.novo ? '' : `<div class="balc tap" onclick="VIEWM=${m};VIEWA=null;go('mes')"><div class="lb">Balanço de ${MESESF[m % 12]}</div><div class="big ${M.bal < 0 ? 'neg' : M.bal >= DB.cfg.metaBal ? 'pos' : ''}">${brl(M.bal, true)}</div>
-  <div class="mut sm">${M.bal >= DB.cfg.metaBal ? `${brl(M.bal - DB.cfg.metaBal)} acima da meta` : `faltam ${brl(DB.cfg.metaBal - M.bal)} para a meta`}</div>${graficoBal(m)}</div>`}
+  ${DB.novo ? '' : `<div class="balc tap" id="qbal" onclick="tocaBal()">${quadroBal()}</div>`}
   <div class="car" id="car">
     <div class="cc cc1"><div class="lb">${esc(CONTAS.B)}</div><div class="big ${s.B < 0 ? 'neg' : ''}">${brl(s.B)}</div>${sparkB()}<div class="mut sm">últimos 30 dias</div></div>
     <div class="cc"><div class="lb">${esc(CONTAS.R)}</div><div class="big">${brl(s.R)}</div>${graficoRes()}<div class="mut sm" style="margin-top:8px">${pct}% da meta de ${brl(DB.cfg.metaRes)}</div></div>
@@ -767,6 +769,27 @@ function esquecidos() {
   return out.slice(0, 3);
 }
 function dispensar(n) { (DB.cfg.dispensa || (DB.cfg.dispensa = {}))[ymStr(ym(today())) + '|' + n] = 1; save(); haptic(); render(); toast('Não vou lembrar de ' + n + ' este mês'); }
+// 5.9: o quadro do Resumo troca entre o balanço do mês e quanto você tem. Abre sempre no balanço
+let QT = false;
+function quadroBal() {
+  const m = ym(today()), M = mes(m), t = (q, n) => `<button role="tab" aria-selected="${QT === q}" class="${QT === q ? 'on' : ''}" onclick="event.stopPropagation();trocaBal(${q})">${n}</button>`;
+  return `<div class="qt" role="tablist">${t(false, 'Balanço')}${t(true, 'Quanto tem')}</div>` + (QT ? corpoPat() : `<div class="big ${M.bal < 0 ? 'neg' : M.bal >= DB.cfg.metaBal ? 'pos' : ''}">${brl(M.bal, true)}</div>
+  <div class="mut sm">${M.bal >= DB.cfg.metaBal ? `${brl(M.bal - DB.cfg.metaBal)} acima da meta` : `faltam ${brl(DB.cfg.metaBal - M.bal)} para a meta`}</div>${graficoBal(m)}`);
+}
+function trocaBal(q) { if (QT === q) return; QT = q; const c = $('#qbal'); if (!c) return; c.innerHTML = quadroBal(); centavos(c); c.querySelectorAll('.big,.sm,svg').forEach(x => x.classList.add('troca')); haptic(); }
+function tocaBal() { if (QT) return go('carteira'); VIEWM = ym(today()); VIEWA = null; go('mes'); }
+const pat30 = () => memo('pat30', () => { const o = []; for (let k = 29; k >= 0; k--) { const h = pd(today()), d = iso(new Date(h.getFullYear(), h.getMonth(), h.getDate() - k)); if (d >= DB.cfg.inicio) o.push([d, patrimonio(d).tot]); } return o; });
+function corpoPat() {
+  const P = pat30(), T = P.length ? P[P.length - 1][1] : 0, dif = P.length ? r2(T - P[0][1]) : 0;
+  return `<div class="big ${T < 0 ? 'neg' : ''}">${brl(T)}</div><div class="mut sm">tirando o que deve${P.length > 1 ? ` · ${brl(dif, true)} em ${P.length} dias` : ''}</div>${grafPat(P)}`;
+}
+function grafPat(P) { // mesmo tamanho do gráfico do balanço, para o quadro não pular na troca
+  const W = 380, H = 126, v = P.map(x => x[1]), mx = Math.max(...v), mn = Math.min(...v), Y = x => mx === mn ? H / 2 : 12 + (mx - x) / (mx - mn) * (H - 24);
+  if (P.length < 2) return `<svg class="balg" width="100%" viewBox="0 -4 ${W} ${H + 26}"><text x="${W / 2}" y="${H / 2}" fill="var(--mu)" font-size="12" text-anchor="middle">O gráfico aparece a partir de amanhã</text></svg>`;
+  const q = v.map((x, i) => [i * (W - 12) / (P.length - 1), Y(x)]), p = 'M' + q.map(([a, b]) => a.toFixed(1) + ' ' + b.toFixed(1)).join(' L'), [lx, ly] = q[q.length - 1];
+  return `<svg class="balg" width="100%" viewBox="0 -4 ${W} ${H + 26}"><path d="${p} L${lx} ${H} L0 ${H} Z" fill="var(--acc)" opacity=".18"/>${mn < 0 && mx > 0 ? `<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mu)" opacity=".35"/>` : ''}<path d="${p}" fill="none" stroke="var(--acc2)" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="${lx}" cy="${ly}" r="11" fill="var(--acc2)" opacity=".18"/><circle cx="${lx}" cy="${ly}" r="6" fill="var(--acc2)" stroke="var(--c1)" stroke-width="3"/><text x="0" y="${H + 18}" fill="var(--mu)" font-size="11">${dShort(P[0][0])}</text><text x="${W}" y="${H + 18}" fill="var(--tx)" font-size="11" text-anchor="end">hoje</text></svg>`;
+}
 function graficoBal(m) {
   const y0 = Math.floor(m / 12), mo = m % 12, n = new Date(y0, mo + 1, 0).getDate(), hoje = today(), meta = DB.cfg.metaBal;
   const vals = [], marcas = []; let acc = 0;
@@ -1073,8 +1096,8 @@ function escolheFixo(m) {
 // ---------- 5.0 quanto você tem: conta + reserva + o que te devem, menos tudo o que já está comprado e não foi pago
 let HOJE = null; // só durante o cálculo de um mês passado
 function comoEstava(d, f) {
-  if (d >= today()) d = today(); const L = DB.lanc, O = DB.old, an = x => x.an ? { ...x, an: x.an.filter(a => a.d <= d) } : x;
-  try { DB.lanc = L.filter(l => l.d <= d).map(an); DB.old = O.map(an); HOJE = d; zera(); return f(); } finally { DB.lanc = L; DB.old = O; HOJE = null; zera(); }
+  if (d >= today()) d = today(); const L = DB.lanc, O = DB.old, C = CACHE, an = x => x.an ? { ...x, an: x.an.filter(a => a.d <= d) } : x;
+  try { DB.lanc = L.filter(l => l.d <= d).map(an); DB.old = O.map(an); HOJE = d; zera(); return f(); } finally { DB.lanc = L; DB.old = O; HOJE = null; CACHE = C; }
 }
 function patrim0() {
   const s = saldos(today()), fa = fatAberta(), F = fatura(fa), semDono = L => L.reduce((a, x) => a + (x.o && !x.q ? x.o : 0), 0), pos = x => Math.max(0, r2(x)); // parte de outra pessoa sem nome: ela paga, não conta
@@ -1107,24 +1130,31 @@ function vCategoria(k, m) {
 }
 
 /* ---------- MAIS ---------- */
-function vMais(v) {
-  const bkDias = DB.lastBk ? Math.round((pd(today()) - pd(DB.lastBk)) / 864e5) : null;
-  const L = (ic, t, f, sub) => `<div class="li" onclick="${f}"><div class="lic"><span class="ic">${ico(ICM[ic])}</span><div><b>${t}</b>${sub ? `<div class="mut sm">${sub}</div>` : ''}</div></div><span class="mut">›</span></div>`;
-  v.innerHTML = `<h1>Mais</h1>
-  ${bkDias === null || bkDias >= sec().bkDias ? `<div class="bkbar tap" onclick="backup()">${bkDias === null ? 'Sem backup ainda' : `Último backup há ${bkDias} dias`} · <b>fazer agora</b> (toque → Salvar em Arquivos)</div>` : ''}
-  <h2>Ferramentas</h2><div class="list">
+const linM = (ic, t, f, sub) => `<div class="li" onclick="${f}"><div class="lic"><span class="ic">${ico(ICM[ic])}</span><div><b>${t}</b>${sub ? `<div class="mut sm">${sub}</div>` : ''}</div></div><span class="mut">›</span></div>`;
+// 5.9: Carteira = tudo que é dinheiro; Ajustes ('mais', na engrenagem do Resumo) = só configuração
+function vCarteira(v) {
+  const L = linM, A = assinaturas(), me = r2(meDevem().reduce((x, p) => x + Math.max(0, p.falta), 0)), eu = r2(dividas().reduce((x, d) => x + Math.max(0, d.falta), 0));
+  document.body.classList.toggle('disc', !!sec().disc); // o olho do Resumo vale aqui também
+  v.innerHTML = `<h1>Carteira</h1>
+  ${DB.novo ? '' : `<div class="balc tap" onclick="vPatrimonio()"><div class="fch"><div class="lb">Quanto você tem</div><span class="mut">›</span></div>${corpoPat()}</div>`}
+  <h2>Compromissos</h2><div class="list">
+   ${L('trocas', 'Dívidas', me && !eu ? "vDividas('me')" : 'vDividas()', [eu ? 'você deve ' + brl(eu) : '', me ? 'me devem ' + brl(me) : ''].filter(Boolean).join(' · '))}
+   ${A.length ? L('repete', 'Assinaturas', 'vAssinaturas()', `${A.length} ativa${A.length > 1 ? 's' : ''} · ${brl(A.reduce((a, x) => a + x.v, 0))} por mês`) : ''}
+   ${L('camadas', 'Parcelas antigas e "não é sua"', 'vAntigas()')}
+  </div>
+  <h2>Lançamentos</h2><div class="list">
    ${L('lista', 'Todos os lançamentos', 'vTodos()', DB.lanc.length + ' lançamentos')}
    ${L('certo', 'Conferir com o banco', 'conferir()', 'Compare os saldos com os apps')}
-   ${L('importar', 'Importar extrato', 'ajudaOFX()', 'arquivo OFX do banco')}
-   ${DB.novo ? '' : L('carteira', 'Quanto você tem', 'vPatrimonio()', brl(patrimonio(today()).tot) + ' tirando o que deve')}
-   ${(a => L('trocas', 'Dívidas', a ? "vDividas('me')" : 'vDividas()', a ? 'me devem ' + brl(a) : ''))(meDevem().reduce((x, p) => x + Math.max(0, p.falta), 0))}
-   ${(A => A.length ? L('repete', 'Assinaturas', 'vAssinaturas()', A.length + ' ativa(s) · ' + brl(A.reduce((a, x) => a + x.v, 0)) + ' por mês') : '')(assinaturas())}
-  </div>
+  </div>`;
+}
+function vMais(v) {
+  const L = linM, bkDias = DB.lastBk ? Math.round((pd(today()) - pd(DB.lastBk)) / 864e5) : null;
+  v.innerHTML = `<button class="back" onclick="irAba('resumo')">‹ Resumo</button><h1>Ajustes</h1>
+  ${bkDias === null || bkDias >= sec().bkDias ? `<div class="bkbar tap" onclick="backup()">${bkDias === null ? 'Sem backup ainda' : `Último backup há ${bkDias} dias`} · <b>fazer agora</b> (toque → Salvar em Arquivos)</div>` : ''}
   <h2>Dinheiro</h2><div class="list">
    ${L('banco', 'Contas e nomes', 'cfgContas()', 'seu nome e nomes das contas')}
    ${L('itens', 'Itens (categorias)', 'vItens()', DB.items.length + ' itens')}
    ${L('cartao', 'Cartão e faturas', 'cfgCartao()', `fecha dia ${DB.cfg.fechDia} · vence dia ${DB.cfg.vencDia}`)}
-   ${L('camadas', 'Parcelas antigas e "não é sua"', 'vAntigas()')}
    ${L('alvo', 'Metas', 'cfgMetas()', `balanço ${brl(DB.cfg.metaBal)} · reserva ${brl(DB.cfg.metaRes)}`)}
   </div>
   <h2>App</h2><div class="list">
@@ -1133,11 +1163,13 @@ function vMais(v) {
   </div>
   <h2>Dados</h2><div class="list">
    ${L('guardar', 'Dados e backup', 'cfgDados()', DB.lastBk ? 'último backup ' + dBR(DB.lastBk) : 'sem backup')}
+   ${L('importar', 'Importar extrato', 'ajudaOFX()', 'arquivo OFX do banco')}
    ${L('info', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '5.8 (22/12/2026)';
+const VERSAO = '5.9 (22/12/2026)';
 const NOVIDADES = [
+  ['5.9', '22/12/2026', 'Mais virou Carteira: quanto você tem com gráfico, dívidas, assinaturas e lançamentos. Os ajustes foram para a engrenagem no topo do Resumo. No quadro do balanço dá para trocar para Quanto tem.'],
   ['5.8', '22/12/2026', 'Dá para apagar um item que tem lançamentos: você escolhe para qual item eles vão, todos juntos ou um por um. A observação dos itens saiu.'],
   ['5.7', '22/12/2026', 'Dá para mudar o item de um lançamento: toque nele, escolha outro em Item e salve. Valor, data, conta e fatura continuam iguais.'],
   ['5.6', '22/12/2026', 'Itens novos: Presentes, Manutenção da casa, Livros e cursos, Saúde e Rendimentos, com uma tela para passar os lançamentos antigos. Mês e Fatura: só o conteúdo desliza, o topo fica parado. Resumo mostra a Fatura sem rolar. Corrigido: faixa preta embaixo das janelas, sinal dobrado no estorno e espaço nas Dívidas.'],
@@ -1191,7 +1223,8 @@ const NOVIDADES = [
 function sec() { const d = { idleMin: 5, awayMin: 1, disc: false, bkDias: 7 }; if (!DB.cfg.sec || typeof DB.cfg.sec !== 'object') DB.cfg.sec = {}; for (const k in d) if (!(k in DB.cfg.sec)) DB.cfg.sec[k] = d[k]; return DB.cfg.sec; }
 function opt(id, vals, cur, fmt) { return `<div class="seg" id="${id}">${vals.map(x => `<button data-v="${x}" class="${x == cur ? 'on' : ''}">${fmt(x)}</button>`).join('')}</div>`; }
 function bindSeg(b, id, cb) { b.querySelectorAll('#' + id + ' button').forEach(x => x.onclick = () => { b.querySelectorAll('#' + id + ' button').forEach(y => y.classList.toggle('on', y === x)); cb(x.dataset.v); }); }
-const voltar = `<button class="back" onclick="go('mais');closeSheet()">‹ Configurações</button>`;
+const voltar = `<button class="back" onclick="irPara('mais')">‹ Ajustes</button>`, voltarC = `<button class="back" onclick="irPara('carteira')">‹ Carteira</button>`;
+function irPara(t) { if (TAB !== t) go(t); closeSheet(); }
 function cfgSeg() {
   const S = sec(), m = meta();
   sheet(`${voltar}<h2>Segurança e PIN</h2>
@@ -1296,7 +1329,7 @@ function cfgDados() {
   <button class="btn ghost full danger" id="zap">Apagar todos os dados deste aparelho</button>`, b => {
     $('#bks', b).onclick = () => senhaBackup(false);
     bindSeg(b, 'bd', x => { S.bkDias = +x; save(); toast('Salvo ✓'); });
-    const zera = () => { DB = vazio(); apagaCopias(); save(); closeSheet(); go('resumo'); toast('App limpo ✓ Para voltar: Mais > Dados e backup > Restaurar backup'); };
+    const zera = () => { DB = vazio(); apagaCopias(); save(); closeSheet(); go('resumo'); toast('App limpo ✓ Para voltar: engrenagem no topo > Dados e backup > Restaurar backup'); };
     $('#limpa', b).onclick = async () => { if (!(await backup())) return; sheet(`<h2>Backup feito</h2><p class="mut sm">Confira se salvou o arquivo no iCloud Drive. Depois toque em Limpar.</p><button class="btn acc full" id="z1">Limpar agora</button><button class="btn ghost full" onclick="closeSheet()">Cancelar</button>`, bb => { $('#z1', bb).onclick = zera; }); };
     $('#limpa2', b).onclick = () => { if (confirm('Limpar o app agora? Só faça isso se já tiver um backup atual guardado.')) zera(); };
     $('#zap', b).onclick = () => { if (!confirm('Apagar TUDO deste aparelho? Sem backup, não tem volta.')) return; if (prompt('Digite APAGAR para confirmar') !== 'APAGAR') return; apagaCopias(); localStorage.removeItem(DATA); localStorage.removeItem(META); localStorage.removeItem(KEY); location.reload(); };
@@ -1366,7 +1399,7 @@ function vDividas(aba) {
   const abas = k => `<div class="seg" id="dab" style="clear:both"><button class="${k ? '' : 'on'}" onclick="vDividas()">Eu devo</button><button class="${k ? 'on' : ''}" onclick="vDividas('me')">Me devem</button></div>`;
   if (aba === 'me') {
     const P = meDevem(), A = P.filter(p => p.falta > 0.004), Z = P.filter(p => p.falta <= 0.004);
-    return sheet(`${voltar}<h2>Dívidas</h2>${abas(1)}
+    return sheet(`${voltarC}<h2>Dívidas</h2>${abas(1)}
     <div class="card"><div class="lb">Total a receber</div><div class="big ${A.length ? 'pos' : ''}">${brl(A.reduce((a, p) => a + p.falta, 0))}</div></div>
     ${A.map(p => `<h2>${esc(p.nome)} · ${brl(p.falta)}</h2><div class="list">${p.itens.filter(i => i.falta > 0.004).map(i => `<div class="li ${i.id ? 'tap' : ''}" ${i.id ? `onclick="editar(${js(i.id)})"` : ''}><div><b>${esc(i.n)}</b><div class="mut sm">${i.old ? esc(i.x) : dShort(i.d) + (i.x ? ' · ' + i.x : '')}${i.o ? ' · ' + esc(i.o) : ''}${i.falta < i.v - 0.004 ? ' · já devolveu ' + brl(i.v - i.falta) : ''}</div></div><div class="val">${brl(i.falta)}</div></div>`).join('')}</div>
     <button class="btn full" onclick="recebi(${js(p.nome)})">Recebi de ${esc(p.nome)}</button>`).join('') || '<p class="mut">Ninguém te deve nada.</p>'}
@@ -1374,7 +1407,7 @@ function vDividas(aba) {
     <p class="mut sm">Para aparecer aqui, escolha Dividida ou De outra pessoa ao lançar a compra. O que você recebe entra no saldo e no balanço como Devolução, porque a compra inteira sai da sua conta.</p>`);
   }
   const D = dividas();
-  sheet(`${voltar}<h2>Dívidas</h2>${abas(0)}
+  sheet(`${voltarC}<h2>Dívidas</h2>${abas(0)}
   ${D.length ? `<div class="list">${D.map(d => `<div class="li" onclick="editDivida(${js(d.id)})"><div><b>${esc(d.nome)}</b><div class="mut sm">dívida ${junto(d.ini)}${d.pegou ? ' · pegou mais ' + junto(d.pegou) : ''} · pagou ${junto(d.pagou)}${d.obs ? ' · ' + esc(d.obs) : ''}</div></div><b style="white-space:nowrap" class="${d.falta > 0.004 ? 'neg' : 'pos'}">${d.falta > 0.004 ? brl(d.falta) : '✓ quitada'}</b></div>`).join('')}</div>` : '<p class="mut">Nenhuma dívida.</p>'}
   <button class="btn acc full" onclick="editDivida(null)">+ Nova dívida</button>
   <p class="mut sm">Toque numa dívida para editar ou apagar. Quando pagar uma parte, lance "Pagamento de dívidas" com o nome da pessoa na observação: ela desconta sozinha.</p>`);
@@ -1410,7 +1443,7 @@ function donoAntiga(id) {
   });
 }
 function vAntigas() {
-  sheet(`${voltar}<h2>Parcelas antigas e "não é sua"</h2><p class="mut sm">Cobranças que vêm na fatura e não têm lançamento. "Não é sua" aparece marcada na fatura e não entra na sua parte.</p>
+  sheet(`${voltarC}<h2>Parcelas antigas e "não é sua"</h2><p class="mut sm">Cobranças que vêm na fatura e não têm lançamento. "Não é sua" aparece marcada na fatura e não entra na sua parte.</p>
   <div class="list">${DB.old.map(o => `<div class="li ${o.terc ? 'terc' : ''}"><div ${o.terc ? `class="tap" style="flex:1" onclick="donoAntiga(${js(o.id)})"` : ''}><b>${esc(o.desc)}</b><div class="mut sm">${brl(o.v)} · ${mLabel(o.de)} a ${mLabel(o.ate)}${o.terc ? (o.q ? ' · de ' + esc(o.q) : ' · não é sua · <b>dizer de quem é ›</b>') : ''}</div></div><button class="x" onclick="if(confirm('Apagar?')){DB.old=DB.old.filter(z=>z.id!==${js(o.id)});save();vAntigas()}">✕</button></div>`).join('')}</div>
   <h2>Adicionar</h2><input id="od" class="inp" placeholder="Descrição"><input id="ov" class="inp" inputmode="decimal" placeholder="Valor por fatura (0,00)">
   <label>Primeira e última fatura</label><div class="row"><input id="o1" type="month" class="inp"><input id="o2" type="month" class="inp"></div>
@@ -1961,7 +1994,7 @@ function vOrganiza() {
     $('#o6', b).onclick = () => { const ids = M().map(x => x.dataset.id); let n = 0; L.forEach(x => { if (ids.includes(x.l.id)) { mudaItem(x.l, x.para); n++; } }); DB.cfg.org56 = 1; save(); haptic(); closeSheet(); render(); toast(n > 1 ? `${n} lançamentos mudados ✓` : '1 lançamento mudado ✓'); };
   });
 }
-function abrir() { zera(); ANIM = true; POS = {}; VIEWM = VIEWF = VIEWA = null; rola(0); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } migra(); $('#lock').classList.remove('on'); $('#pinMsg').textContent = ''; pinBuf = ''; mexeu(); render(); avisoAtualizou(); if (sugere56().length) setTimeout(() => { if (DB && !$('#lock').classList.contains('on') && !$('#sheet').classList.contains('on')) vOrganiza(); }, 700); }
+function abrir() { zera(); ANIM = true; POS = {}; QT = false; VIEWM = VIEWF = VIEWA = null; rola(0); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } migra(); $('#lock').classList.remove('on'); $('#pinMsg').textContent = ''; pinBuf = ''; mexeu(); render(); avisoAtualizou(); if (sugere56().length) setTimeout(() => { if (DB && !$('#lock').classList.contains('on') && !$('#sheet').classList.contains('on')) vOrganiza(); }, 700); }
 async function trocarPin() {
   closeSheet();
   sheet(`<h2>Trocar PIN</h2><label>PIN atual</label><input id="p0" class="inp" type="password" inputmode="numeric" maxlength="6" autocomplete="off">

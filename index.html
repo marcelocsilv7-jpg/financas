@@ -703,9 +703,9 @@ function vResumo(v) {
   <button class="btn ghost full" onclick="vTodos()">Ver todos</button>`;
   poeAbas();
 }
-function graficoRes(per) { // colunas: 1 mês de 3 em 3 dias, 3 meses por semana, o resto mês a mês (4.1; período na 6.0)
-  const t = today(), at = ym(t), dias = per === 1 ? 3 : per === 3 ? 7 : 0, D = [];
-  if (dias) for (let k = per === 1 ? 9 : 12; k >= 0; k--) { const h = pd(t), d = iso(new Date(h.getFullYear(), h.getMonth(), h.getDate() - k * dias)); if (d >= DB.cfg.inicio) D.push([d, dShort(d)]); }
+function graficoRes(per) { // colunas: 7 dias uma por dia, 1 mês de 3 em 3 dias, 3 meses por semana, o resto mês a mês (4.1; período na 6.0)
+  const t = today(), at = ym(t), dias = per === 7 ? 1 : per === 1 ? 3 : per === 3 ? 7 : 0, D = [];
+  if (dias) for (let k = per === 7 ? 6 : per === 1 ? 9 : 12; k >= 0; k--) { const h = pd(t), d = iso(new Date(h.getFullYear(), h.getMonth(), h.getDate() - k * dias)); if (d >= DB.cfg.inicio) D.push([d, dShort(d)]); }
   else for (let k = Math.max(ym(DB.cfg.inicio), per ? at - per + 1 : 0); k <= at; k++) { const fim = iso(new Date(Math.floor(k / 12), k % 12 + 1, 0)); D.push([fim < t ? fim : t, MESES[k % 12]]); }
   const pts = D.map(([d, n]) => [n, saldos(d).R]), N = pts.length, W = GW, H = GH, mx = Math.max(1, ...pts.map(p => p[1])) * 1.2, Y = v => H - Math.max(0, v) / mx * H, slot = W / Math.max(N, 3), bw = Math.min(56, slot * .62), x0 = (W - slot * N) / 2, salto = Math.ceil(N / (dias ? 5 : 12));
   const curto = v => Math.abs(v) >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : Math.round(v).toLocaleString('pt-BR');
@@ -771,7 +771,7 @@ function esquecidos() {
 }
 function dispensar(n) { (DB.cfg.dispensa || (DB.cfg.dispensa = {}))[ymStr(ym(today())) + '|' + n] = 1; save(); haptic(); render(); toast('Não vou lembrar de ' + n + ' este mês'); }
 // 6.0: os dois quadros do Resumo são iguais: dois gráficos que trocam com o dedo ou no nome, cada um com o seu período. Abre sempre no primeiro
-const GW = 380, GH = 88, PERS = [[1, '1 mês'], [3, '3 meses'], [6, '6 meses'], [12, '1 ano'], [0, 'Todo o período']];
+const GW = 380, GH = 88, PERS = [[7, '7 dias'], [1, '1 mês'], [3, '3 meses'], [6, '6 meses'], [12, '1 ano'], [0, 'Todo o período']];
 let ABA = { bal: 0, con: 0 };
 const QUADRO = { bal: ['bal', 'pat'], con: ['B', 'R'] }, nomeG = k => ({ bal: 'Balanço', pat: 'Patrimônio' })[k] || CONTAS[k];
 const perDe = k => { const p = (DB.cfg.per || {})[k]; return PERS.some(x => x[0] === p) ? p : k === 'R' ? 6 : 1; };
@@ -800,7 +800,7 @@ function trocaPer(k, p) {
 function tocaBal() { if (ABA.bal) return go('carteira'); VIEWM = ym(today()); VIEWA = null; go('mes'); }
 // dias do período: começa no início do controle se o período for maior; no máximo "max" pontos, sempre com o primeiro e o de hoje
 function diasPer(p, max) {
-  const h = pd(today()), menos = k => iso(new Date(h.getFullYear(), h.getMonth(), h.getDate() - k)); let de = p === 1 ? menos(29) : p ? addMonths(today(), -p) : DB.cfg.inicio; const curto = !p || de < DB.cfg.inicio; if (curto) de = DB.cfg.inicio;
+  const h = pd(today()), menos = k => iso(new Date(h.getFullYear(), h.getMonth(), h.getDate() - k)); let de = p === 7 ? menos(6) : p === 1 ? menos(29) : p ? addMonths(today(), -p) : DB.cfg.inicio; const curto = !p || de < DB.cfg.inicio; if (curto) de = DB.cfg.inicio;
   const n = Math.max(0, Math.round((pd(today()) - pd(de)) / 864e5)), N = Math.min(n, max - 1), D = []; for (let i = 0; i <= N; i++) D.push(menos(n - (N ? Math.round(i * n / N) : 0)));
   return { D, tx: curto ? 'desde ' + (de.slice(0, 4) === today().slice(0, 4) ? dShort(de) : dBR(de)) : p === 1 ? 'em 30 dias' : 'em ' + perTx(p) };
 }
@@ -808,9 +808,13 @@ const seriePat = p => memo('pat' + p, () => { const { D, tx } = diasPer(p, 46); 
 const serieB = p => memo('sB' + p, () => { const { D, tx } = diasPer(p, 370); return { P: D.map(d => [d, saldos(d).B]), tx }; });
 function corpoG(k) {
   const p = perDe(k);
+  if (k === 'bal' && p === 7) { // semana não tem meta: só o que entrou menos o que saiu
+    const h = pd(today()), de = iso(new Date(h.getFullYear(), h.getMonth(), h.getDate() - 6)), b = r2(valid().reduce((a, l) => a + (l.d >= de && l.d <= today() && l.d >= DB.cfg.inicio ? dvBal(l) : 0), 0));
+    return `<div class="big ${b < 0 ? 'neg' : ''}">${brl(b, true)}</div><div class="mut sm">entrou menos saiu em 7 dias</div>${graficoBal(de, today(), null)}`;
+  }
   if (k === 'bal') {
     const m = ym(today()), m0 = Math.max(Math.min(m, ym(DB.cfg.inicio)), p ? m - p + 1 : 0), n = m - m0 + 1, meta = r2(DB.cfg.metaBal * n); let b = 0; for (let x = m0; x <= m; x++) b += mes(x).bal; b = r2(b); const dm = n > 1 ? ` de ${n} meses` : '';
-    return `<div class="big ${b < 0 ? 'neg' : b >= meta ? 'pos' : ''}">${brl(b, true)}</div><div class="mut sm">${b >= meta ? `${brl(b - meta)} acima da meta${dm}` : `faltam ${brl(meta - b)} para a meta${dm}`}</div>${graficoBal(m0, m, meta)}`;
+    return `<div class="big ${b < 0 ? 'neg' : b >= meta ? 'pos' : ''}">${brl(b, true)}</div><div class="mut sm">${b >= meta ? `${brl(b - meta)} acima da meta${dm}` : `faltam ${brl(meta - b)} para a meta${dm}`}</div>${graficoBal(iso(new Date(Math.floor(m0 / 12), m0 % 12, 1)), iso(new Date(Math.floor(m / 12), m % 12 + 1, 0)), meta)}`;
   }
   if (k === 'R') { const v = saldos(today()).R; return `<div class="big ${v < 0 ? 'neg' : ''}">${brl(v)}</div><div class="mut sm">${Math.min(100, Math.round(v / DB.cfg.metaRes * 100))}% da meta de ${brl(DB.cfg.metaRes)}</div>${graficoRes(p)}`; }
   const { P, tx } = k === 'pat' ? seriePat(p) : serieB(p), T = P[P.length - 1][1], dif = r2(T - P[0][1]);
@@ -823,22 +827,22 @@ function grafLinha(P) {
   return `<svg class="balg" width="100%" viewBox="0 -4 ${W} ${H + 26}"><path d="${p} L${lx} ${H} L0 ${H} Z" fill="var(--acc)" opacity=".18"/>${mn < 0 && mx > 0 ? `<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mu)" opacity=".35"/>` : ''}<path d="${p}" fill="none" stroke="var(--acc2)" stroke-width="2.5" stroke-linejoin="round"/>
   <circle cx="${lx}" cy="${ly}" r="11" fill="var(--acc2)" opacity=".18"/><circle cx="${lx}" cy="${ly}" r="6" fill="var(--acc2)" stroke="var(--c1)" stroke-width="3"/><text x="0" y="${H + 18}" fill="var(--mu)" font-size="11">${ini.slice(0, 4) === today().slice(0, 4) ? dShort(ini) : dBR(ini)}</text><text x="${W}" y="${H + 18}" fill="var(--tx)" font-size="11" text-anchor="end">hoje</text></svg>`;
 }
-function graficoBal(m0, m, meta) { // soma do dia 1 do primeiro mês até hoje
-  const y0 = Math.floor(m0 / 12), mo = m0 % 12, um = m0 === m, n = Math.round((new Date(Math.floor(m / 12), m % 12 + 1, 0) - new Date(y0, mo, 1)) / 864e5) + 1, hoje = today(), PD = {}; valid().forEach(l => (PD[l.d] || (PD[l.d] = [])).push(l));
+const dvBal = l => { const it = item(l.i), c = contaDe(l), v = +l.v; return it.tipo === 'Entrada' && c !== 'V' ? v : (it.tipo === 'Gasto' && c === 'B') || it.tipo === 'Pagamento de fatura' ? -v : 0; }; // o que cada lançamento muda no balanço
+function graficoBal(de, ate, meta) { // soma dia a dia, de "de" até hoje; sem meta (null), não desenha a linha dela
+  const [y0, mo, d1] = de.split('-').map((x, i) => i === 1 ? x - 1 : +x), n = Math.round((pd(ate) - pd(de)) / 864e5) + 1, hoje = today(), eixo = d => +d.slice(8) + '/' + d.slice(5, 7) + (d.slice(0, 4) === ate.slice(0, 4) ? '' : '/' + d.slice(2, 4)), PD = {}; valid().forEach(l => (PD[l.d] || (PD[l.d] = [])).push(l));
   const vals = [], marcas = []; let acc = 0;
   for (let k = 1; k <= n; k++) {
-    const d = iso(new Date(y0, mo, k)); if (d > hoje) break;
+    const d = iso(new Date(y0, mo, d1 + k - 1)); if (d > hoje) break;
     let maxE = null, maxS = null;
     if (d >= DB.cfg.inicio) for (const l of PD[d] || []) {
-      const it = item(l.i), c = contaDe(l), v = +l.v; let dv = 0;
-      if (it.tipo === 'Entrada' && c !== 'V') dv = v; else if (it.tipo === 'Gasto' && c === 'B') dv = -v; else if (it.tipo === 'Pagamento de fatura') dv = -v;
+      const dv = dvBal(l);
       acc += dv; if (dv > 0 && (!maxE || dv > maxE.v)) maxE = { v: dv, n: l.i }; if (dv < 0 && (!maxS || -dv > maxS.v)) maxS = { v: -dv, n: l.i };
     }
     vals.push(r2(acc)); marcas.push([maxE, maxS]);
   }
   if (!vals.length) return '';
-  const W = GW, H = GH, mx = Math.max(meta, ...vals, 1) * 1.12, lo = Math.min(0, ...vals), mn = lo ? lo - (mx - lo) * .17 : -mx * .08; // folga para o nome embaixo da linha
-  const Y = v => (H - (v - mn) / (mx - mn) * H), X = i => i * W / (n - 1);
+  const W = GW, H = GH, mx = Math.max(meta || 0, ...vals, 1) * 1.12, lo = Math.min(0, ...vals), mn = lo ? lo - (mx - lo) * .17 : -mx * .08; // folga para o nome embaixo da linha
+  const Y = v => (H - (v - mn) / (mx - mn) * H), X = i => i * (W - 12) / (n - 1);
   const pts = vals.map((v, i) => [X(i), Y(v)]), z = Y(0), mt = Y(meta), [lx, ly] = pts[pts.length - 1];
   const p = 'M' + pts.map(([a, b]) => a.toFixed(1) + ' ' + b.toFixed(1)).join(' L'), area = `${p} L${lx.toFixed(1)} ${z.toFixed(1)} L0 ${z.toFixed(1)} Z`;
   // marca os maiores movimentos (ex.: salário e fatura)
@@ -846,13 +850,13 @@ function graficoBal(m0, m, meta) { // soma do dia 1 do primeiro mês até hoje
   const lab = (i, t, up) => { if (i < 0) return ''; const [a, b] = pts[i], tt = /fatura/i.test(t) ? 'fatura' : t.length > 14 ? t.split(/[\s/+]+/)[0] : t; return `<text x="${Math.min(W - 40, Math.max(30, a))}" y="${up ? Math.max(11, b - 8) : Math.min(H - 2, b + 15)}" fill="var(--tx)" font-size="11" font-weight="600" text-anchor="middle" stroke="var(--c1)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(tt.toLowerCase())}</text>`; };
   const cor = vals[vals.length - 1] < 0 ? 'var(--neg)' : 'var(--pos)';
   return `<svg class="balg" width="100%" viewBox="0 -4 ${W} ${H + 26}"><defs><clipPath id="cUp"><rect x="0" y="-10" width="${W}" height="${z + 10}"/></clipPath><clipPath id="cDn"><rect x="0" y="${z}" width="${W}" height="${H - z + 10}"/></clipPath></defs>
-  <line x1="0" x2="${W}" y1="${mt}" y2="${mt}" stroke="var(--pos)" stroke-dasharray="4 5" opacity=".55"/><text x="${W}" y="${mt - 6}" fill="var(--pos)" font-size="10.5" text-anchor="end" opacity=".85">meta ${brl(meta)}</text>
+  ${meta === null ? '' : `<line x1="0" x2="${W}" y1="${mt}" y2="${mt}" stroke="var(--pos)" stroke-dasharray="4 5" opacity=".55"/><text x="${W}" y="${mt - 6}" fill="var(--pos)" font-size="10.5" text-anchor="end" opacity=".85">meta ${brl(meta)}</text>`}
   <line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="var(--mu)" opacity=".35"/>
   <g clip-path="url(#cUp)"><path d="${area}" fill="var(--pos)" opacity=".16"/><path d="${p}" fill="none" stroke="var(--pos)" stroke-width="2.5" stroke-linejoin="round"/></g>
   <g clip-path="url(#cDn)"><path d="${area}" fill="var(--neg)" opacity=".18"/><path d="${p}" fill="none" stroke="var(--neg)" stroke-width="2.5" stroke-linejoin="round"/></g>
   <circle cx="${lx}" cy="${ly}" r="11" fill="${cor}" opacity=".18"/><circle cx="${lx}" cy="${ly}" r="6" fill="${cor}" stroke="var(--c1)" stroke-width="3"/>
   ${lab(iE, marcas[iE]?.[0]?.n || '', true)}${iS !== iE ? lab(iS, marcas[iS]?.[1]?.n || '', false) : ''}
-  <text x="0" y="${H + 18}" fill="var(--mu)" font-size="11">1/${String(mo + 1).padStart(2, '0')}${um || y0 === Math.floor(m / 12) ? '' : '/' + String(y0).slice(2)}</text>${lx > 40 && lx < W - 52 ? `<text x="${lx}" y="${H + 18}" fill="var(--tx)" font-size="11" text-anchor="middle">hoje</text>` : ''}<text x="${W}" y="${H + 18}" fill="var(--mu)" font-size="11" text-anchor="end">${new Date(Math.floor(m / 12), m % 12 + 1, 0).getDate()}/${String(m % 12 + 1).padStart(2, '0')}</text></svg>`;
+  <text x="0" y="${H + 18}" fill="var(--mu)" font-size="11">${eixo(de)}</text>${lx > 40 && lx < W - 52 ? `<text x="${lx}" y="${H + 18}" fill="var(--tx)" font-size="11" text-anchor="middle">hoje</text>` : ''}<text x="${W}" y="${H + 18}" fill="var(--${ate === hoje ? 'tx' : 'mu'})" font-size="11" text-anchor="end">${ate === hoje ? 'hoje' : eixo(ate)}</text></svg>`;
 }
 const DSEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 function rotuloDia(d) { const t = today(), on = iso(new Date(pd(t).getTime() - 864e5)); if (d === t) return 'Hoje'; if (d === on) return 'Ontem'; return DSEM[pd(d).getDay()] + ' · ' + dShort(d); }
@@ -1191,8 +1195,9 @@ function vMais(v) {
    ${L('info', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '6.0 (22/12/2026)';
+const VERSAO = '6.1 (22/12/2026)';
 const NOVIDADES = [
+  ['6.1', '22/12/2026', 'Período de 7 dias nos gráficos do Resumo e da Carteira.'],
   ['6.0', '22/12/2026', 'Gráficos do Resumo: arraste para trocar entre Balanço e Patrimônio, e entre a conta e a reserva, em dois quadros iguais. Cada gráfico tem período: 1 mês, 3 meses, 6 meses, 1 ano ou tudo.'],
   ['5.9', '22/12/2026', 'Mais virou Carteira: quanto você tem com gráfico, dívidas, assinaturas e lançamentos. Os ajustes foram para a engrenagem no topo do Resumo. No quadro do balanço dá para trocar para Quanto tem.'],
   ['5.8', '22/12/2026', 'Dá para apagar um item que tem lançamentos: você escolhe para qual item eles vão, todos juntos ou um por um. A observação dos itens saiu.'],

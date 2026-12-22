@@ -235,6 +235,7 @@ h1{font-size:34px}.nav2 h1{font-size:24px}h2,#sheetC h2:not(:first-of-type){font
 body.light .seg button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.16)}
 .swr>:not(.li){visibility:hidden}.swr:has(>.li.open)>:not(.li),.swr:has(>.li[style*="translate"])>:not(.li){visibility:visible}
 body.reto nav::before,body.reto nav button,body.reto nav .plus b,body.reto .balc,body.reto .grp,body.reto .car .cc,body.reto .stp,body.reto .stp button,body.reto .ic,body.reto .apv-nav,body.reto .apv-nav b{border-radius:6px}
+/* 5.3 */.ico{vertical-align:-3px;flex:none}.ic .ico{display:block}
 </style></head><body>
 <div id="ptr"></div><div id="view"></div>
 <nav><button data-t="resumo" class="on"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/></svg></b>Resumo</button><button data-t="fatura"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg></b>Fatura</button><button data-t="lancar" class="plus"><b>+</b></button><button data-t="mes"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></b>Mês</button><button data-t="mais"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg></b>Mais</button></nav>
@@ -608,6 +609,16 @@ function contar(v) {
 }
 
 /* ---------- RESUMO ---------- */
+// 5.3: ícones de linha, no traço do olho. NÃO usar emoji nem símbolo que o iPhone desenha colorido (cadeado, setas grossas, triângulo de aviso)
+const ico = (d, w = 19) => `<svg class="ico" viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICM = {
+  lista: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>', certo: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', importar: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>',
+  carteira: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3"/><path d="M4 7.5V17a2.5 2.5 0 0 0 2.5 2.5H20V8H5"/><path d="M16 13.7h.01"/>', trocas: '<path d="M4 8.5h15M15.5 5L19 8.5 15.5 12M20 15.5H5M8.5 12L5 15.5 8.5 19"/>', repete: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5V8h-4.5"/>',
+  banco: '<path d="M4 9.5L12 4l8 5.5zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/>', itens: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+  cartao: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M6.5 14.5h3"/>', camadas: '<path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 13L12 17.5l8.5-4.5"/>', alvo: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>',
+  tema: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>', cadeado: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2"/>', guardar: '<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4.5 13.5V18A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5v-4.5"/>', info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11.5V16M12 8h.01"/>'
+};
+const AVISO = ico('<path d="M12 4.5l8.5 15h-17z"/><path d="M12 10.5v4M12 17h.01"/>', 16);
 const ICO_OLHO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const ICO_OLHO_X = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.9M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
 function vResumo(v) {
@@ -620,7 +631,7 @@ function vResumo(v) {
   v.innerHTML = `
   <div class="nav2"><h1>Olá${DB.cfg.nome ? ', ' + esc(DB.cfg.nome) : ''}</h1><button onclick="sec().disc=!sec().disc;save();render()" class="eye" aria-label="mostrar ou esconder valores">${OLHO ? ICO_OLHO : ICO_OLHO_X}</button></div><p class="mut">${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}</p>
   ${DB.novo ? `<div class="card"><b>App vazio</b><p class="mut sm">Nenhum dado importado. Tudo aqui está zerado.</p><p class="mut sm">Para colocar seus dados: Mais → Dados e backup → Restaurar backup.</p></div>` : ''}
-  ${DB.novo ? '' : recibo()}${DB.novo ? '' : (P => P.length ? `<div class="warn atras">⚠ Problema nos dados: ${P.map(esc).join('; ')}. Faça um backup e me mande print disso.</div>` : '')(checaIntegridade())}${fatPendentes().filter(f => f.info.venc < today()).map(f => `<div class="warn atras tap" onclick="VIEWF=${f.m};go('fatura')">⚠ Fatura de ${dShort(f.info.venc)} venceu: falta lançar o pagamento de ${brl(f.total - f.pago)}</div>`).join('')}${DB.novo ? '' : avisosResumo(div)}
+  ${DB.novo ? '' : recibo()}${DB.novo ? '' : (P => P.length ? `<div class="warn atras">${AVISO} Problema nos dados: ${P.map(esc).join('; ')}. Faça um backup e me mande print disso.</div>` : '')(checaIntegridade())}${fatPendentes().filter(f => f.info.venc < today()).map(f => `<div class="warn atras tap" onclick="VIEWF=${f.m};go('fatura')">${AVISO} Fatura de ${dShort(f.info.venc)} venceu: falta lançar o pagamento de ${brl(f.total - f.pago)}</div>`).join('')}${DB.novo ? '' : avisosResumo(div)}
   ${DB.novo ? '' : `<div class="balc tap" onclick="VIEWM=${m};VIEWA=null;go('mes')"><div class="lb">Balanço de ${MESESF[m % 12]}</div><div class="big ${M.bal < 0 ? 'neg' : M.bal >= DB.cfg.metaBal ? 'pos' : ''}">${brl(M.bal, true)}</div>
   <div class="mut sm">${M.bal >= DB.cfg.metaBal ? `${brl(M.bal - DB.cfg.metaBal)} acima da meta` : `faltam ${brl(DB.cfg.metaBal - M.bal)} para a meta`}</div>${graficoBal(m)}</div>`}
   <div class="car" id="car">
@@ -912,7 +923,7 @@ function editar(id) { const l = DB.lanc.find(x => x.id === id); if (l) abrirForm
 function confFat(i, tot) { const val = parseNum(i.value), o = $('#cfR'); if (val == null) return o.innerHTML = ''; const d = r2(val - tot); o.innerHTML = Math.abs(d) < 0.005 ? '<span class="pos">✓ Bate certinho com o banco</span>' : `<span class="neg">Diferença de ${brl(d, true)}</span> <span class="mut">· ${d > 0 ? 'falta lançar compra no cartão (ou parcela)' : 'tem compra a mais aqui, ou faltou um estorno'}</span>`; }
 function vFatura(v) {
   const m = VIEWF ?? fatAberta(), F = fatura(m), ab = fatAberta(), t = today();
-  const [st, stc] = m === ab ? ['aberta', ''] : m > ab ? ['futura', ''] : F.pago >= F.total - 0.004 ? ['paga ✓', 'pos'] : t <= F.info.venc ? ['falta pagar', 'terc'] : ['⚠ venceu', 'neg'];
+  const [st, stc] = m === ab ? ['aberta', ''] : m > ab ? ['futura', ''] : F.pago >= F.total - 0.004 ? ['paga ✓', 'pos'] : t <= F.info.venc ? ['falta pagar', 'terc'] : [AVISO + ' venceu', 'neg'];
   const it = F.itens.filter(x => !x.prev).sort((a, b) => (b.quando || '') < (a.quando || '') ? -1 : 1);
   v.innerHTML = `<div class="nav2"><button onclick="mudaMes(1)">‹</button><h1>Fatura ${mLabel(m)}</h1><button onclick="mudaMes(-1)">›</button></div>${dica('f') ? '<p class="mut sm swipehint">Deslize para os lados para trocar de fatura</p>' : ''}
   <div class="card fcard"><div class="fch"><span class="lb">Sua parte</span><span class="pil ${stc}">${st}</span></div><div class="big">${brl(F.suaCobrada)}</div><div class="mut">fecha ${dBR(F.info.fech)} · vence ${dBR(F.info.venc)}</div>
@@ -1051,35 +1062,36 @@ function vCategoria(k, m) {
 /* ---------- MAIS ---------- */
 function vMais(v) {
   const bkDias = DB.lastBk ? Math.round((pd(today()) - pd(DB.lastBk)) / 864e5) : null;
-  const L = (ic, t, f, sub) => `<div class="li" onclick="${f}"><div class="lic"><span class="ic">${ic}</span><div><b>${t}</b>${sub ? `<div class="mut sm">${sub}</div>` : ''}</div></div><span class="mut">›</span></div>`;
+  const L = (ic, t, f, sub) => `<div class="li" onclick="${f}"><div class="lic"><span class="ic">${ico(ICM[ic])}</span><div><b>${t}</b>${sub ? `<div class="mut sm">${sub}</div>` : ''}</div></div><span class="mut">›</span></div>`;
   v.innerHTML = `<h1>Mais</h1>
   ${bkDias === null || bkDias >= sec().bkDias ? `<div class="bkbar tap" onclick="backup()">${bkDias === null ? 'Sem backup ainda' : `Último backup há ${bkDias} dias`} · <b>fazer agora</b> (toque → Salvar em Arquivos)</div>` : ''}
   <h2>Ferramentas</h2><div class="list">
-   ${L('☰', 'Todos os lançamentos', 'vTodos()', DB.lanc.length + ' lançamentos')}
-   ${L('✓', 'Conferir com o banco', 'conferir()', 'Compare os saldos com os apps')}
-   ${L('↓', 'Importar extrato', 'ajudaOFX()', 'arquivo OFX do banco')}
-   ${DB.novo ? '' : L('=', 'Quanto você tem', 'vPatrimonio()', brl(patrimonio(today()).tot) + ' tirando o que deve')}
-   ${(a => L('⇄', 'Dívidas', a ? "vDividas('me')" : 'vDividas()', a ? 'me devem ' + brl(a) : ''))(meDevem().reduce((x, p) => x + Math.max(0, p.falta), 0))}
-   ${(A => A.length ? L('↻', 'Assinaturas', 'vAssinaturas()', A.length + ' ativa(s) · ' + brl(A.reduce((a, x) => a + x.v, 0)) + ' por mês') : '')(assinaturas())}
+   ${L('lista', 'Todos os lançamentos', 'vTodos()', DB.lanc.length + ' lançamentos')}
+   ${L('certo', 'Conferir com o banco', 'conferir()', 'Compare os saldos com os apps')}
+   ${L('importar', 'Importar extrato', 'ajudaOFX()', 'arquivo OFX do banco')}
+   ${DB.novo ? '' : L('carteira', 'Quanto você tem', 'vPatrimonio()', brl(patrimonio(today()).tot) + ' tirando o que deve')}
+   ${(a => L('trocas', 'Dívidas', a ? "vDividas('me')" : 'vDividas()', a ? 'me devem ' + brl(a) : ''))(meDevem().reduce((x, p) => x + Math.max(0, p.falta), 0))}
+   ${(A => A.length ? L('repete', 'Assinaturas', 'vAssinaturas()', A.length + ' ativa(s) · ' + brl(A.reduce((a, x) => a + x.v, 0)) + ' por mês') : '')(assinaturas())}
   </div>
   <h2>Dinheiro</h2><div class="list">
-   ${L('$', 'Contas e nomes', 'cfgContas()', 'seu nome e nomes das contas')}
-   ${L('▦', 'Itens (categorias)', 'vItens()', DB.items.length + ' itens')}
-   ${L('▭', 'Cartão e faturas', 'cfgCartao()', `fecha dia ${DB.cfg.fechDia} · vence dia ${DB.cfg.vencDia}`)}
-   ${L('⧉', 'Parcelas antigas e "não é sua"', 'vAntigas()')}
-   ${L('◎', 'Metas', 'cfgMetas()', `balanço ${brl(DB.cfg.metaBal)} · reserva ${brl(DB.cfg.metaRes)}`)}
+   ${L('banco', 'Contas e nomes', 'cfgContas()', 'seu nome e nomes das contas')}
+   ${L('itens', 'Itens (categorias)', 'vItens()', DB.items.length + ' itens')}
+   ${L('cartao', 'Cartão e faturas', 'cfgCartao()', `fecha dia ${DB.cfg.fechDia} · vence dia ${DB.cfg.vencDia}`)}
+   ${L('camadas', 'Parcelas antigas e "não é sua"', 'vAntigas()')}
+   ${L('alvo', 'Metas', 'cfgMetas()', `balanço ${brl(DB.cfg.metaBal)} · reserva ${brl(DB.cfg.metaRes)}`)}
   </div>
   <h2>App</h2><div class="list">
-   ${L('◐', 'Aparência', 'cfgAparencia()', 'tema, cor, transparência, texto')}
-   ${L('🔒', 'Segurança e PIN', 'cfgSeg()', `PIN de ${meta() ? meta().len : 4} dígitos · trava em ${sec().idleMin} min`)}
+   ${L('tema', 'Aparência', 'cfgAparencia()', 'tema, cor, transparência, texto')}
+   ${L('cadeado', 'Segurança e PIN', 'cfgSeg()', `PIN de ${meta() ? meta().len : 4} dígitos · trava em ${sec().idleMin} min`)}
   </div>
   <h2>Dados</h2><div class="list">
-   ${L('⬇', 'Dados e backup', 'cfgDados()', DB.lastBk ? 'último backup ' + dBR(DB.lastBk) : 'sem backup')}
-   ${L('i', 'Sobre o app', 'cfgSobre()')}
+   ${L('guardar', 'Dados e backup', 'cfgDados()', DB.lastBk ? 'último backup ' + dBR(DB.lastBk) : 'sem backup')}
+   ${L('info', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '5.2 (22/12/2026)';
+const VERSAO = '5.3 (22/12/2026)';
 const NOVIDADES = [
+  ['5.3', '22/12/2026', 'Sem emojis coloridos: menu Mais e avisos com ícones de linha, iguais ao olho.'],
   ['5.2', '22/12/2026', 'Widget retirado do app.'],
   ['5.1', '22/12/2026', 'Visual novo, no estilo dos Ajustes do iPhone: quadros mais arredondados, botões em pílula e títulos menores. Barra de baixo solta, com o + à direita.'],
   ['5.0', '22/12/2026', 'Se o arquivo salvo estragar, o app avisa e abre uma cópia interna, em vez de dizer PIN errado. O backup é testado na hora. Fixo e variável na aba Mês. Quanto você tem, em Mais. Gráfico da categoria e Entrou × saiu mostram 12 meses por vez.'],
@@ -1283,7 +1295,7 @@ function checaAjuste(conta, d, val, semId, seguir) {
   const desde = ult ? ult.d : DB.cfg.inicio;
   const nL = valid().filter(l => l.d > desde && l.d <= d && item(l.i).tipo !== 'Ajuste de saldo' && Object.values(fluxo(l)).some(x => x) && fluxo(l)[conta]).length;
   const rend = conta === 'R' && dif > 0;
-  sheet(`<h2>${rend ? 'Diferença na reserva' : '⚠ O saldo não bate'}</h2>
+  sheet(`<h2>${rend ? 'Diferença na reserva' : AVISO + ' O saldo não bate'}</h2>
   <div class="card"><div class="kv"><span>O app calculava</span><b>${brl(calc)}</b></div><div class="kv"><span>O banco mostra</span><b>${brl(val)}</b></div><div class="kv"><span>Diferença</span><b class="${rend ? 'pos' : 'neg'}">${brl(dif, true)}</b></div></div>
   <p class="sm">${rend ? 'Na reserva, diferença para mais costuma ser <b>rendimento</b>. Pode lançar o ajuste.' : `Geralmente é <b>lançamento faltando, repetido ou com valor errado</b> em ${esc(CONTAS[conta])}. Confira os ${nL} lançamento(s) dessa conta desde ${dBR(desde)}${ult ? ' (último ajuste)' : ' (início)'}${dif < 0 ? '. Saiu mais dinheiro do que o app sabe: falta lançar algum gasto?' : '. Entrou mais dinheiro do que o app sabe: falta lançar alguma entrada?'}`}</p>
   <button class="btn ${rend ? 'acc ' : ''}full" id="ajOk">Lançar ajuste mesmo assim</button>
@@ -1640,7 +1652,7 @@ function revisar(R) {
   sheet(`<h2>Confira antes de lançar</h2><p class="mut sm">${R.length} encontrado(s). Desmarque o que não for lançar. Corrija o item e ele aprende para a próxima.</p>
   <div id="rv">${R.map((r, k) => `<div class="rv ${r.dup ? 'dupl' : ''}" data-k="${k}">
     <label class="ck"><input type="checkbox" class="rk" ${r.ok ? 'checked' : ''}> <b>${esc(r.merch || '—')}</b></label>
-    ${r.dup ? '<div class="neg sm">Parece já lançado (mesmo valor, data próxima)</div>' : ''}${r.d > today() ? '<div class="neg sm">⚠ Data no futuro. Confira.</div>' : (pd(today()) - pd(r.d)) / 864e5 > 60 ? '<div class="neg sm">⚠ Data de mais de 60 dias atrás. Confira.</div>' : ''}${r.alto ? `<div class="neg sm">⚠ Bem maior que o normal de ${esc(r.i)} (uns ${brl(r.alto)}). Confira o valor.</div>` : ''}
+    ${r.dup ? '<div class="neg sm">Parece já lançado (mesmo valor, data próxima)</div>' : ''}${r.d > today() ? '<div class="neg sm">' + AVISO + ' Data no futuro. Confira.</div>' : (pd(today()) - pd(r.d)) / 864e5 > 60 ? '<div class="neg sm">' + AVISO + ' Data de mais de 60 dias atrás. Confira.</div>' : ''}${r.alto ? `<div class="neg sm">${AVISO} Bem maior que o normal de ${esc(r.i)} (uns ${brl(r.alto)}). Confira o valor.</div>` : ''}
     ${r.np ? `<div class="mut sm">Parcela 1 de ${r.n}: ${r.n}x de ${brl(r.np)} = total ${brl(r.v)}. Confira o total na compra.</div>` : ''}
     <div class="row"><input type="date" class="inp rd" value="${r.d}"><input class="inp rvv" inputmode="decimal" value="${String(r.v.toFixed(2)).replace('.', ',')}"></div>
     <select class="inp ri">${opts(r.i)}</select>

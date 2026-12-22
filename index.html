@@ -217,6 +217,24 @@ nav button{gap:4px}nav button:not(.plus) b{height:25px;display:flex}nav button.o
 #ruim{position:fixed;inset:0;z-index:21;background:var(--bg);padding:calc(env(safe-area-inset-top) + 60px) 18px calc(env(safe-area-inset-bottom) + 24px);overflow:auto}#ruim .card,#ruim .list{margin:14px 0}body.comruim #sheet{z-index:22}body.comruim #toast{z-index:30}
 .pct{color:var(--mu);font-weight:500;font-size:13px;margin-right:8px}.fxl{color:var(--tx);margin:0;font-size:16px;min-height:52px}.fxl input{flex:0 0 22px;width:22px;height:22px}#cfx .stk{margin:12px 0 6px}
 .jan{display:flex;justify-content:space-between}.jan .lnk{margin:0;min-height:44px}.cb{min-width:0}.cb em{white-space:nowrap}.pat{height:130px;margin-top:10px}#mais12{margin:12px 0 0}body.disc .pct{filter:blur(6px)}
+/* 5.1 visual "Ajustes" + barra flutuante */
+nav{left:18px;right:18px;bottom:max(14px,calc(env(safe-area-inset-bottom) - 10px));max-width:604px;margin:0 auto;height:66px;padding:5px 79px 5px 5px;align-items:center;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;border:0}
+nav::before{content:"";position:absolute;left:0;right:74px;top:0;bottom:0;border-radius:33px;background:var(--glassb,var(--c2));backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--ln)}
+nav button{position:relative;height:56px;min-height:0;min-width:0;padding:5px 0 4px;border-radius:28px;justify-content:center;gap:2px}nav button.on:not(.plus){background:color-mix(in srgb,var(--acc) 15%,transparent)}
+nav .plus{position:absolute;right:0;top:0;width:66px;height:66px;padding:0;font-size:0}nav .plus b{width:66px;height:66px;border-radius:50%;margin:0}
+#view{padding-bottom:calc(env(safe-area-inset-bottom) + 112px)}
+.card,.list,.balc,.grp,.car .cc,.fcard,.avs,.rv{border-radius:26px}.bkbar,.warn{border-radius:22px;padding-left:16px;padding-right:16px}
+.li{border:0;position:relative}.li:not(:last-child)::after{content:"";position:absolute;left:16px;right:0;bottom:0;height:1px;background:var(--ln2)}.li:has(.lic):not(:last-child)::after{left:62px}
+.ic{background:var(--acc);color:var(--sobre,#fff);border-radius:9px;width:32px;height:32px;flex-basis:32px}
+h1{font-size:34px}.nav2 h1{font-size:24px}h2,#sheetC h2:not(:first-of-type){font-size:15px;color:var(--mu);font-weight:600;margin:24px 16px 8px}
+.seg{background:var(--c2);border-color:transparent;border-radius:22px}.seg button{border-radius:19px}.seg button.on{background:color-mix(in srgb,var(--mu) 38%,var(--c2));color:var(--tx)}
+.btn,.chip:not(.lin),.inp,.stp{border-radius:26px}.btn:not(.ghost),.inp,.stp{border-color:transparent}.inp,.stp{background:var(--c1)}.inp:not(.big-inp){padding-left:18px;padding-right:18px}.stp button{border-radius:22px}
+.nav2 button{border-radius:50%}
+.apv-nav{left:8px;right:42px;bottom:6px;height:32px;border:1px solid var(--ln);border-radius:16px}.apv-nav b{position:absolute;right:-36px;top:-1px;width:32px;height:32px;border-radius:50%}
+#sheetC h2:first-of-type{margin:4px 0 8px;font-weight:700}#sheetC>label:not(.ck),#sheetC>.row>div>label,#sheetC>div:not(.sw):not(.fr):not(.fr2):not(.list):not(.row)>label:not(.ck):not(.li){margin-left:16px}.day{margin-left:16px;margin-right:16px}
+body.light .seg button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.16)}
+.swr>:not(.li){visibility:hidden}.swr:has(>.li.open)>:not(.li),.swr:has(>.li[style*="translate"])>:not(.li){visibility:visible}
+body.reto nav::before,body.reto nav button,body.reto nav .plus b,body.reto .balc,body.reto .grp,body.reto .car .cc,body.reto .stp,body.reto .stp button,body.reto .ic,body.reto .apv-nav,body.reto .apv-nav b{border-radius:6px}
 </style></head><body>
 <div id="ptr"></div><div id="view"></div>
 <nav><button data-t="resumo" class="on"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/></svg></b>Resumo</button><button data-t="fatura"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg></b>Fatura</button><button data-t="lancar" class="plus"><b>+</b></button><button data-t="mes"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></b>Mês</button><button data-t="mais"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg></b>Mais</button></nav>
@@ -244,7 +262,7 @@ function apAplicar(ap) {
   r.setProperty('--acc', cor); r.setProperty('--acc2', T.claro ? mix(cor, '#000000', .12) : mix(cor, '#ffffff', .28));
   const lum = h => { const [a, b, c] = hexRgb(h).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * a + .7152 * b + .0722 * c; };
   r.setProperty('--sobre', 1.05 / (lum(cor) + .05) >= 4 ? '#ffffff' : '#10101a');
-  r.setProperty('--glass', `rgba(${cr},${cg},${cb},${al})`); r.setProperty('--sheetbg', `rgba(${cr},${cg},${cb},${Math.max(al, .85)})`);
+  r.setProperty('--glass', `rgba(${cr},${cg},${cb},${al})`); r.setProperty('--glassb', `rgba(${hexRgb(T.c2).join(',')},${al})`); r.setProperty('--sheetbg', `rgba(${cr},${cg},${cb},${Math.max(al, .85)})`);
   r.setProperty('color-scheme', T.claro ? 'light' : 'dark');
   const b = document.body; if (b) { b.classList.toggle('light', !!T.claro); b.classList.toggle('reto', ap.cantos === 'reto'); b.classList.toggle('tP', ap.texto === 'P'); b.classList.toggle('tG', ap.texto === 'G'); }
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = T.bg;
@@ -1081,8 +1099,9 @@ function vMais(v) {
    ${L('i', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '5.0 (22/12/2026)';
+const VERSAO = '5.1 (22/12/2026)';
 const NOVIDADES = [
+  ['5.1', '22/12/2026', 'Visual novo, no estilo dos Ajustes do iPhone: quadros mais arredondados, botões em pílula e títulos menores. Barra de baixo solta, com o + à direita.'],
   ['5.0', '22/12/2026', 'Se o arquivo salvo estragar, o app avisa e abre uma cópia interna, em vez de dizer PIN errado. O backup é testado na hora. Fixo e variável na aba Mês. Quanto você tem, em Mais. Gráfico da categoria e Entrou × saiu mostram 12 meses por vez.'],
   ['4.9', '22/12/2026', 'Balanço do Resumo mais limpo: só o valor, a meta e o gráfico. Entradas e saídas continuam na aba Mês.'],
   ['4.8', '22/12/2026', 'Visual novo: ícones na barra, quadros sem contorno e títulos maiores. Resumo com Entrou e Saiu em destaque e avisos num quadro só. Fatura mostra primeiro a sua parte e separa as compras por dia. Lançar com os itens em lista.'],

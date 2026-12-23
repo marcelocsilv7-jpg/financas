@@ -306,7 +306,7 @@ svg[data-gp]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:non
 .val.card-c{color:var(--tx)}.val.pos.card-c{color:var(--pos)}.li .val{text-align:right}
 .set{font-style:normal;font-weight:400;color:var(--mu);margin-left:10px}
 .card{padding:16px}.card .big,.fcard .big{font-size:36px}.prx .big,.pso .big{font-size:24px}.gcx .big{font-size:30px}
-#sheetC>p.sm,#view>p.sm:not(.dt):not(.lsub):not(.swipehint),.pg>p.sm:not(.swipehint),#fx,#fqt{margin-left:16px;margin-right:16px}#sheetC>#fqx label,#dono #fqx label{margin-left:16px}
+#sheetC>p.sm,#view>p.sm:not(.dt):not(.lsub):not(.swipehint),.pg>p.sm:not(.swipehint),#fx,#faj,#fqt{margin-left:16px;margin-right:16px}#sheetC>#fqx label,#dono #fqx label{margin-left:16px}
 .ck{min-height:44px;justify-content:space-between;flex-direction:row-reverse;text-align:left;margin-left:16px;margin-right:16px}.li.ck{flex-direction:row;margin:0}
 .ck input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:0 0 51px;width:51px;height:31px;border-radius:16px;background:color-mix(in srgb,var(--mu) 45%,var(--c2));position:relative;margin:0;transition:background-color .25s}.ck input[type=checkbox]::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .28s cubic-bezier(.32,.72,0,1)}.ck input[type=checkbox]:checked{background:var(--acc)}.ck input[type=checkbox]:checked::after{transform:translateX(20px)}
 /* 6.5 acertos */
@@ -465,6 +465,12 @@ const fatDoPag = l => l.fm > 0 ? +l.fm : fatMesPag(l.d); // 6.5: a fatura escolh
 
 function valid() { return memo('valid', () => { const L = DB.lanc.filter(l => l.d >= DB.cfg.inicio && item(l.i)); for (let k = 1; k < L.length; k++) if (L[k].d < L[k - 1].d) return L.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0); return L; }).slice(); }
 
+// 6.8: o ajuste vale até o momento em que é feito. DB.lanc está na ordem em que foi lançado: no mesmo dia, o que vem antes do ajuste já está nele e o que vem depois conta a partir dele
+const ehAj = l => (item(l.i) || {}).tipo === 'Ajuste de saldo';
+const diaTodo = a => { const t = criado(a); return !t || iso(new Date(t)) > a.d; }; // com data de dia que já tinha acabado (ou sem hora guardada): vale para aquele dia inteiro
+// põe um lançamento na ordem: se o dia dele tem um ajuste que vale para o dia inteiro, entra antes do ajuste
+function naOrdem(l) { const i = DB.lanc.indexOf(l), k = ehAj(l) ? -1 : DB.lanc.findIndex(a => a.d === l.d && ehAj(a) && diaTodo(a)); if (k >= 0 && k < i) DB.lanc.splice(k, 0, ...DB.lanc.splice(i, 1)); }
+
 // fluxo de cada lançamento por conta (sem ajustes)
 function fluxo(l) {
   const it = item(l.i), c = contaDe(l), v = +l.v, f = { B: 0, V: 0, R: 0 };
@@ -478,16 +484,11 @@ function fluxo(l) {
   }
   return f;
 }
-// saldos até uma data (inclusive); ajuste = saldo no fim do dia do ajuste
+// saldos no fim de uma data (inclusive)
 function saldos(ate) { return Object.assign({}, memo('s' + ate, () => saldos0(ate))); }
 function saldos0(ate) {
-  const s = { ...DB.cfg.ini }, L = valid().filter(l => l.d <= ate), AJ = {};
-  for (const a of L) if (item(a.i).tipo === 'Ajuste de saldo') (AJ[a.d] || (AJ[a.d] = [])).push(a);
-  for (let k = 0; k < L.length; k++) {
-    const l = L[k];
-    if (item(l.i).tipo !== 'Ajuste de saldo') { const f = fluxo(l); s.B += f.B; s.V += f.V; s.R += f.R; }
-    if (!L[k + 1] || L[k + 1].d !== l.d) for (const a of AJ[l.d] || []) s[item(a.i).conta] = +a.v;
-  }
+  const s = { ...DB.cfg.ini };
+  for (const l of valid()) { if (l.d > ate) break; if (ehAj(l)) s[item(l.i).conta] = +l.v; else { const f = fluxo(l); s.B += f.B; s.V += f.V; s.R += f.R; } }
   return { B: r2(s.B), V: r2(s.V), R: r2(s.R) };
 }
 // cobranças do cartão: [{fm, v, quando, l, desc, prev(previsto?)}]
@@ -665,7 +666,7 @@ function recebi(nome) {
     bindSeg(b, 'rc', x => c = x);
     $('#rs', b).onclick = async () => { const v = parseNum($('#rv', b).value), d = $('#rd', b).value; if (!(v > 0) || !d) return toast('Preencha valor e data'); if (d < DB.cfg.inicio) return toast('Data antes do início do controle'); if (d > today()) return toast('A data não pode ser no futuro');
       if (v > p.falta + 0.004 && !(await pergunta(`Lançar ${brl(v)}?`, { s: `É mais do que falta: ${p.nome} deve ${brl(p.falta)}.`, ok: 'Lançar' }))) return;
-      const it = itemDev(); DB.lanc.push({ id: uid(), d, i: it.n, v: r2(v), p: c === it.conta ? '' : c, n: 1, o: '', q: p.nome }); save(); haptic(); render(); toast('Recebido ✓ ' + brl(v)); vDividas('me'); };
+      const it = itemDev(), nl = { id: uid(), d, i: it.n, v: r2(v), p: c === it.conta ? '' : c, n: 1, o: '', q: p.nome }; DB.lanc.push(nl); naOrdem(nl); save(); haptic(); render(); toast('Recebido ✓ ' + brl(v)); vDividas('me'); };
   });
 }
 
@@ -1150,7 +1151,7 @@ function abrirForm(n, pre, ras) {
   ${PD ? `<label>${peg ? 'Emprestado de quem' : 'Qual dívida'}</label>${PD.length ? `<div class="list esco" id="fdv">${PD.map(d => `<button class="li ${d.id === dv0 ? 'on' : ''}" data-d="${esc(d.id)}"><div><b>${esc(d.nome)}</b></div><div class="val">${d.falta > 0.004 ? brl(d.falta) : '<span class="mut">quitada ✓</span>'}</div></button>`).join('')}<button class="li ${dv0 === '-' ? 'on' : ''}" data-d="-"><div><b>${peg ? 'Outra pessoa' : 'Outra dívida'}</b><div class="mut sm">fora da lista</div></div></button></div><button class="lnk" id="fdc" style="margin:0 0 0 16px">+ Nova dívida</button>` : `<p class="mut sm" style="margin:4px 16px">Nenhuma dívida cadastrada. <button class="lnk" style="margin:0" id="fdc">Criar ›</button></p>`}` : ''}
   ${it.dev && l.q ? `<p class="mut sm">De ${esc(l.q)} · caiu em ${esc(CONTAS[contaDe(l)])}</p>` : ''}
  <div class="row dto"><div><label>Data</label><input id="fd" class="inp" type="date" value="${l.d}"></div><div><label>Observação</label><input id="fo" class="inp" value="${esc(l.o)}" placeholder="opcional"></div></div>
-  <div id="fx" class="mut sm"><span id="fxt"></span>${g ? ' <button class="lnk" id="ffb" style="display:none">mudar</button>' : ''}</div>${g ? '<div id="ffw" class="dobra"><label>Fatura em que o banco cobrou</label><div class="seg" id="ffs"></div></div>' : ''}
+  <div id="fx" class="mut sm"><span id="fxt"></span>${g ? ' <button class="lnk" id="ffb" style="display:none">mudar</button>' : ''}</div>${g ? '<div id="ffw" class="dobra"><label>Fatura em que o banco cobrou</label><div class="seg" id="ffs"></div></div>' : ''}${aj ? '<div class="mut sm" id="faj"></div>' : ''}
   <button class="btn acc full" id="fs">${pre && pre.id ? 'Salvar alteração' : 'Lançar'}</button>
   ${g && pre && pre.id && l.v > 0 && (l.an || (l.n > 1 && parcFut('l', l.id).length)) ? `<button class="btn full" onclick="fechaJan(()=>antecipar('l',${js(l.id)}))">Antecipar parcelas</button>` : ''}
   ${g ? `<div id="fe" class="feb"><button data-e="1" class="${+l.v < 0 ? 'on' : ''}">É um estorno? <b>Voltou dinheiro</b></button><button data-e="0" class="${+l.v < 0 ? '' : 'on'}">É estorno · <b>mudar para compra</b></button></div>` : ''}
@@ -1171,7 +1172,7 @@ function abrirForm(n, pre, ras) {
     b.querySelectorAll('.chp button').forEach(x => x.onclick = () => { $('#fqn', b).value = x.dataset.q; haptic(); info(); });
     if (g) $('#fqv', b).addEventListener('input', () => { meio = false; });
     b.querySelectorAll('#fp button').forEach(x => x.onclick = () => { p = x.dataset.k; b.querySelectorAll('#fp button').forEach(y => y.classList.toggle('on', y === x)); $('#fp', b).classList.remove('falta'); info(); });
-    const info = () => { const val = parseNum(fv.value), d = $('#fd', b).value; let t = ''; poeVA(val, d); const cc = noC() && d, vC = p === 'C' ? val : vaR; if (g) { $('#parc', b).style.display = noC() && !it.ass ? '' : 'none'; $('#fnl', b).textContent = p === 'V' ? 'Parcelas do resto' : 'Parcelas'; $('#ffb', b).style.display = cc && !it.ass ? '' : 'none'; if (!cc) $('#ffw', b).classList.remove('on'); } if (cc) { const au = fatMesCompra(d); if (Math.abs(fmE - au) !== 1) fmE = 0; const m = fmE || au, n = +($('#fn', b)?.value || 1); poeFat(au); t = `${fmE ? 'Você escolheu a' : 'Vai na'} fatura que vence ${dBR(fatInfo(m).venc)}` + (n > 1 && vC && !it.ass ? ` · ${txtParc(vC, n)} · última na fatura de ${mLabel(m + n - 1)}` : ''); const sb = it.ass && !est && val > 0 ? mudouAss(n0, val, d, pre && pre.id) : ''; if (sb) t = sb + ' ' + t; } if (aj && val != null && d) { const s = pre && pre.id ? saldoSem(it.conta, d, pre.id) : saldos(d)[it.conta]; t = `O app calcula ${junto(s)} · diferença ${junto(val - s, true)}`; } if (PF && val > 0) { const f = PF.find(x => x.m === fmE), r = r2(f.falta - val + (pre && pre.id && fatDoPag(l) === fmE ? +l.v : 0)); t = r > 0.004 ? `Ficam ${brl(r)} em ${f.t.toLowerCase()}` : r < -0.004 ? `${brl(-r)} a mais que o total de ${f.t.toLowerCase()}` : `Quita ${f.t.toLowerCase()} ✓`; }
+    const info = () => { const val = parseNum(fv.value), d = $('#fd', b).value; let t = ''; poeVA(val, d); const cc = noC() && d, vC = p === 'C' ? val : vaR; if (g) { $('#parc', b).style.display = noC() && !it.ass ? '' : 'none'; $('#fnl', b).textContent = p === 'V' ? 'Parcelas do resto' : 'Parcelas'; $('#ffb', b).style.display = cc && !it.ass ? '' : 'none'; if (!cc) $('#ffw', b).classList.remove('on'); } if (cc) { const au = fatMesCompra(d); if (Math.abs(fmE - au) !== 1) fmE = 0; const m = fmE || au, n = +($('#fn', b)?.value || 1); poeFat(au); t = `${fmE ? 'Você escolheu a' : 'Vai na'} fatura que vence ${dBR(fatInfo(m).venc)}` + (n > 1 && vC && !it.ass ? ` · ${txtParc(vC, n)} · última na fatura de ${mLabel(m + n - 1)}` : ''); const sb = it.ass && !est && val > 0 ? mudouAss(n0, val, d, pre && pre.id) : ''; if (sb) t = sb + ' ' + t; } if (aj && d) { $('#faj', b).textContent = valeAj(d, pre && pre.id ? base : null, val); if (val != null) { const s = desdeAj(it.conta, d, pre && pre.id, val).antes; t = `O app calcula ${junto(s)} · diferença ${junto(val - s, true)}`; } } if (PF && val > 0) { const f = PF.find(x => x.m === fmE), r = r2(f.falta - val + (pre && pre.id && fatDoPag(l) === fmE ? +l.v : 0)); t = r > 0.004 ? `Ficam ${brl(r)} em ${f.t.toLowerCase()}` : r < -0.004 ? `${brl(-r)} a mais que o total de ${f.t.toLowerCase()}` : `Quita ${f.t.toLowerCase()} ✓`; }
       if (PD && val > 0 && dvE) { const x = PD.find(y => y.id === dvE), r = x && r2(x.falta + (peg ? 1 : -1) * (val - (pre && pre.id && daDivida(l, x) ? +l.v : 0))); t = !x ? 'Não mexe nas dívidas da lista' : r > 0.004 ? `Fica devendo ${brl(r)}` : 'Quita a dívida ✓'; } $('#fxt', b).textContent = t; peso(vC, d); infoQ(); };
     // 6.7: o VA não cobre a compra: o resto vai em outro pagamento, escolhido na hora, e saem dois lançamentos
     const noC = () => g && (p === 'C' || (vaR > 0 && rE === 'C'));
@@ -1202,7 +1203,7 @@ function abrirForm(n, pre, ras) {
       if ((g || rd) && !p) { $('#fp', b).classList.add('falta'); haptic(); return toast(g ? 'Escolha como pagou' : 'Escolha onde caiu'); }
       if (vaR > 0 && !rE) { $('#fvs', b).classList.add('falta'); haptic(); return toast('Escolha como pagou o resto'); }
       if (PD && PD.length && !dvE) { $('#fdv', b).classList.add('falta'); haptic(); return toast('Escolha qual dívida'); }
-      if (it.tipo === 'Ajuste de saldo') { const o = $('#fo', b).value.trim(); return checaAjuste(it.conta, d, r2(val), pre && pre.id, () => grava({ id: (pre && pre.id) || uid(), d, i: n, v: r2(val), p: '', n: 1, o }), vf(), dif => { const nl = novoRend(it.conta, d, dif, o, pre && pre.id); somaAj(it.conta, d, dif); bateEm(it.conta, d, val); grava(nl); }); }
+      if (it.tipo === 'Ajuste de saldo') { const o = $('#fo', b).value.trim(); return checaAjuste(it.conta, d, r2(val), pre && pre.id, () => grava({ id: (pre && pre.id) || uid(), d, i: n, v: r2(val), p: '', n: 1, o }, null, true), vf(), dif => grava(novoRend(it.conta, d, dif, o, pre && pre.id), null, true, val)); }
       const nl = { id: (pre && pre.id) || uid(), d, i: n, v: r2(val), p: g || rd ? (p === it.conta ? '' : p) : '', n: g && p === 'C' && val > 0 ? Math.max(1, parseInt($('#fn', b).value) || 1) : 1, o: $('#fo', b).value.trim() }; let nl2 = null;
       if (g && w !== 'm' && val > 0) { const q = nomeP($('#fqn', b).value), pq = r2(parte(val)); if (!q) return toast('Escreva de quem é'); if (!(pq > 0) || pq > val) return toast('A parte da pessoa tem que ser entre R$ 0,01 e o total'); nl.q = q; nl.vq = pq; }
       if (PF || (g && p === 'C' && !it.ass && fmE)) nl.fm = fmE; if (PD && dvE) nl.dv = dvE;
@@ -1222,7 +1223,11 @@ function abrirForm(n, pre, ras) {
       if (nl2) return grava(nl.v > 0 ? nl : nl2, nl.v > 0 ? nl2 : null);
       grava(nl);
     };
-    function grava(nl, nl2) { delete DB.rasc; RSC = null; if (pre && pre.id) DB.lanc[DB.lanc.findIndex(x => x.id === pre.id)] = nl; else DB.lanc.push(nl); if (nl2) DB.lanc.push(nl2); save(); haptic(); render(); voltaJan(); toast(pre && pre.id ? 'Alterado ✓' : nl2 ? `Lançado ✓ ${brl(nl.v)} no ${PAGO.V} e ${brl(nl2.v)} no ${PAGO[contaDe(nl2)]}` : 'Lançado ✓ ' + brl(nl.v)); }
+    function grava(nl, nl2, saldo, bateu) { // saldo = ajuste, ou rendimento que veio dele: diz quanto havia naquele momento
+      delete DB.rasc; RSC = null; const i = pre && pre.id ? DB.lanc.findIndex(x => x.id === pre.id) : -1, x = DB.lanc[i], dt = x && x.d !== nl.d;
+      if (x && (!saldo || mesmaHora(x, nl.d, nl.v))) { DB.lanc[i] = nl; if (dt && !saldo) naOrdem(nl); }
+      else { if (x) { DB.lanc.splice(i, 1); nl.id = uid(); } DB.lanc.push(nl); if (!saldo) naOrdem(nl); } // novo, ou ajuste com outra data: vale a partir de agora
+      if (nl2) { DB.lanc.push(nl2); naOrdem(nl2); } if (bateu != null) bateEm(it.conta, nl.d, bateu, nl); save(); haptic(); render(); voltaJan(); toast(pre && pre.id ? 'Alterado ✓' : nl2 ? `Lançado ✓ ${brl(nl.v)} no ${PAGO.V} e ${brl(nl2.v)} no ${PAGO[contaDe(nl2)]}` : 'Lançado ✓ ' + brl(nl.v)); }
     const foto = () => ({ i: n, id: pre && pre.id || '', d: $('#fd', b).value, o: $('#fo', b).value, v: fv.value, p: g || rd ? p || '' : '', n: g ? $('#fn', b).value : '1', w, fm: fmE, dv: dvE, r: rE, q: g ? $('#fqn', b).value : '', vq: g ? $('#fqv', b).value : '', est });
     if (ras) { const cl = s => { const x = s && b.querySelector(s); if (x && !x.classList.contains('on')) x.click(); }; fv.value = ras.v; rE = ras.r || ''; if ((g || rd) && ras.p) cl(`#fp [data-k="${ras.p}"]`); if (g) { $('#fn', b).value = ras.n; cl(`#fq [data-k="${ras.w}"]`); $('#fqn', b).value = ras.q; if (ras.w === 'd') { $('#fqv', b).value = ras.vq; meio = false; } if (ras.est !== est) $('#fe', b).querySelector(`[data-e="${ras.est ? 1 : 0}"]`).click(); } if (PF) cl(`#ffm [data-m="${ras.fm}"]`); if (g) fmE = +ras.fm || 0; if (ras.dv) cl(`#fdv [data-d="${ras.dv}"]`); $('#fd', b).value = ras.d; $('#fo', b).value = ras.o; if (g) fmE = +ras.fm || 0; b.oninput(); }
     const zero = JSON.stringify(ras || (pre && pre.base) ? { ...foto(), v: null } : foto()); RSC = () => { const f = foto(); return JSON.stringify(f) !== zero && (f.v || f.o || f.id) ? f : null; };
@@ -1247,7 +1252,13 @@ function escolherEstorno(nl, grava, vf) {
 function foraDoNormal(n, v, semId) { const xs = DB.lanc.filter(l => l.i === n && l.id !== semId && +l.v > 0).slice(-12).map(l => +l.v).sort((a, b) => a - b); if (xs.length < 3) return null; const med = xs[Math.floor(xs.length / 2)]; return v > Math.max(med * 3, med + 150) ? med : null; }
 // 5.7: trocar o item de um lançamento sem mexer em valor, data ou conta. Só entre itens do mesmo tipo (e, nas entradas, da mesma conta)
 // 6.7: quanto dá para gastar no VA numa data sem deixar negativo nenhum dia depois (até o próximo ajuste)
-function vaLivre(d) { const t = today(), L = valid().filter(l => l.d >= d && l.d <= t), D = [...new Set([d, ...L.map(l => l.d)])].sort(); let m = Infinity; for (const x of D) { m = Math.min(m, saldos(x).V); if (L.some(l => l.d === x && ajDe(l, 'V'))) break; } return Math.max(0, r2(m)); }
+function vaLivre(d) {
+  const t = today(), S = valid(), k = S.findIndex(l => l.d > d || (l.d === d && ehAj(l) && diaTodo(l))), n = k < 0 ? S.length : k; let s = +DB.cfg.ini.V || 0, m; // n = onde a compra entraria
+  for (let j = 0; j < n; j++) s = ajDe(S[j], 'V') ? +S[j].v : s + fluxo(S[j]).V;
+  const a = S.slice(n).find(l => l.d === d && ajDe(l, 'V')); if (a) return Math.max(0, r2(Math.max(s, +a.v))); // o ajuste daquele dia já é o saldo depois da compra
+  m = s; for (let j = n; j < S.length && S[j].d <= t && !ajDe(S[j], 'V'); j++) { s += fluxo(S[j]).V; if (!S[j + 1] || S[j + 1].d !== S[j].d || ajDe(S[j + 1], 'V')) m = Math.min(m, s); }
+  return Math.max(0, r2(m));
+}
 const trocaveis = it => !it || it.dev || !['Gasto', 'Entrada'].includes(it.tipo) ? [] : DB.items.filter(x => x.tipo === it.tipo && !x.dev && (it.tipo === 'Gasto' || x.conta === it.conta));
 function mudaItem(l, para) { const c = contaDe(l), it = item(para); l.i = para; if (it.tipo === 'Gasto') l.p = c === it.conta ? '' : c; }
 function editar(id) { const l = DB.lanc.find(x => x.id === id); if (!l) return; VOLTA = JAN && $('#sheet').classList.contains('on') ? { f: JAN, y: $('#sheetBody').scrollTop } : null; abrirForm(l.i, l); }
@@ -1440,8 +1451,9 @@ function vMais(v) {
    ${L('info', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '6.7 (23/12/2026)';
+const VERSAO = '6.8 (23/12/2026)';
 const NOVIDADES = [
+  ['6.8', '23/12/2026', 'O ajuste de saldo vale só até a hora em que é feito: o que você lançar depois, no mesmo dia, já conta no saldo. Ajuste com data de um dia que já passou vale para aquele dia inteiro.'],
   ['6.7', '23/12/2026', 'O app aguenta anos de lançamentos: antes, perto de 550 a 1.050, ele pararia de salvar. Se um dia não salvar, o aviso fica na tela. Dá para escolher a fatura em que o banco cobrou a compra. Quando o VA não cobre a compra, o app pergunta como você pagou o resto. Extrato de cada conta, com o saldo de cada dia. Centavos da compra parcelada na 1ª parcela, como no banco. Lançamentos com a observação primeiro. Busca sem acento, por valor e por pessoa. PDF do banco na Carteira. Aviso de fatura que fecha ou vence em fim de semana. Vibração refeita para o iOS 26.5 em diante.'],
   ['6.6', '22/12/2026', 'Rendimento: quando o banco mostra mais do que o app, dá para lançar a diferença como rendimento em vez de ajuste. Os ajustes antigos que eram juros viram rendimento sem mexer no saldo. Lê o PDF do extrato e da fatura, compara com o que está lançado e mostra só o que falta. O arquivo OFX saiu.'],
   ['6.5', '22/12/2026', 'O lançamento não se perde: se o app fechar ou travar no meio, volta preenchido. Pagamento escolhe a fatura e a dívida na hora. Em Conferir, o botão Achar aponta o lançamento que deve estar errado. Compras parceladas mostram quantas faltam e quanto falta. Cada dívida mostra o andamento e os pagamentos. Valores com R$ e ponto enquanto digita. Avisos numa linha só. Perguntas com a cara do app e telas padronizadas.'],
@@ -1658,15 +1670,15 @@ const criado = l => { const t = parseInt(String(l.id).slice(0, 8), 36); return t
 function moveu(k) {
   const b = (DB.cfg.bate || {})[k[0]], S = valid(), m = fatK(k);
   if (m) { const b1 = b && b.f === m ? b : null; return { b: b1, L: fatura(m).itens.filter(x => x.l && !x.prev && (!b1 || x.l.d > b1.d || criado(x.l) >= b1.t)).map(x => ({ l: x.l, c: Math.round(x.v * 100), x })) }; }
-  // o ajuste vale no fim do dia dele: nada com data até lá mexe mais no saldo
-  const aj = S.filter(l => item(l.i).tipo === 'Ajuste de saldo' && item(l.i).conta === k).pop(), da = aj ? aj.d : '', ini = [da, (DB.cfg.conf || {})[k], DB.cfg.inicio].filter(Boolean).sort().pop(), usaAj = aj && (!b || da >= b.d);
-  const base = usaAj ? { d: da, v: +aj.v, aj: 1 } : b || { d: ini };
-  return { b: base, L: S.filter(l => item(l.i).tipo !== 'Ajuste de saldo' && fluxo(l)[k] && l.d > da && (usaAj || (b ? l.d > b.d || criado(l) >= b.t : l.d > ini))).map(l => ({ l, c: Math.round(fluxo(l)[k] * 100) })) };
+  // conta desde o último ajuste ou desde a última vez que bateu, o que for mais novo. O que veio antes do ajuste já está nele
+  const aj = S.filter(l => ajDe(l, k)).pop(), P = new Set(aj ? S.slice(S.indexOf(aj) + 1) : S), ini = (DB.cfg.conf || {})[k] || DB.cfg.inicio, usaAj = aj && (!b || aj.d > b.d || (aj.d === b.d && criado(aj) >= b.t));
+  const dep = l => P.has(l) && (usaAj || (b ? l.d > b.d || criado(l) >= b.t : l.d >= ini));
+  return { b: usaAj ? { d: aj.d, v: +aj.v, aj: 1 } : b || { d: ini }, dep, L: S.filter(l => fluxo(l)[k] && dep(l)).map(l => ({ l, c: Math.round(fluxo(l)[k] * 100) })) };
 }
 const trocas = n => { const s = String(n), o = []; for (let i = 0; i < s.length - 1; i++) if (s[i] !== s[i + 1]) o.push(+(s.slice(0, i) + s[i + 1] + s[i] + s.slice(i + 2))); return o; };
 // dif = banco menos app. Só aponta o que, corrigido, fecha a conta no centavo
 function suspeitos(k, dif) {
-  const c = Math.round(dif * 100), { L, b: jan } = moveu(k), O = [], poe = (p, l, t) => { if (!O.some(x => x.l.id === l.id)) O.push({ p, l, t }); }, fat = fatK(k), ds = (a, b) => Math.abs(pd(a) - pd(b)) / 864e5, val = v => junto(v / 100);
+  const c = Math.round(dif * 100), { L, dep } = moveu(k), O = [], poe = (p, l, t) => { if (!O.some(x => x.l.id === l.id)) O.push({ p, l, t }); }, fat = fatK(k), ds = (a, b) => Math.abs(pd(a) - pd(b)) / 864e5, val = v => junto(v / 100);
   for (const { l, c: f, x } of L) {
     const s = Math.sign(f), a = Math.abs(f), n = x && x.n > 1 && !x.ant ? x.n : 1, g = n > 1 ? Math.abs(Math.round(+l.v * 100)) : a; // parcelado: o erro está no total, a diferença vem numa parcela
     const parc = v => n < 2 ? v : x.k ? Math.floor(v / n) : v - Math.floor(v / n) * (n - 1), fecha = v => Number.isInteger(v) && v > 0 && s * (parc(v) - a) === c;
@@ -1677,8 +1689,8 @@ function suspeitos(k, dif) {
     if (vg) poe(1, l, `Vírgula no lugar errado? Com ${val(vg)}, bate`);
     if (-2 * f === c) poe(2, l, 'Entrou como saída (ou o contrário)? Invertido, bate');
   }
-  const de = jan && jan.d || DB.cfg.inicio; // foi lançado em outra conta
-  for (const l of valid()) if (item(l.i).tipo === 'Gasto' && +l.v > 0) { const cc = contaDe(l), v = Math.round(+l.v * 100); if (!fat && l.d >= de && cc !== k && k !== 'R' && v === -c) poe(2, l, `Está em ${CONTAS[cc]}. Se saiu de ${CONTAS[k]}, bate`); if (fat && cc !== 'C' && v === c && fatMesCompra(l.d) === fat) poe(2, l, `Está em ${CONTAS[cc]}. Se foi no cartão, bate`); }
+  // foi lançado em outra conta
+  for (const l of valid()) if (item(l.i).tipo === 'Gasto' && +l.v > 0) { const cc = contaDe(l), v = Math.round(+l.v * 100); if (!fat && dep(l) && cc !== k && k !== 'R' && v === -c) poe(2, l, `Está em ${CONTAS[cc]}. Se saiu de ${CONTAS[k]}, bate`); if (fat && cc !== 'C' && v === c && fatMesCompra(l.d) === fat) poe(2, l, `Está em ${CONTAS[cc]}. Se foi no cartão, bate`); }
   return O.sort((a, b) => a.p - b.p).slice(0, 4);
 }
 function achaDif(k, val) {
@@ -1697,8 +1709,19 @@ function confirmaAviso(ev) {
   ev.stopPropagation(); const c = DB.cfg.conf || (DB.cfg.conf = {});
   const s = saldos(today()), V = avisoVelhos(); V.forEach(([, , k]) => { c[k] = today(); marcaBateu(k, s[k]); }); save(); haptic(); render(); toast('Conferido ✓' + (V.length > 1 ? ' ' + juntaE(V.map(x => x[0])) : ''));
 }
-function saldoSem(conta, d, semId) { const i = DB.lanc.findIndex(x => x.id === semId); const tir = i >= 0 ? DB.lanc.splice(i, 1)[0] : null; zera(); try { return saldos(d)[conta]; } finally { if (tir) DB.lanc.splice(i, 0, tir); zera(); } }
-function difAjuste(l) { const it = item(l.i); return r2(+l.v - saldoSem(it.conta, l.d, l.id)); }
+// ajuste editado continua na hora em que foi feito? Sim, se a data é a mesma ou se só a data estava errada. Outra data com outro valor é um ajuste feito agora
+const mesmaHora = (x, d, v) => x.d === d || (+x.v === v && criado(x) > 0 && iso(new Date(criado(x))) === d);
+// o que mexeu na conta entre o ajuste anterior e o momento deste (novo: até agora; com data passada: até o fim do dia)
+function desdeAj(conta, d, id, v) {
+  const i = id ? DB.lanc.findIndex(l => l.id === id) : -1, h = i >= 0 && mesmaHora(DB.lanc[i], d, v), A = valid().filter(l => l.id !== id && (l.d < d || (l.d === d && !(h && DB.lanc.indexOf(l) > i)))), ult = A.filter(l => ajDe(l, conta)).pop(), L = A.slice(ult ? A.indexOf(ult) + 1 : 0).filter(l => fluxo(l)[conta]);
+  return { ult, L, antes: r2(L.reduce((a, l) => a + fluxo(l)[conta], ult ? +ult.v : +DB.cfg.ini[conta] || 0)) };
+}
+const difAjuste = l => (passosAj(item(l.i).conta).find(x => x.l === l) || { v: 0 }).v;
+// até quando o ajuste vale (x = o que está sendo editado, v = o valor digitado)
+function valeAj(d, x, v) {
+  const h = x && mesmaHora(x, d, v); if (h && x.d === d ? diaTodo(x) : !h && d < today()) return `Vale para o dia ${dShort(d)} inteiro.`; if (!h && d > today()) return '';
+  return `Vale até ${h ? `${new Date(criado(x)).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} de ${dShort(d)}, quando foi feito` : 'agora'}. O que ${h ? 'veio' : 'você lançar'} depois conta no saldo.`;
+}
 // 6.6: RENDIMENTO. Diferença para mais na conta ou na reserva pode ser juros: entra como Entrada no item Rendimentos (l.p diz onde caiu)
 function itemRend() {
   let it = DB.items.find(i => i.rend); if (it) return it; let n = 'Rendimentos'; while (item(n)) n += ' da conta';
@@ -1706,14 +1729,11 @@ function itemRend() {
 }
 const novoRend = (k, d, v, o, id) => { const it = itemRend(); return { id: id || uid(), d, i: it.n, v: r2(v), p: k === it.conta ? '' : k, n: 1, o: o || '' }; };
 const ajDe = (l, k) => { const it = item(l.i); return it.tipo === 'Ajuste de saldo' && it.conta === k; };
-// o ajuste vale no fim do dia dele: o rendimento do mesmo dia entra também no valor do ajuste, senão o saldo não muda (antes = só os lançados antes desse)
-function somaAj(k, d, v, antes) { for (const l of valid()) { if (l === antes) break; if (l.d === d && ajDe(l, k)) l.v = r2(+l.v + v); } }
-function bateEm(k, d, v) { const c = DB.cfg.conf || (DB.cfg.conf = {}); if (c[k] > d) return; c[k] = d; (DB.cfg.bate || (DB.cfg.bate = {}))[k] = { d, t: Date.now(), v: r2(v), f: 0 }; }
+// l = o lançamento que fez bater: conta a partir dele
+function bateEm(k, d, v, l) { const c = DB.cfg.conf || (DB.cfg.conf = {}); if (c[k] > d) return; c[k] = d; (DB.cfg.bate || (DB.cfg.bate = {}))[k] = { d, t: (l && criado(l) || Date.now()) + 1, v: r2(v), f: 0 }; }
 // cada ajuste da conta, na ordem de saldos(): quanto havia antes e quanto ele corrigiu
 function passosAj(k) {
-  const L = valid(), O = []; let s = +DB.cfg.ini[k] || 0, ant = DB.cfg.inicio;
-  L.forEach((l, j) => { if (item(l.i).tipo !== 'Ajuste de saldo') s += fluxo(l)[k]; if (!L[j + 1] || L[j + 1].d !== l.d) for (const a of L) if (a.d === l.d && ajDe(a, k)) { O.push({ l: a, antes: r2(s), v: r2(+a.v - s), dias: (pd(a.d) - pd(ant)) / 864e5 }); s = +a.v; ant = a.d; } });
-  return O;
+  return memo('aj' + k, () => { const O = []; let s = +DB.cfg.ini[k] || 0, ant = DB.cfg.inicio; for (const l of valid()) if (ajDe(l, k)) { O.push({ l, antes: r2(s), v: r2(+l.v - s), dias: (pd(l.d) - pd(ant)) / 864e5 }); s = +l.v; ant = l.d; } else s += fluxo(l)[k]; return O; });
 }
 const rendAnt = k => passosAj(k).filter(x => x.v > 0.004).map(x => ({ ...x, on: x.v <= x.antes * 0.02 * Math.max(1, x.dias / 30) })).reverse(); // mais de 2% ao mês não parece juros: vem desmarcado
 // ajustes antigos que eram juros: ele marca, o saldo de todos os dias continua igual
@@ -1726,18 +1746,15 @@ function vRend(k, so) {
     const M = () => { const ids = [...b.querySelectorAll('input[data-id]:checked')].map(x => x.dataset.id); return L.filter(x => ids.includes(x.l.id)); };
     const t = () => { const m = M(), n = m.length; $('#rdk', b).textContent = n ? `Passar ${n > 1 ? n + ' ' : ''}para rendimento · ${brl(m.reduce((a, x) => a + x.v, 0))}` : 'Marque algum'; $('#rdk', b).disabled = !n; }; t(); b.onchange = t;
     $('#rdn', b).onclick = () => { fim(); closeSheet(); };
-    $('#rdk', b).onclick = () => { // do mais novo para o mais antigo: cada um leva só o que ele corrigiu
-      const m = M(); m.forEach(({ l, v }) => { somaAj(k, l.d, v, l); bateEm(k, l.d, +l.v); DB.lanc[DB.lanc.indexOf(l)] = novoRend(k, l.d, v, l.o, l.id); zera(); });
+    $('#rdk', b).onclick = () => { // cada um fica no lugar dele e leva só o que corrigiu
+      const m = M(); m.forEach(({ l, v }) => { bateEm(k, l.d, +l.v, l); DB.lanc[DB.lanc.indexOf(l)] = novoRend(k, l.d, v, l.o, l.id); });
       fim(); save(); haptic(); render(); closeSheet(); toast(m.length > 1 ? `${m.length} viraram rendimento ✓` : 'Virou rendimento ✓'); };
   });
 }
 // confere antes de lançar um ajuste: se o app calculava outro valor, avisa que pode faltar lançamento
 function checaAjuste(conta, d, val, semId, seguir, vf, rende) {
-  const calc = saldoSem(conta, d, semId), dif = r2(val - calc);
+  const { ult, L, antes: calc } = desdeAj(conta, d, semId, val), dif = r2(val - calc), desde = ult ? ult.d : DB.cfg.inicio, nL = L.length;
   if (Math.abs(dif) < 0.005) return seguir();
-  const ult = valid().filter(l => item(l.i).tipo === 'Ajuste de saldo' && item(l.i).conta === conta && l.id !== semId && l.d <= d).pop();
-  const desde = ult ? ult.d : DB.cfg.inicio;
-  const nL = valid().filter(l => l.d > desde && l.d <= d && item(l.i).tipo !== 'Ajuste de saldo' && Object.values(fluxo(l)).some(x => x) && fluxo(l)[conta]).length;
   const rend = conta === 'R' && dif > 0, podeR = rende && conta !== 'V' && dif > 0;
   sheet(`${vf ? '<button class="back" id="vf">‹ Voltar</button>' : ''}<h2>${rend ? 'Diferença na reserva' : AVISO + ' O saldo não bate'}</h2>
   <div class="card"><div class="kv"><span>O app calculava</span><b>${brl(calc)}</b></div><div class="kv"><span>O banco mostra</span><b>${brl(val)}</b></div><div class="kv"><span>Diferença</span><b class="${rend ? 'pos' : 'neg'}">${brl(dif, true)}</b></div></div>
@@ -1746,7 +1763,7 @@ function checaAjuste(conta, d, val, semId, seguir, vf, rende) {
   <button class="btn full" id="ajOk">${podeR ? 'Lançar como ajuste' : 'Lançar ajuste mesmo assim'}</button>
   <button class="btn ${rend ? '' : 'acc '}full" id="ajVer">Ver os lançamentos dessa conta</button>`, b => {
     $('#ajOk', b).onclick = seguir; if (podeR) $('#ajRd', b).onclick = () => rende(dif); if (vf) { RSC = vf.ras; $('#vf', b).onclick = () => vf.f(); }
-    $('#ajVer', b).onclick = () => vTodosConta(conta, desde);
+    $('#ajVer', b).onclick = () => vTodosConta(conta, d, semId, val);
   });
 }
 // 6.7: extrato da conta, com o saldo de cada dia, igual ao do banco
@@ -1755,11 +1772,11 @@ function vConta(k, volta, n = 60) {
   sheet(`${volta ? '<button class="back" onclick="vPatrimonio()">‹ Patrimônio</button>' : ''}<h2>${esc(CONTAS[k])}</h2><div class="card" style="margin-top:22px"><div class="lb">Saldo de hoje</div><div class="big ${s < 0 ? 'neg' : ''}">${brl(s)}</div><div class="mut sm pcl2"><span>${cf ? 'conferido em ' + dShort(cf) : ''}</span><button class="lnk" style="margin:0" onclick="conferir()">Conferir com o banco ›</button></div></div>
   ${listaL(L.slice(0, z), k)}${z < L.length ? `<button class="btn ghost full" id="vcm">Ver mais antigos</button>` : `<p class="mut sm">Começou em ${dBR(DB.cfg.inicio)} com ${brl(+DB.cfg.ini[k] || 0)}.</p>`}`, b => { if ($('#vcm', b)) $('#vcm', b).onclick = () => { const y = $('#sheetBody').scrollTop; vConta(k, volta, z + 120); $('#sheetBody').scrollTop = y; }; }); JAN = () => vConta(k, volta, n);
 }
-function vTodosConta(conta, desde) {
-  const L = valid().filter(l => l.d > desde && item(l.i).tipo !== 'Ajuste de saldo' && fluxo(l)[conta]).reverse();
-  sheet(`<h2>${esc(CONTAS[conta])} desde ${dBR(desde)}</h2><p class="mut sm">Compare o saldo de cada dia com o extrato: o erro está no primeiro dia diferente. Toque para corrigir.</p>${listaL(L, conta)}`); JAN = () => vTodosConta(conta, desde);
+function vTodosConta(conta, d, semId, val) {
+  const { ult, L } = desdeAj(conta, d, semId, val);
+  sheet(`<h2>${esc(CONTAS[conta])} desde ${dBR(ult ? ult.d : DB.cfg.inicio)}</h2><p class="mut sm">Compare o saldo de cada dia com o extrato: o erro está no primeiro dia diferente. Toque para corrigir.</p>${listaL(L.reverse(), conta)}`); JAN = () => vTodosConta(conta, d, semId, val);
 }
-function ajustarConta(k, val) { return checaAjuste(k, today(), +val, null, () => ajustarConta2(k, val), null, dif => { const nl = novoRend(k, today(), dif); somaAj(k, nl.d, dif); DB.lanc.push(nl); bateEm(k, nl.d, +val); save(); haptic(); REDRAW = true; toast('Rendimento lançado ✓ ' + brl(dif)); conferir(true); }); }
+function ajustarConta(k, val) { return checaAjuste(k, today(), +val, null, () => ajustarConta2(k, val), null, dif => { const nl = novoRend(k, today(), dif); DB.lanc.push(nl); bateEm(k, nl.d, +val, nl); save(); haptic(); REDRAW = true; toast('Rendimento lançado ✓ ' + brl(dif)); conferir(true); }); }
 function ajustarConta2(k, val) { const it = DB.items.find(i => i.tipo === 'Ajuste de saldo' && i.conta === k); if (!it) return toast('Falta o item de ajuste dessa conta'); const n = it.n; DB.lanc.push({ id: uid(), d: today(), i: n, v: r2(val), p: '', n: 1, o: '' }); save(); REDRAW = true; toast('Ajuste lançado ✓'); conferir(true); }
 function vDividas(aba) {
   const abas = k => `<div class="seg" id="dab" style="clear:both"><button class="${k ? '' : 'on'}" onclick="vDividas()">Eu devo</button><button class="${k ? 'on' : ''}" onclick="vDividas('me')">Me devem</button></div>`;
@@ -1925,7 +1942,7 @@ function validaDB(d) {
   const { nomes: _n, nome: _m, ...base } = vazio().cfg; d.cfg = { ...base, ...d.cfg, ...(d.cfg.nomes ? { nomes: { ...NOMES0, ...d.cfg.nomes } } : {}), ini: { B: 0, V: 0, R: 0, ...d.cfg.ini } };
   ['metaBal', 'metaRes', 'fechDia', 'vencDia'].forEach(k => { if (!num(+d.cfg[k])) d.cfg[k] = base[k]; });
   for (const l of d.lanc) { if ('fm' in l && !(Number.isInteger(l.fm) && l.fm > 0)) delete l.fm; if ('dv' in l && !str(l.dv)) delete l.dv; }
-  const bt = d.cfg.bate; if (bt) { d.cfg.bate = {}; for (const k of ['B', 'V', 'R', 'F']) { const x = bt[k]; if (x && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && num(x.t) && num(x.v)) d.cfg.bate[k] = { d: x.d, t: x.t, v: x.v, f: +x.f || 0 }; } }
+  if (d.cfg.aj68) d.cfg.aj68 = 1; const bt = d.cfg.bate; if (bt) { d.cfg.bate = {}; for (const k of ['B', 'V', 'R', 'F']) { const x = bt[k]; if (x && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && num(x.t) && num(x.v)) d.cfg.bate[k] = { d: x.d, t: x.t, v: x.v, f: +x.f || 0 }; } }
   delete d.pin; delete d.novo; delete d.rasc; return d;
 }
 // seletor de arquivo preso na página (no iPhone, solto às vezes não avisa) e sem filtro de tipo
@@ -1992,10 +2009,7 @@ function abasXl(esconde) {
   const s = saldos(t), P = patrimonio(t), M = mes(at), ass = assinaturas(), DV = dividas(), ME = meDevem();
   // efeito de cada lançamento nos saldos; no ajuste, é a diferença que ele corrigiu (mesma ordem de saldos())
   const sd = { ...DB.cfg.ini }, ef = new Map();
-  L.forEach((l, k) => {
-    if (item(l.i).tipo !== 'Ajuste de saldo') { const f = fluxo(l); ef.set(l, f); for (const c in f) sd[c] += f[c]; } else ef.set(l, { B: 0, V: 0, R: 0 });
-    if (!L[k + 1] || L[k + 1].d !== l.d) L.filter(a => a.d === l.d && item(a.i).tipo === 'Ajuste de saldo').forEach(a => { const c = item(a.i).conta; ef.get(a)[c] = r2(+a.v - sd[c]); sd[c] = +a.v; });
-  });
+  L.forEach(l => { const f = fluxo(l), c = item(l.i).conta; if (ehAj(l)) { f[c] = r2(+l.v - sd[c]); sd[c] = +l.v; } else for (const x in f) sd[x] += f[x]; ef.set(l, f); });
   const sitF = m => { const F = fatura(m); return m > fa ? 'futura' : m === fa ? 'aberta' : F.total - F.pago > 0.004 ? 'fechada, falta pagar' : 'paga'; };
   const tipoC = x => x.ant ? 'parcelas antecipadas' : x.old ? 'parcela de antes do app' : x.v < 0 ? 'estorno' : item(x.l.i).ass ? 'assinatura' : x.n > 1 ? 'parcela' : 'compra';
   const nomeC = x => x.old ? x.desc : x.l.i;
@@ -2031,7 +2045,7 @@ function abasXl(esconde) {
     ['Regras', 'Gastos por mês', 'Cartão entra pela data da compra; parcelado conta uma parcela por mês. Só a parte da pessoa.'],
     ['Regras', 'Fatura', `Fecha perto do dia ${DB.cfg.fechDia} e vence perto do dia ${DB.cfg.vencDia}. Compra depois do fechamento vai para a fatura seguinte. A fatura leva o nome do mês em que vence.`],
     ['Regras', 'Parte de outra pessoa', 'A fatura vem inteira e é paga inteira; a parte dos outros volta depois e fica em Dívidas, como "me devem".'],
-    ['Regras', 'Ajuste de saldo', 'Em Lançamentos, o Valor do ajuste é o saldo certo naquele dia, não um gasto. O efeito está nas colunas "Muda em".'],
+    ['Regras', 'Ajuste de saldo', 'Em Lançamentos, o Valor do ajuste é o saldo certo na hora em que ele foi feito, não um gasto. O que está antes dele na lista já está nesse saldo; o que está depois, mesmo com a mesma data, conta a partir dele. O efeito está nas colunas "Muda em".'],
     ['Regras', 'Saldo inicial', `${B} ${brl(DB.cfg.ini.B)}, ${V} ${brl(DB.cfg.ini.V)}, ${R} ${brl(DB.cfg.ini.R)}. Saldo inicial mais a soma da coluna "Muda em" dá o saldo de hoje.`],
     ['Regras', 'Estorno', 'Aparece com valor negativo: é dinheiro que voltou.'], ['Regras', 'Fixo e variável', semMarca ? 'A pessoa ainda não marcou quais gastos são fixos: só assinaturas e itens cobrados um por mês estão como fixo.' : 'Marcado pela própria pessoa em cada item.'],
     ['Limites', 'Estimativas', `O valor real pode mudar. Não entram mercado, comer fora, combustível e outros gastos variáveis, nem 13º e férias. A sobra estimada ainda não desconta esses gastos nem as dívidas. ${V} fica fora da sobra.`], ['Limites', 'Assinaturas', 'Aparecem por cerca de 14 meses à frente, mas continuam até serem canceladas.'], ['Limites', 'Pouco histórico', 'Mês incompleto ou em andamento não serve para média.']];
@@ -2359,7 +2373,7 @@ function casarPDF(X, conta) {
   soltos().forEach(h => { const G = partesPDF(T.filter(t => livre(t) && perto(t, h)), h.v, 0.004); if (G) G.forEach(t => junta(t, h)); });
   let sobra = H.filter(h => !uso.has(h) && !h.pag && !h.prev && (C ? h.fm === m : h.d >= X.de && h.d <= X.ate)); const Y = T.filter(t => !t.h && !t.fora && t.j), somas = []; let imposto = 0;
   // rendimento: o banco mostra um pouquinho por dia e aqui costuma entrar somado. t.jur diz onde ele está: aj = no último ajuste, ok = já lançado, soma = falta e vai somado
-  if (Y.length) { const aj = valid().filter(l => ajDe(l, conta)).pop(), D = aj ? aj.d : '', N = Y.filter(t => t.x.d > D), A = sobra.filter(h => item(h.l.i).rend && h.d > D), tn = somaV(N), dep = L => somaV(L.filter(x => (x.x || x).d > D)); Y.forEach(t => { t.jur = t.x.d > D ? 'soma' : 'aj'; });
+  if (Y.length) { const S = valid(), aj = S.filter(l => ajDe(l, conta)).pop(), D = aj ? aj.d : '', P = new Set(aj ? S.slice(S.indexOf(aj) + 1) : S), N = Y.filter(t => t.x.d > D), A = sobra.filter(h => item(h.l.i).rend && h.d > D), tn = somaV(N), dep = L => somaV(L.filter(x => x.l ? P.has(x.l) : x.x.d > D)); Y.forEach(t => { t.jur = t.x.d > D ? 'soma' : 'aj'; });
     let v = r2(tn - somaV(A)); // e se parte do que está lançado for de antes deste extrato? Aí o saldo do banco diz quanto falta
     if (N.length && A.length && X.saldo != null && X.ate >= ini && X.ate <= today()) { const s = r2(X.saldo - saldos(X.ate)[conta] - dep(T.filter(t => (!t.h && !t.fora && !t.jur) || (t.h && t.h.d > X.ate))) + dep(sobra.filter(h => !A.includes(h)))); if (s > v && s < tn + 0.005 && s > -0.005) v = s; }
     const u = N.length > 1 && !A.length && sobra.find(h => Math.abs(h.v - v) < 0.005); if (u) v = 0; if (Math.abs(v) < 0.005) v = 0; if (v >= 0) sobra = sobra.filter(h => h !== u && !A.includes(h));
@@ -2389,6 +2403,13 @@ function linhaPDF(x, conta, C) { // vira uma linha da tela de conferir
   const rep = !x.jur && DB.lanc.find(l => !C.usados.has(l.id) && Math.abs(Math.abs(+l.v) - v) < 0.005 && Math.abs(pd(l.d) - pd(x.d)) <= 3 * 864e5 && item(l.i) && item(l.i).tipo !== 'Ajuste de saldo');
   return { d, i: it.n, v: it.tipo === 'Gasto' && x.v > 0 ? -v : v, p: '', n, k: n > 1 ? x.par[0] : 0, np: n > 1 ? Math.abs(x.v) : 0, o: x.jur || x.pag ? '' : lp.toLowerCase(), merch: lp, dup: rep ? `Parece já lançado: ${rep.i}, ${dShort(rep.d)}, ${CONTAS[contaDe(rep)]}` : '', ok: !x.duv && !rep, nota, jur: x.jur, sinal: x.pag || x.v < 0 ? -1 : 1, conta: x.pag ? 'B' : conta, fm: x.pag ? m - 1 : 0, fc: conta === 'C' && !x.pag && !(n > 1 && x.par[0] > 1) ? m : 0 };
 }
+// 6.8: lançado pelo PDF com a data de um ajuste: não dá para saber se foi antes ou depois dele, mas o saldo do banco responde (as linhas do dia vêm na ordem)
+function acertaDia(X, conta, N) {
+  const T = X.novos = [...(X.novos || []), ...N], fecha = () => { zera(); return Math.abs(saldos(X.ate)[conta] - X.saldo) < 0.005; }; zera();
+  const a = conta === 'C' || X.saldo == null || X.ate > today() ? null : valid().filter(l => ajDe(l, conta) && l.d <= X.ate).pop(), M = a ? T.filter(l => DB.lanc.includes(l) && l.d === a.d && fluxo(l)[conta]) : []; if (!M.length || fecha()) return;
+  const era = DB.lanc, sem = era.filter(l => !M.includes(l)); for (let j = 0; j <= M.length; j++) { DB.lanc = sem.slice(); DB.lanc.splice(sem.indexOf(a), 0, ...M.slice(0, j)); DB.lanc.push(...M.slice(j)); if (fecha()) return; }
+  DB.lanc = era; zera();
+}
 function vPDF(X, conta) {
   const C = casarPDF(X, conta), card = conta === 'C', N = C.falta.length, noApp = card ? (C.m > ym(DB.cfg.inicio) ? fatura(C.m).total : null) : X.ate >= DB.cfg.inicio && X.ate <= today() ? saldos(X.ate)[conta] : null, noBanco = card ? X.total : X.saldo, dif = noApp === null || noBanco === null ? null : r2(noBanco - noApp), bate = dif !== null && Math.abs(dif) < 0.005, volta = () => vPDF(X, conta), par = x => x.par ? ` · parcela ${x.par[0]}/${x.par[1]}` : '';
   if (bate && !card && ((DB.cfg.conf || {})[conta] || '') < X.ate) { bateEm(conta, X.ate, noBanco); save(); REDRAW = true; }
@@ -2402,11 +2423,11 @@ function vPDF(X, conta) {
   ${C.sobra.length ? `<h2>No app, mas não no banco</h2><div class="list">${C.sobra.map(h => `<div class="li ${h.l ? 'tap' : ''}" ${h.l ? `onclick="editar(${js(h.l.id)})"` : ''}>` + lin(h.n, [h.d ? dShort(h.d) : 'parcela antiga', h.par && h.par[1] ? `parcela ${h.par[0]}/${h.par[1]}` : '', h.l && h.l.o ? esc(h.l.o) : ''].filter(Boolean).join(' · '), h.v)).join('')}</div><p class="mut sm">Pode ser valor ou data diferente, conta errada, lançamento repetido ou que ainda não caiu.</p>` : ''}
   <button class="lnk" id="pdt">Ver ${X.M.length > 1 ? `os ${X.M.length} movimentos lidos` : 'o movimento lido'} ›</button>`, b => {
     if ($('#pfat', b)) $('#pfat', b).onclick = () => { const n = C.outra.filter(h => h.l && poeNaFat(h.l, C.m)).length; if (!n) return toast('Confira a data dessa compra'); save(); haptic(); REDRAW = true; volta(); toast(`${pl(n, 'compra')} na fatura de ${mLabel(C.m)} ✓`); };
-    bindSeg(b, 'oc', k => vPDF(X, k)); if (N) $('#oxl', b).onclick = () => revisar(C.falta.map(x => linhaPDF(x, conta, C)), volta);
+    bindSeg(b, 'oc', k => vPDF(X, k)); if (N) $('#oxl', b).onclick = () => revisar(C.falta.map(x => linhaPDF(x, conta, C)), volta, N => acertaDia(X, conta, N));
     $('#pdt', b).onclick = () => sheet(`<button class="back" id="vp">‹ Voltar</button><h2>O que li no PDF</h2>${X.fecha ? `<p class="mut sm">A soma fecha com o ${X.card ? 'total' : 'saldo'} escrito no PDF ✓</p>` : ''}<div class="list">${C.T.slice().reverse().map(({ x, h, fora, jur }) => '<div class="li">' + lin(limpaM(x.t), dShort(x.d) + par(x) + (h || jur === 'ok' ? ' · já lançado ✓' : jur === 'aj' ? ' · já no ajuste ✓' : fora ? ' · de antes do app' : ' · <b>falta</b>'), x.v)).join('')}</div>`, b => { $('#vp', b).onclick = volta; });
   }); JAN = volta;
 }
-function revisar(R, volta) { // volta = tela que abriu (PDF do banco): a conta já é conhecida e no fim volta para ela
+function revisar(R, volta, fim) { // volta = tela que abriu (PDF do banco): a conta já é conhecida e no fim volta para ela. fim = recebe o que foi lançado
   R.forEach(r => { const k = chaveM(r.merch); if (k && DB.learnP && k in DB.learnP) r.p = r.conta && r.sinal ? r.p : DB.learnP[k]; r.alto = !r.old && foraDoNormal(r.i, r.v); });
   const opts = sel => DB.items.filter(i => i.tipo !== 'Ajuste de saldo' || i.n === sel).map(i => `<option ${i.n === sel ? 'selected' : ''}>${esc(i.n)}</option>`).join('');
   sheet(`${volta ? '<button class="back" id="vr">‹ Voltar</button>' : ''}<h2>Confira antes de lançar</h2><p class="mut sm">${pl(R.length, 'encontrado')}. Desmarque o que não for lançar. Corrija o item e ele aprende para a próxima.</p>
@@ -2421,17 +2442,17 @@ function revisar(R, volta) { // volta = tela que abriu (PDF do banco): a conta j
   <button class="btn acc full" id="rs">Lançar selecionados</button>`, b => {
     if (volta) $('#vr', b).onclick = volta;
     $('#rs', b).onclick = () => {
-      let n = 0, ruim = 0, mau = 0;
+      let n = 0, ruim = 0, mau = 0; const N = [];
       b.querySelectorAll('.rv').forEach(el => {
         if (!$('.rk', el).checked) return; const r = R[+el.dataset.k]; if (r.old) { DB.old.push({ id: uid(), desc: $('.ro', el).value.trim() || r.old.desc, v: r.old.v, de: r.old.de, ate: r.old.ate, o: '', terc: false }); el.querySelector('.rk').checked = false; el.style.display = 'none'; n++; return; }
         const i = $('.ri', el).value, it = item(i), v = parseNum($('.rvv', el).value), d = $('.rd', el).value; if (v == null || !d) return;
         const cc = r.sinal ? r.conta : it.tipo === 'Gasto' ? $('.rp', el).value || it.conta : it.conta, p = (it.tipo === 'Gasto' || it.rend) && cc !== it.conta ? cc : '';
         const nl = { id: uid(), d, i, v: r2(v), p, n: it.tipo === 'Gasto' && cc === 'C' ? Math.max(1, parseInt($('.rn', el).value) || 1) : 1, o: $('.ro', el).value.trim() }; if (r.fm && it.tipo === 'Pagamento de fatura') nl.fm = r.fm; if (r.fc && it.tipo === 'Gasto' && cc === 'C' && !it.ass && Math.abs(fatMesCompra(d) - r.fc) === 1) nl.fm = r.fc;
         if (r.sinal && Math.sign(r.conta === 'C' ? (it.tipo === 'Gasto' ? -v : 0) : fluxo(nl)[r.conta]) !== r.sinal) { ruim++; mau = r.sinal; el.classList.add('dupl'); return; } // entrou ou saiu dessa conta: tem que ser igual ao banco
-        el.querySelector('.rk').checked = false; el.style.display = 'none'; DB.lanc.push(nl);
+        el.querySelector('.rk').checked = false; el.style.display = 'none'; DB.lanc.push(nl); naOrdem(nl); N.push(nl);
         const key = r.jur ? '' : chaveM(r.merch); if (key) { DB.learn[key] = i; (DB.learnP || (DB.learnP = {}))[key] = p; } n++;
       });
-      if (!n && !ruim) return toast('Marque algum'); save(); render(); if (ruim) return toast(`${pl(n, 'lançado')}. ${ruim} em vermelho: o item não combina com dinheiro que ${mau > 0 ? 'entrou' : 'saiu'} dessa conta`, 5000);
+      if (!n && !ruim) return toast('Marque algum'); if (fim) fim(N); save(); render(); if (ruim) return toast(`${pl(n, 'lançado')}. ${ruim} em vermelho: o item não combina com dinheiro que ${mau > 0 ? 'entrou' : 'saiu'} dessa conta`, 5000);
       if (volta) volta(); else closeSheet(); toast(pl(n, 'lançado') + ' ✓');
     };
   });
@@ -2623,7 +2644,21 @@ function nomesVelhos() {
 }
 function migra() { criaNovos56(); if (DB && !DB.items.some(i => i.rend)) { const r = DB.items.find(i => i.n === 'Rendimentos' && i.tipo === 'Entrada'); if (r) { DB.lanc.forEach(l => { if (l.i === r.n) l.p = ''; }); r.rend = true; save(); } } if (DB && DB.cfg.widget) { delete DB.cfg.widget; save(); } if (DB && !DB.cfg.nomes) { DB.cfg.nomes = { ...NOMES0 }; if (DB.cfg.nome === undefined) DB.cfg.nome = ''; save(); }
   if (DB && (DB.cfg.sincNomes || 0) < 2) { sincNomes(nomesVelhos()); DB.cfg.sincNomes = 2; save(); }
-  if (DB && DB.cfg.sincNomes < 3) { const g = DB.cfg.gen || (DB.cfg.gen = {}); DB.items.forEach(it => { let m; if (it.tipo === 'Ajuste de saldo' && !g[it.conta] && (m = /^Ajuste: saldo d([oa]) /.exec(it.n))) g[it.conta] = m[1]; if (it.tipo === 'Resgate da reserva' && !g.R && (m = /^Resgate d([oa]) /.exec(it.n))) g.R = m[1]; }); DB.cfg.sincNomes = 3; save(); } }
+  if (DB && DB.cfg.sincNomes < 3) { const g = DB.cfg.gen || (DB.cfg.gen = {}); DB.items.forEach(it => { let m; if (it.tipo === 'Ajuste de saldo' && !g[it.conta] && (m = /^Ajuste: saldo d([oa]) /.exec(it.n))) g[it.conta] = m[1]; if (it.tipo === 'Resgate da reserva' && !g.R && (m = /^Resgate d([oa]) /.exec(it.n))) g.R = m[1]; }); DB.cfg.sincNomes = 3; save(); }
+  if (DB && !DB.cfg.aj68) { const M = migra68(); DB.cfg.aj68 = M.length ? M : 1; save(); } }
+// 6.8: até a 6.7 o ajuste valia até o fim do dia. O que já estava certo continua igual: o rendimento que tinha sido somado no ajuste do mesmo dia (6.6) e o que é do dia de um ajuste feito depois ficam antes dele. O resto passa a contar; devolve as contas em que o saldo de hoje mudou
+function migra68() {
+  const t = today(), D = new Set(DB.lanc.filter(ehAj).map(a => a.d)), K = ['B', 'V', 'R']; zera();
+  const era = K.map(k => { const L = valid().filter(l => l.d <= t), a = L.filter(l => ajDe(l, k)).pop(); return a ? r2(L.reduce((x, l) => x + (l.d > a.d ? fluxo(l)[k] : 0), +a.v)) : saldos(t)[k]; });
+  for (const l of DB.lanc.slice()) if (D.has(l.d) && item(l.i) && !ehAj(l)) { naOrdem(l); const i = DB.lanc.indexOf(l), k = item(l.i).rend ? DB.lanc.findIndex(a => a.d === l.d && ajDe(a, contaDe(l))) : -1; if (k >= 0 && k < i) DB.lanc.splice(k, 0, ...DB.lanc.splice(i, 1)); }
+  zera(); const s = saldos(t); return K.map((k, j) => ({ k, de: era[j], para: s[k] })).filter(x => Math.abs(x.de - x.para) > 0.004);
+}
+function avisa68() {
+  const M = DB.cfg.aj68, S = valid(); DB.cfg.aj68 = 1; save();
+  sheet(`<h2>${M.length > 1 ? 'Saldos que mudaram' : 'O saldo mudou'}</h2><p class="mut sm">O ajuste agora vale só até a hora em que foi feito. O que foi lançado depois dele, no mesmo dia, passou a contar.</p>
+  ${M.map(({ k, de, para }) => { const a = S.filter(l => ajDe(l, k)).pop(); return `<h2>${esc(CONTAS[k])}</h2><div class="card"><div class="kv"><span>Antes</span><b>${brl(de)}</b></div><div class="kv"><span>Agora</span><b>${brl(para)}</b></div></div>${a ? listaL(S.slice(S.indexOf(a)).filter(l => l.d === a.d && (l === a || fluxo(l)[k])).reverse(), k) : ''}`; }).join('')}
+  <button class="btn acc full" onclick="conferir()">Conferir com o banco</button><button class="btn ghost full" onclick="closeSheet()">Fechar</button>`);
+}
 // 5.6: itens pedidos por ele e a tela única que passa lançamentos antigos para eles (só por palavras genéricas; ele confirma cada um)
 const NOVOS56 = [['Rendimentos', 'B', 'Entrada'], ['Presentes', 'C', 'Gasto'], ['Manutenção da casa', 'C', 'Gasto'], ['Livros e cursos', 'C', 'Gasto'], ['Saúde', 'C', 'Gasto']];
 const REG56 = [ // de quais itens, palavras, para qual, já marcado?
@@ -2651,7 +2686,7 @@ function vOrganiza() {
     $('#o6', b).onclick = () => { const ids = M().map(x => x.dataset.id); let n = 0; L.forEach(x => { if (ids.includes(x.l.id)) { mudaItem(x.l, x.para); n++; } }); DB.cfg.org56 = 1; save(); haptic(); closeSheet(); render(); toast(n > 1 ? `${n} lançamentos mudados ✓` : '1 lançamento mudado ✓'); };
   });
 }
-function abrir() { zera(); ANIM = true; POS = {}; ABA = { bal: 0, con: 0 }; VIEWM = VIEWF = VIEWA = null; rola(0); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } migra(); $('#lock').classList.remove('on'); $('#pinMsg').textContent = ''; pinBuf = ''; mexeu(); render(); avisoAtualizou(); const fp = PDFX; PDFX = null; if (fp) setTimeout(() => { if (DB && !$('#sheet').classList.contains('on')) lerPDF(fp); }, 450); else if (DB.rasc) setTimeout(() => { if (DB && !$('#lock').classList.contains('on') && !$('#sheet').classList.contains('on')) reabreRasc(); }, 450); else if (sugere56().length) setTimeout(() => { if (DB && !$('#lock').classList.contains('on') && !$('#sheet').classList.contains('on')) vOrganiza(); }, 700); else if (!DB.novo && !DB.cfg.rend66 && rendAnt('R').length) setTimeout(() => { if (DB && !$('#lock').classList.contains('on') && !$('#sheet').classList.contains('on')) vRend('R'); }, 700); }
+function abrir() { const livre = (f, ms) => setTimeout(() => { if (DB && !$('#lock').classList.contains('on') && !$('#sheet').classList.contains('on')) f(); }, ms); zera(); ANIM = true; POS = {}; ABA = { bal: 0, con: 0 }; VIEWM = VIEWF = VIEWA = null; rola(0); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } migra(); $('#lock').classList.remove('on'); $('#pinMsg').textContent = ''; pinBuf = ''; mexeu(); render(); avisoAtualizou(); const fp = PDFX; PDFX = null; if (fp) setTimeout(() => { if (DB && !$('#sheet').classList.contains('on')) lerPDF(fp); }, 450); else if (DB.rasc) livre(reabreRasc, 450); else if (Array.isArray(DB.cfg.aj68)) livre(avisa68, 700); else if (sugere56().length) livre(vOrganiza, 700); else if (!DB.novo && !DB.cfg.rend66 && rendAnt('R').length) livre(() => vRend('R'), 700); }
 async function trocarPin() {
   closeSheet();
   sheet(`<h2>Trocar PIN</h2><label>PIN atual</label><input id="p0" class="inp" type="password" inputmode="numeric" maxlength="6" autocomplete="off">

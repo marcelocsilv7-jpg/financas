@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Finanças">
+<meta name="theme-color" content="#0b0b12"><title>Finanças</title>
+<script>
+// 7.5: página só para colocar o ícone na tela de início, já com a foto da cor escolhida. As marcas entram antes de a página terminar de abrir, como se fossem fixas.
+// A foto vai nos dois lugares que o iPhone pode usar: a marca da página e o manifesto
+var F={indigo:['Índigo','#5b4fe0'],azul:['Azul','#2f6fed'],ciano:['Ciano','#0a8fb5',1],turquesa:['Turquesa','#0d9a8c',1],verde:['Verde','#16a36a',1],dourado:['Dourado','#c08a0a',1],laranja:['Laranja','#e8730c',1],vermelho:['Vermelho','#d93636'],rosa:['Rosa','#db2f7c'],lilas:['Lilás','#b13fc9'],roxo:['Roxo','#8b3fd9'],grafite:['Grafite','#6b7280']};
+var C=(location.search.match(/[?&]cor=([a-z]+)/)||[])[1];if(!Object.prototype.hasOwnProperty.call(F,C))C='indigo';
+if(navigator.standalone===true)location.replace('./?cor='+C); // aberta pelo ícone: vai para o app
+document.write('<link rel="manifest" href="fotos/'+C+'.json"><link rel="apple-touch-icon" href="fotos/'+C+'.png"><link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="fotos/'+C+'-abertura.png">');
+document.documentElement.style.setProperty('--acc',F[C][1]);if(F[C][2])document.documentElement.style.setProperty('--sobre','#10101a');
+</script>
+<style>
+:root{--acc:#5b4fe0;--tx:#ececf3;--mu:#a9a9bd;--c1:#181824;--ln:#2a2a3a}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#0b0b12}body{margin:0;min-height:100vh;color:var(--tx);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;background:radial-gradient(120% 60% at 50% 0,color-mix(in srgb,var(--acc) 38%,#0b0b12),#0b0b12 72%) no-repeat;padding:calc(env(safe-area-inset-top) + 34px) 20px calc(env(safe-area-inset-bottom) + 28px);-webkit-text-size-adjust:100%}
+main{max-width:440px;margin:0 auto;text-align:center}.g{width:116px;height:116px;border-radius:26px;display:block;margin:0 auto 10px;box-shadow:0 14px 40px rgba(0,0,0,.45)}.n{font-size:14px}h1{font-size:24px;margin:20px 0 16px;letter-spacing:-.3px}
+ol{list-style:none;margin:0;padding:0;text-align:left;background:var(--c1);border:1px solid var(--ln);border-radius:20px}li{display:flex;gap:13px;align-items:flex-start;padding:14px 16px}li+li{border-top:1px solid var(--ln)}li>b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--sobre,#fff);font-size:14px;display:grid;place-items:center;margin-top:-1px}small{display:block;color:var(--mu);font-size:14px;margin-top:2px}
+li svg{width:19px;height:19px;vertical-align:-3px;margin:0 1px 0 3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h2{font-size:14px;color:var(--mu);font-weight:600;text-align:left;margin:26px 2px 12px}nav{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}nav a{display:block;border-radius:22%;line-height:0}nav img{width:100%;height:auto;border-radius:22%}nav a[aria-current]{box-shadow:0 0 0 2.5px #0b0b12,0 0 0 5px #fff}
+p{color:var(--mu);font-size:14px;margin:22px 0 0}
+</style></head><body><main id="m"></main><script>
+var T=/[?&]teste=1/.test(location.search); // teste no iPhone antes da 7.5: só olhar a foto e cancelar
+var L='';for(var k in F)L+='<a href="?cor='+k+'&ver=1'+(T?'&teste=1':'')+'" aria-label="'+F[k][0]+'"'+(k===C?' aria-current="true"':'')+'><img src="fotos/'+k+'.png" width="180" height="180" alt=""></a>';
+document.getElementById('m').innerHTML='<img class="g" src="fotos/'+C+'.png" alt=""><div class="n">Finanças</div><h1>Foto '+F[C][0]+'</h1><ol>'+
+'<li><b>1</b><div>Toque em Compartilhar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-4 4 4M7.5 10.5H6A1.5 1.5 0 0 0 4.5 12v7A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1.5"/></svg><small>Em alguns iPhones fica dentro do botão •••</small></div></li>'+
+'<li><b>2</b><div>Toque em Adicionar à Tela de Início<small>Role a lista se não aparecer</small></div></li>'+
+'<li><b>3</b><div>'+(T?'Veja se a foto é igual à daqui<small>Depois toque em Cancelar: é só um teste</small>':'Confira a foto e toque em Adicionar<small>Se vier outra cor, toque em Cancelar</small>')+'</div></li></ol>'+
+'<h2>'+(T?'Repita com outra cor':'Outra cor')+'</h2><nav>'+L+'</nav><p>'+(T?'Nada muda no app nem nos seus dados.':'Aqui só entra o ícone. Os dados continuam no app.')+'</p>';
+</script></body></html>

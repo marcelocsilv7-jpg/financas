@@ -1,5 +1,5 @@
-// v10: busca a versão nova primeiro (rede), mas só espera 0,8 s. Com sinal ruim abre a cópia guardada na hora; a rede continua atrás e troca a cópia para a próxima vez
-const C='fin-v10',ESPERA=800;
+// v11 (ícone novo): busca a versão nova primeiro (rede), mas só espera 0,8 s. Com sinal ruim abre a cópia guardada na hora; a rede continua atrás e troca a cópia para a próxima vez
+const C='fin-v11',ESPERA=800;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'].map(u=>new Request(u,{cache:'no-cache'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=='fin-libs').map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;

@@ -433,7 +433,9 @@ function cfgAparencia() {
     };
     const ltx = () => { const L = LETRAS[+$('#atx', b).value]; $('#atn', b).textContent = L[1] + (L[0] === 'M' ? ' (padrão)' : L[0] === 'G' ? ' (a mesma do iPhone)' : ''); $('.apv', b).style.setProperty('--zv', L[2]); $('.ltr', b).style.setProperty('--n', $('#atx', b).value); };
     const muda = f => { f(); salva(); marca(); };
-    b.addEventListener('click', e => { const x = e.target.closest('.prontos button,.sw button,#at button'); if (!x) return; haptic(); if (x.dataset.v) return muda(() => ap.tema = x.dataset.v); muda(() => { ap.cor = x.dataset.c; if (x.dataset.t) ap.tema = x.dataset.t; }); });
+    // 7.6: o toque fica em cada faixa, que nasce de novo a cada abertura. Na janela inteira (sempre a mesma) o toque da abertura anterior continuava valendo e desfazia o fundo escolhido
+    const toca = e => { const x = e.target.closest('button'); if (!x) return; haptic(); if (x.dataset.v) return muda(() => ap.tema = x.dataset.v); muda(() => { ap.cor = x.dataset.c; if (x.dataset.t) ap.tema = x.dataset.t; }); };
+    ['.prontos', '.sw', '#at'].forEach(s => { $(s, b).onclick = toca; });
     $('#ac', b).oninput = e => muda(() => ap.cor = e.target.value);
     $('#av', b).onchange = e => { muda(() => ap.vidro = +e.target.value); e.target.previousElementSibling.textContent = e.target.selectedOptions[0].text; };
     $('#acn', b).onchange = e => { muda(() => ap.cantos = e.target.value); e.target.previousElementSibling.textContent = e.target.selectedOptions[0].text; };
@@ -1702,8 +1704,9 @@ function vMais(v) {
    ${L('info', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '7.5 (28/12/2026)';
+const VERSAO = '7.6 (28/12/2026)';
 const NOVIDADES = [
+  ['7.6', '28/12/2026', 'Restaurar backup sempre traz a Aparência que está no arquivo: fundo, cor, letra, cantos e transparência. Antes ela ficava de fora, sem avisar, se você já tivesse mexido na Aparência daquele app. Backup feito antes da 7.5 não tem a Aparência, e agora o app avisa. Na janela Aparência, o fundo escolhido não volta mais ao anterior quando você troca a cor ou a letra depois.'],
   ['7.5', '28/12/2026', 'Ícone novo, preto e prata: combina com qualquer cor do app. Na abertura e na tela do PIN fica só o símbolo, sem o quadrado, e a cor do app entra em volta. O ícone da tela de início não troca sozinho: faça o backup, adicione o app de novo pelo Safari, abra pelo ícone novo e toque em Restaurar backup. Confira os saldos e só então apague o antigo. A tela de abertura ficou lisa, sem faixas no fundo. O backup leva a Aparência junto: cor, fundo, cantos e letra voltam com os seus dados. App vazio já mostra o botão Restaurar backup. Dados e backup mostra a data certa logo depois do backup. Ao lançar, o cursor não pula mais para o Valor quando você já tocou em outro campo.'],
   ['7.4', '28/12/2026', 'Só aparência: nenhum valor mudou. Foto nova do app, que também aparece na tela do PIN. Na tela de início, a foto só troca quando você adiciona o app de novo: faça o backup antes e só apague o ícone antigo depois de restaurar no novo. Ao abrir, o desenho já aparece no lugar da tela vazia. Aparência refeita: a prévia é o Resumo em miniatura e fica no alto, com 10 temas prontos e uma régua para a letra. Quatro cores novas: Ciano, Turquesa, Dourado e Lilás. Dois tamanhos de letra novos: Maior e Máxima. Textos cinza mais claros, nomes em branco e o número principal em destaque. Todos os gráficos com a mesma pintura. Na barra de baixo, o ícone da aba aberta fica cheio e o + ficou maior. No Lançar, a cor fica nos mais usados. Compra que não é sua tem uma bolinha laranja no lugar da faixa marrom. A distância entre os quadros é a mesma em todas as telas.'],
   ['7.3', '27/12/2026', 'Itens de entrada: dá para criar, mudar o nome e apagar, como nos de gasto, e só Rendimentos é fixo. O gráfico de linha mostra o maior e o menor valor sem precisar passar o dedo. Compra em mais de 12 vezes diz quantas faturas vêm depois das 12 do gráfico. Próximas faturas mostra 12 por vez, e tocar na coluna abre a fatura. Arraste um lançamento até o fim para apagar, com Desfazer. As setas e o dedo param onde acabam os seus dados. Todos os lançamentos: menus iguais aos botões, Limpar em cima, o nome do mês na lista, e abre sem o filtro da última vez. Nomes e observações aparecem inteiros, e nenhum valor quebra no meio. No Lançar, mudar fica ao lado da fatura. Na Aparência, o título e a prévia ficam no lugar quando você rola. O ✓ do mês só aparece quando bateu a meta e não falta pagar fatura. Desconto zero não fica mais verde, e o ajuste pede o saldo que o banco mostra.'],
@@ -2203,7 +2206,7 @@ async function backup() {
   const ok = await baixar('backup-financas-' + today() + '.json', new Blob([f], { type: 'application/json' }));
   if (!ok) { toast('Backup cancelado'); return false; }
   if (!(await testaBackup(f, DB.cfg.bkSenha, txt, n))) { toast('Esse backup não abriu no teste. Apague o arquivo e faça outro', 6000); return false; }
-  DB.lastBk = today(); localStorage.removeItem(RUIM_K); save(); render(); refazJan(); toast(`Backup feito ✓ Testado: abre certinho, ${n} ${n === 1 ? 'lançamento' : 'lançamentos'}`, 4500); return true;
+  DB.lastBk = today(); localStorage.removeItem(RUIM_K); save(); render(); refazJan(); toast('Backup feito ✓', 4500, `Testado: abre certinho,\n${pl(n, 'lançamento')} e a aparência`); return true;
 }
 async function testaBackup(arq, senha, txt, n) {
   try { const f = JSON.parse(arq), t = await decifra(f, await derive(senha, f.salt, f.iter)); return t === txt && validaDB(JSON.parse(t)).lanc.length === n; } catch (e) { return false; }
@@ -2249,17 +2252,18 @@ function pedirPinBackup(f) {
     };
   });
 }
-// 7.5: a aparência vem junto no backup, mas só entra onde você ainda não escolheu nenhuma (ícone novo, iPhone novo)
+// 7.6: a aparência do backup sempre entra junto com os dados. Opção estragada no arquivo: fica a que está no app
+const temAp = a => !!a && typeof a === 'object' && Object.keys(AP0).some(k => k in a);
 function voltaAp(a) {
-  if (!a || typeof a !== 'object' || localStorage.getItem(AP_KEY)) return; const v = +a.vidro;
-  const n = { tema: [...Object.keys(TEMAS), 'auto'].includes(a.tema) ? a.tema : AP0.tema, cor: /^#[0-9a-f]{6}$/i.test(a.cor) ? a.cor : AP0.cor, vidro: v >= 60 && v <= 100 ? v : AP0.vidro, cantos: a.cantos === 'reto' ? 'reto' : 'arred', texto: LETRAS.some(x => x[0] === a.texto) ? a.texto : AP0.texto };
+  if (!temAp(a)) return; const v = +a.vidro, t = apLer();
+  const n = { tema: [...Object.keys(TEMAS), 'auto'].includes(a.tema) ? a.tema : t.tema, cor: /^#[0-9a-f]{6}$/i.test(a.cor) ? String(a.cor) : t.cor, vidro: v >= 60 && v <= 100 ? v : t.vidro, cantos: ['arred', 'reto'].includes(a.cantos) ? a.cantos : t.cantos, texto: LETRAS.some(x => x[0] === a.texto) ? a.texto : t.texto };
   localStorage.setItem(AP_KEY, JSON.stringify(n)); apAplicar(n);
 }
 async function aplicarRestauro(d) {
   const ap = d && d.ap; if (d) delete d.ap; try { d = validaDB(d); } catch (e) { return toast('Arquivo inválido (' + e.message + ')'); }
-  if (!RUIM && !DB.novo && !(await pergunta('Substituir tudo por este backup?', { s: `Ele tem ${pl(d.lanc.length, 'lançamento')}. O que está no app agora sai.`, ok: 'Substituir' }))) return;
+  if (!RUIM && !DB.novo && !(await pergunta('Substituir tudo por este backup?', { s: `Ele tem ${pl(d.lanc.length, 'lançamento')}${temAp(ap) ? ' e a aparência' : ''}. O que está no app agora sai.`, ok: 'Substituir' }))) return;
   voltaAp(ap); if (RUIM) { closeSheet(); assumeRuim(d); } else { DB = d; migra(); save(); closeSheet(); resumoNovo(); }
-  toast('Backup restaurado ✓');
+  temAp(ap) ? toast('Backup restaurado ✓') : toast('Backup restaurado ✓', 6000, 'A aparência não veio: esse arquivo\nfoi feito antes da versão 7.5');
 }
 // 6.3: planilha completa para análise, gerada no próprio aparelho (sem biblioteca de fora). O que é estimado fica separado e marcado
 function exportXlsx() {

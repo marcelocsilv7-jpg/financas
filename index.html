@@ -499,11 +499,12 @@ let IDX = new Map();
 const item = n => { const L = DB.items, k = IDX.get(n), i = L[k]; if (i && i.n === n) return i; const j = L.findIndex(x => x.n === n); if (j >= 0) IDX.set(n, j); return L[j]; };
 
 /* ================== MOTOR (mesmas regras da planilha) ================== */
+// 7.8: a fatura leva o nome do mês em que vence. Se o dia de fechar vem depois do dia de vencer (fecha 28, vence 5), ela fechou no mês anterior
+const datasFat = (m, f, v) => { const y = Math.floor(m / 12), mo = m % 12; return { fech: iso(new Date(y, mo - (f >= v ? 1 : 0), f)), venc: iso(new Date(y, mo, v)) }; };
 function fatInfo(m) {
   const f = DB.fat[m];
   if (f) return f;
-  const y = Math.floor(m / 12), mo = m % 12;
-  return { fech: iso(new Date(y, mo, DB.cfg.fechDia)), venc: iso(new Date(y, mo, DB.cfg.vencDia)) };
+  return datasFat(m, +DB.cfg.fechDia, +DB.cfg.vencDia);
 }
 function contaDe(l) { const it = item(l.i); if (!it) return null; if (it.tipo !== 'Gasto') return ((it.dev || it.rend) && l.p) || it.conta; return l.p || it.conta; }
 // 4.6: parte de outra pessoa numa compra (l.q = quem, l.vq = quanto do total)
@@ -514,11 +515,11 @@ function parteDe(l) {
   if (+l.v < 0) { const o = origDe(l), p = o ? parteDe(o) : 0; return p ? r2(+l.v * p / +o.v) : 0; }
   return l.q && +l.vq > 0 && +l.v > 0 ? Math.min(+l.vq, +l.v) : 0;
 }
-function fatMesCompra(d) { const m = ym(d); return d > fatInfo(m).fech ? m + 1 : m; }
+function fatMesCompra(d) { let m = ym(d); for (let k = 0; k < 3 && d > fatInfo(m).fech; k++) m++; return m; }
 const fatDaCompra = l => l.fm > 0 ? +l.fm : fatMesCompra(l.d); // 6.7: a fatura escolhida na compra vale mais que a data (o banco às vezes cobra na outra)
 // 6.7: passa a compra para a fatura m (só a anterior ou a seguinte à da data; na da data, volta ao automático)
 function poeNaFat(l, m) { const x = m - fatMesCompra(l.d); if (Math.abs(x) > 1 || item(l.i).ass || contaDe(l) !== 'C') return false; if (x) l.fm = m; else delete l.fm; zera(); return true; }
-function fatMesPag(d) { const m = ym(d); return d <= fatInfo(m).fech ? m - 1 : m; }
+const fatMesPag = d => fatMesCompra(d) - 1; // a última que já fechou nesse dia
 const fatDoPag = l => l.fm > 0 ? +l.fm : fatMesPag(l.d); // 6.5: a fatura escolhida no pagamento vale mais que a data
 
 function valid() { return memo('valid', () => { const L = DB.lanc.filter(l => l.d >= DB.cfg.inicio && item(l.i)); for (let k = 1; k < L.length; k++) if (L[k].d < L[k - 1].d) return L.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0); return L; }).slice(); }
@@ -554,20 +555,21 @@ function saldos0(ate) {
 function assinaturas() {
   const L = valid(), t = today(), out = [];
   for (const it of DB.items.filter(i => i.ass)) {
-    const ls = L.filter(l => l.i === it.n); const ult = ls.filter(l => +l.v > 0).pop(); if (!ult || ls.some(x => +x.v === 0 && x.d >= ult.d)) continue;
-    let k = 0, prox = ult.d; while (prox < t && k < 120) prox = addMonths(ult.d, ++k);
+    const ls = L.filter(l => l.i === it.n), ult = ls.filter(l => +l.v > 0).pop(); if (!ult || ls.slice(ls.indexOf(ult) + 1).some(x => +x.v === 0)) continue; // 7.8: vale a ordem em que foi lançado, não só o dia
+    let k = 0, prox = ult.d; while (prox < t && k < 1200) prox = addMonths(ult.d, ++k);
     out.push({ n: it.n, v: +ult.v, prox, l: ult });
   }
   return out.sort((a, b) => a.prox < b.prox ? -1 : 1);
 }
+const tiraFut = n => { DB.lanc = DB.lanc.filter(l => !(l.i === n && +l.v > 0 && l.d > today())); }; // cancelou: um preço novo marcado para depois também sai
 function vAssinaturas() {
   const A = assinaturas();
   sheet(`<h2>Assinaturas</h2><p class="mut sm">Cobradas todo mês no cartão até você cancelar.</p>
   <div class="card"><div class="kv"><span>Total por mês</span><b>${brl(A.reduce((a, x) => a + x.v, 0))}</b></div></div>
   <div class="list">${A.map((x, k) => `<div class="li"><div><b>${esc(x.n)}</b><div class="mut sm">${brl(x.v)} · próxima ${dBR(x.prox)}</div></div><button class="btn sm-btn danger" data-k="${k}">Cancelar</button></div>`).join('') || '<p class="mut">Nenhuma assinatura ativa.</p>'}</div>
   <p class="mut sm">Cancelar lança ${brl(0)} hoje: a assinatura para de aparecer nas próximas faturas. Para voltar, lance o item de novo com o valor.</p>`, b => {
-    b.querySelectorAll('button[data-k]').forEach(x => x.onclick = async () => { const a = A[+x.dataset.k]; if (!(await pergunta(`Cancelar ${a.n}?`, { s: 'Ela some das próximas faturas.', ok: 'Sim, cancelar', nao: 'Voltar', ruim: true }))) return;
-      DB.lanc.push({ id: uid(), d: today(), i: a.n, v: 0, p: contaDe(a.l) === item(a.n).conta ? '' : contaDe(a.l), n: 1, o: 'assinatura cancelada' }); save(); haptic(); toast(a.n + ' cancelada ✓'); render(); vAssinaturas(); });
+    b.querySelectorAll('button[data-k]').forEach(x => x.onclick = async () => { const a = A[+x.dataset.k]; if (!(await pergunta(`Cancelar ${a.n}?`, { s: 'Ela some das próximas faturas. O que já foi cobrado fica.', ok: 'Sim, cancelar', nao: 'Voltar', ruim: true }))) return;
+      const c = { id: uid(), d: today(), i: a.n, v: 0, p: contaDe(a.l) === item(a.n).conta ? '' : contaDe(a.l), n: 1, o: 'assinatura cancelada' }; tiraFut(a.n); DB.lanc.push(c); naOrdem(c); save(); haptic(); toast(a.n + ' cancelada ✓'); render(); vAssinaturas(); });
   });
 }
 function cobrancas() { return memo('cob', cobrancas0); }
@@ -579,10 +581,10 @@ function cobrancas0() {
     if (it.ass) { // assinatura: repete até lançar o mesmo item com valor 0
       if (+l.v === 0) continue;
       if (+l.v < 0) { out.push({ fm: fatDaCompra(l), v: +l.v, quando: l.d, l, desc: l.i, prev: l.d > t, k: 0, n: 0, o: pq, ...dq }); continue; } // estorno: uma vez só
-      const canc = L.find(x => x.i === l.i && +x.v === 0 && x.d >= l.d);
+      const ka = L.indexOf(l), canc = L.find((x, j) => j > ka && x.i === l.i && +x.v === 0); // 7.8: só o cancelamento lançado depois dela; a cobrança do próprio dia fica
       const nova = L.find(x => x.i === l.i && +x.v > 0 && x.d > l.d); // lançou de novo (preço novo): a antiga para no mês da nova
-      for (let k = 0; k < 60; k++) {
-        const q = addMonths(l.d, k); if (canc && q >= canc.d) break; if (nova && k && ym(q) >= ym(nova.d)) break;
+      for (let k = 0; k < 1200; k++) {
+        const q = addMonths(l.d, k); if (canc && k && q > canc.d) break; if (nova && k && ym(q) >= ym(nova.d)) break;
         out.push({ fm: fatMesCompra(q), v: +l.v, quando: q, l, desc: l.i, prev: q > t, k, n: 0, o: pq, ...dq });
         if (q > addMonths(t, 14)) break;
       }
@@ -649,7 +651,7 @@ function fatura(m) {
 function fatPendentes() { const out = [], fa = fatAberta(); for (let m = Math.max(ym(DB.cfg.inicio) + 1, fa - 12); m < fa; m++) { const f = fatura(m); if (f.total > 0.004 && f.falta) out.push(f); } return out; }
 // 6.9: enquanto a fechada não é paga, é ela que aparece primeiro
 const fatVista = () => { const p = fatPendentes(); return p.length ? p[0].m : fatAberta(); };
-function fatAberta() { const t = today(); let m = ym(t); if (t > fatInfo(m).fech) m++; return m; }
+const fatAberta = () => fatMesCompra(today());
 
 // compras do cartão separadas por mês (calcula uma vez só)
 function gastosCartao() {
@@ -1112,7 +1114,7 @@ function corpoG(k) {
     const m = ym(today()), m0 = Math.max(Math.min(m, ym(DB.cfg.inicio)), p ? m - p + 1 : 0), n = m - m0 + 1; let b = 0, meta = 0; for (let x = m0; x <= m; x++) { b += mes(x).bal; meta += metaDe(x); } meta = r2(meta); b = r2(b); const dm = n > 1 ? ` de ${n} meses` : '', fn = fatPendentes().length, fp = r2(fatPendentes().reduce((a, f) => a + f.falta, 0));
     return `<div class="big ${b < 0 ? 'neg' : b >= meta && !fp ? 'pos' : ''}">${brl(b, true)}</div><div class="mut sm">${fp ? `falta${fn > 1 ? 'm' : ''} pagar ${fn > 1 ? fn + ' faturas' : 'a fatura'}${fn > 1 ? ':' : ' de'} ${brl(fp)}` : b >= meta ? `${brl(b - meta)} acima da meta${dm}` : `faltam ${brl(meta - b)} para a meta${dm}`}</div>${graficoBal(iso(new Date(Math.floor(m0 / 12), m0 % 12, 1)), iso(new Date(Math.floor(m / 12), m % 12 + 1, 0)), meta)}`;
   }
-  if (k === 'R') { const v = saldos(today()).R; return `<div class="big ${v < 0 ? 'neg' : ''}">${brl(v)}</div><div class="mut sm">${Math.min(100, Math.round(v / DB.cfg.metaRes * 100))}% da meta de ${brl(DB.cfg.metaRes)}${EXT}</div>${graficoRes(p)}`; }
+  if (k === 'R') { const v = saldos(today()).R; return `<div class="big ${v < 0 ? 'neg' : ''}">${brl(v)}</div><div class="mut sm">${+DB.cfg.metaRes > 0 ? `${Math.min(100, Math.round(v / DB.cfg.metaRes * 100))}% da meta de ${brl(DB.cfg.metaRes)}` : 'sem meta'}${EXT}</div>${graficoRes(p)}`; }
   const { P, tx, ok } = k === 'pat' ? seriePat(p) : serieB(p), T = P[P.length - 1][1], dif = r2(T - P[0][1]);
   return `<div class="big ${T < 0 ? 'neg' : ''}">${brl(T)}</div><div class="mut sm">${P.length > 1 ? `${brl(dif, true)} ${tx}` : k === 'pat' ? '' : 'saldo de hoje'}${k === 'pat' ? (P.length > 1 ? ' · ' : '') + 'tirando o que deve' : EXT}</div>${grafLinha(P, k, ok)}`;
 }
@@ -1245,7 +1247,11 @@ function comoFicou(L) {
     const f = fluxo(l); ['B', 'V', 'R'].forEach(k => { if (f[k] || c === k) poe(`${nome(k)}: ${brl(s[k])}`); }); }
   return o.slice(0, 2).join('\n').replace(/ (?=\d)/g, '\u00a0');
 }
-function apagarL(id) { const l = DB.lanc.find(x => x.id === id); if (!l) return fechaSw(); apagaComDesfazer(l); refazJan(); }
+async function apagarL(id) { const l = DB.lanc.find(x => x.id === id); if (!l) return fechaSw(); if (!(await podeApagar(l))) { document.querySelectorAll('.swr.indo').forEach(r => { r.classList.remove('indo', 'tudo', 'open'); poeSw(r, 0); }); return fechaSw(); } apagaComDesfazer(l); refazJan(); }
+// 7.8: a assinatura é um lançamento só, que se repete: apagar tira também as cobranças que já vieram
+const vieram = l => { const it = item(l.i); return it && it.ass && +l.v > 0 && contaDe(l) === 'C' ? cobrancas().filter(x => x.l && x.l.id === l.id && !x.prev) : []; };
+const jaPassou = C => C.length > 1 || (C.length === 1 && C[0].fm < fatAberta());
+function podeApagar(l) { const C = vieram(l); return jaPassou(C) ? pergunta('Apagar também o que já passou?', { s: `${l.i} já foi cobrada ${pl(C.length, 'vez', 'vezes')}, e tudo sai das faturas. Para só parar daqui para a frente, use Cancelar em Carteira, Assinaturas.`, ok: 'Apagar tudo', nao: 'Voltar', ruim: true }) : Promise.resolve(true); }
 function apagaComDesfazer(l) {
   const i = DB.lanc.indexOf(l); DB.lanc = DB.lanc.filter(x => x !== l); mexe(); save(); haptic(); render();
   const e = $('#toast'); e.innerHTML = `Apagado: ${esc(l.i)} ${junto(l.v)} · <b class="undo">Desfazer</b>`; e.classList.add('on');
@@ -1424,25 +1430,38 @@ function abrirForm(n, pre, ras) {
       if (!(pre && pre.id) && DB.lanc.some(x => x.i === nl.i && x.d === nl.d && r2(+x.v) === nl.v) && !(await pergunta('Parece repetido. Lançar mesmo assim?', { s: `Já tem ${n} de ${brl(nl.v)} em ${dBR(nl.d)}.`, ok: 'Lançar', nao: 'Não' }))) return;
       const fora = pre && pre.id && nl.v === +base.v ? null : foraDoNormal(n, val, pre && pre.id);
       if (fora && !(await pergunta(`${brl(val)} está certo?`, { s: `É bem maior que o normal de ${n}, que costuma ser uns ${brl(fora)}.`, ok: 'Está certo', nao: 'Corrigir' }))) return;
+      if (pre && pre.id && it.ass && nl.i === base.i && p === 'C' && nl.v >= 0) { const o = DB.lanc.find(x => x.id === pre.id), C = o ? vieram(o) : []; if (jaPassou(C) && (nl.v !== +o.v || nl.d > o.d)) return desdeQuando(o, nl, C, grava, vf()); }
       if (nl2) return grava(nl.v > 0 ? nl : nl2, nl.v > 0 ? nl2 : null);
       grava(nl);
     };
-    function grava(nl, nl2, saldo, bateu) { // saldo = ajuste, ou rendimento que veio dele: diz quanto havia naquele momento
-      delete DB.rasc; RSC = null; const i = pre && pre.id ? DB.lanc.findIndex(x => x.id === pre.id) : -1, x = DB.lanc[i], dt = x && x.d !== nl.d;
+    function grava(nl, nl2, saldo, bateu, novo) { // saldo = ajuste, ou rendimento que veio dele: diz quanto havia naquele momento
+      delete DB.rasc; RSC = null; const i = pre && pre.id && !novo ? DB.lanc.findIndex(x => x.id === pre.id) : -1, x = DB.lanc[i], dt = x && x.d !== nl.d;
       if (x && (!saldo || mesmaHora(x, nl.d, nl.v))) { DB.lanc[i] = nl; if (dt && !saldo) naOrdem(nl); }
       else { if (x) { DB.lanc.splice(i, 1); nl.id = uid(); } DB.lanc.push(nl); if (!saldo) naOrdem(nl); } // novo, ou ajuste com outra data: vale a partir de agora
-      if (nl2) { DB.lanc.push(nl2); naOrdem(nl2); } if (bateu != null) bateEm(it.conta, nl.d, bateu, nl); mexe(nl.id); save(); haptic(); render(); voltaJan(); toast(pre && pre.id ? 'Alterado ✓' : nl2 ? `Lançado ✓ ${brl(nl.v)} no ${PAGO.V} e ${brl(nl2.v)} no ${PAGO[contaDe(nl2)]}` : 'Lançado ✓ ' + brl(nl.v), 3400, comoFicou(nl2 ? [nl, nl2] : [nl])); }
+      if (nl2) { DB.lanc.push(nl2); naOrdem(nl2); } if (bateu != null) bateEm(it.conta, nl.d, bateu, nl); mexe(nl.id); save(); haptic(); render(); voltaJan(); toast(novo ? novo : pre && pre.id ? 'Alterado ✓' : nl2 ? `Lançado ✓ ${brl(nl.v)} no ${PAGO.V} e ${brl(nl2.v)} no ${PAGO[contaDe(nl2)]}` : 'Lançado ✓ ' + brl(nl.v), 3400, comoFicou(nl2 ? [nl, nl2] : [nl])); }
     const foto = () => ({ i: n, id: pre && pre.id || '', d: $('#fd', b).value, o: $('#fo', b).value, v: fv.value, p: g || rd ? p || '' : '', n: g ? $('#fn', b).value : '1', w, fm: fmE, dv: dvE, qt: qtE, r: rE, q: g ? $('#fqn', b).value : '', vq: g ? $('#fqv', b).value : '', est });
     if (ras) { const cl = s => { const x = s && b.querySelector(s); if (x && !x.classList.contains('on')) x.click(); }; fv.value = ras.v; rE = ras.r || ''; if ((g || rd) && ras.p) cl(`#fp [data-k="${ras.p}"]`); if (g) { $('#fn', b).value = ras.n; cl(`#fq [data-k="${ras.w}"]`); $('#fqn', b).value = ras.q; if (ras.w === 'd') { $('#fqv', b).value = ras.vq; meio = false; } if (ras.est !== est) $('#fe', b).querySelector(`[data-e="${ras.est ? 1 : 0}"]`).click(); } if (PF) { cl(`#ffm [data-m="${ras.fm}"]`); qtE = ras.qt || ''; } if (g) fmE = +ras.fm || 0; if (ras.dv) cl(`#fdv [data-d="${ras.dv}"]`); $('#fd', b).value = ras.d; $('#fo', b).value = ras.o; if (g) fmE = +ras.fm || 0; b.oninput(); }
     const zero = JSON.stringify(ras || (pre && pre.base) ? { ...foto(), v: null } : foto()); RSC = () => { const f = foto(); return JSON.stringify(f) !== zero && (f.v || f.o || f.id) ? f : null; };
     if (pre && pre.id) { const eu = PILHA[PILHA.length - 1]; if (eu) eu.g = () => abrirForm(n, pre); }
-    if (pre && pre.id) $('#fdel', b).onclick = () => { const l = DB.lanc.find(x => x.id === pre.id); if (l) apagaComDesfazer(l); voltaJan(); };
+    if (pre && pre.id) $('#fdel', b).onclick = async () => { const l = DB.lanc.find(x => x.id === pre.id); if (l) { if (!(await podeApagar(l))) return; apagaComDesfazer(l); } voltaJan(); };
   });
 }
 // 4.6: total e parcelas (6.7: o resto dos centavos vai na 1ª, como na fatura)
 function txtParc(val, n) { const c = Math.round(Math.abs(val) * 100), p = Math.floor(c / n), u = c - p * (n - 1); return `${n}x de ${brl(p / 100)}${u !== p ? ` (1ª de ${junto(u / 100)})` : ''} · total ${junto(c / 100)}`; }
 // 4.6: assinatura com preço diferente da última cobrança
 function mudouAss(n, val, d, semId) { const a = valid().filter(l => l.i === n && l.id !== semId && l.d <= d).pop(); const u = a && +a.v > 0 ? +a.v : 0, x = r2(val - u); if (!u || Math.abs(x) < 0.005) return ''; return `${x > 0 ? 'Subiu' : 'Baixou'} ${brl(Math.abs(x))} por mês (${brl(Math.abs(x) * 12)} por ano). Era ${brl(u)}.`; }
+// 7.8: mudar uma assinatura que já foi cobrada: a partir de qual cobrança vale? O que veio antes fica como estava, num lançamento, e o valor novo entra em outro
+function desdeQuando(o, nl, C, grava, vf) {
+  const X = cobrancas().filter(x => x.l && x.l.id === o.id), prox = X.find(x => x.prev), ult = C[C.length - 1], R = [], z = nl.v === 0, em = d => dBR(d), fat = d => `fatura de ${mLabel(fatMesCompra(d))}`;
+  if (z) R.push([today(), 'Parar daqui para a frente', 'o que já foi cobrado fica']);
+  else if (nl.d > o.d) R.push([nl.d, `De ${em(nl.d)} em diante`, `${fat(nl.d)} · o que veio antes fica`]);
+  else { if (prox) R.push([prox.quando, 'Da próxima cobrança em diante', `${em(prox.quando)} · ${fat(prox.quando)}`]); if (ult.k) R.push([ult.quando, 'Da última cobrança em diante', `${em(ult.quando)} · ${fat(ult.quando)}`]); }
+  sheet(`<button class="back" id="vf">‹ Voltar</button><h2>A partir de quando?</h2><p class="mut sm">${esc(o.i)} já foi cobrada ${pl(C.length, 'vez', 'vezes')}${nl.v !== +o.v ? `. De ${junto(o.v)} para ${junto(nl.v)}` : ''}.</p>
+  <div class="list">${R.map((r, k) => `<div class="li tap" data-q="${k}"><div><b>${r[1]}</b><div class="mut sm">${pzs(r[2])}</div></div>${SETA}</div>`).join('')}<div class="li tap" data-q="-1"><div><b>Corrigir desde o começo</b><div class="mut sm">muda também as faturas que já passaram</div></div>${SETA}</div></div>`, b => {
+    RSC = vf.ras; $('#vf', b).onclick = () => vf.f();
+    b.querySelectorAll('.li[data-q]').forEach(x => x.onclick = () => { const r = R[+x.dataset.q]; if (!r) return grava(nl); const n = { ...nl, id: uid(), d: r[0], n: 1 }; if (z) { n.o = 'assinatura cancelada'; delete n.q; delete n.vq; tiraFut(o.i); } grava(n, null, false, null, z ? o.i + ' cancelada ✓' : `${brl(nl.v)} a partir de ${dShort(r[0])} ✓`); });
+  });
+}
 function escolherEstorno(nl, grava, vf) {
   const conta = nl.p || item(nl.i).conta, lim = iso(new Date(pd(nl.d).getTime() - 120 * 864e5));
   const C = valid().filter(l => item(l.i).tipo === 'Gasto' && contaDe(l) === conta && +l.v > 0 && l.d >= lim && l.d <= nl.d).reverse().slice(0, 40);
@@ -1707,8 +1726,9 @@ function vMais(v) {
    ${L('info', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '7.7 (28/12/2026)';
+const VERSAO = '7.8 (28/12/2026)';
 const NOVIDADES = [
+  ['7.8', '28/12/2026', 'Mudar o preço de uma assinatura não mexe mais nas faturas que já passaram: o app pergunta a partir de quando vale. Apagar uma assinatura avisa antes que as cobranças antigas somem. Assinatura cancelada no dia da cobrança mantém a cobrança desse dia, e lançada de novo no mesmo dia volta a contar. O leitor de comprovante acha o item mesmo que você tenha mudado o nome, nunca troca gasto por entrada, e benefício disponibilizado entra como vale. Cartão que fecha no fim do mês e vence no começo do outro fica com as datas certas. Nome de item comprido não atrapalha mais o backup. Assinatura não para mais depois de 5 anos. Parcela antiga aparece na hora na tela de trás e não aceita a última fatura antes da primeira. Meta da reserva zerada mostra sem meta. Lembrete dispensado continua dispensado quando o item muda de nome.'],
   ['7.7', '28/12/2026', 'Gráfico do balanço: o nome da meta não cai mais em cima da linha nem da bolinha de hoje. Quando falta espaço, ele vai para o lugar livre mais perto. Nenhum valor mudou.'],
   ['7.6', '28/12/2026', 'Restaurar backup sempre traz a Aparência que está no arquivo: fundo, cor, letra, cantos e transparência. Antes ela ficava de fora, sem avisar, se você já tivesse mexido na Aparência daquele app. Backup feito antes da 7.5 não tem a Aparência, e agora o app avisa. Na janela Aparência, o fundo escolhido não volta mais ao anterior quando você troca a cor ou a letra depois.'],
   ['7.5', '28/12/2026', 'Ícone novo, preto e prata: combina com qualquer cor do app. Na abertura e na tela do PIN fica só o símbolo, sem o quadrado, e a cor do app entra em volta. O ícone da tela de início não troca sozinho: faça o backup, adicione o app de novo pelo Safari, abra pelo ícone novo e toque em Restaurar backup. Confira os saldos e só então apague o antigo. A tela de abertura ficou lisa, sem faixas no fundo. O backup leva a Aparência junto: cor, fundo, cantos e letra voltam com os seus dados. App vazio já mostra o botão Restaurar backup. Dados e backup mostra a data certa logo depois do backup. Ao lançar, o cursor não pula mais para o Valor quando você já tocou em outro campo.'],
@@ -1845,8 +1865,10 @@ function cfgCartao() {
       const f = parseInt($('#cf', b).value), v = parseInt($('#cv', b).value);
       if (!(f >= 1 && f <= 28 && v >= 1 && v <= 28)) return toast('Dias entre 1 e 28');
       for (let m = ym(DB.cfg.inicio); m < ab; m++) if (!DB.fat[m]) DB.fat[m] = fatInfo(m);
-      const muda = (t, era, novo) => { if (era !== novo) for (const m in DB.fat) if (+m >= ab && DB.fat[m][t] && +DB.fat[m][t].slice(8) === era && DB.fat[m][t].slice(0, 7) === ymStr(+m)) { const i = b.querySelector(`input[data-m="${m}"][data-t="${t}"]`); if (i && i.value !== DB.fat[m][t]) continue; DB.fat[m][t] = ymStr(+m) + '-' + String(novo).padStart(2, '0'); if (i) i.value = DB.fat[m][t]; } };
-      muda('fech', +DB.cfg.fechDia, f); muda('venc', +DB.cfg.vencDia, v); DB.cfg.fechDia = f; DB.cfg.vencDia = v;
+      // só muda a data que ainda é a dos dias antigos e que não foi acertada agora na tela
+      const F0 = +DB.cfg.fechDia, V0 = +DB.cfg.vencDia, ate = Math.max(ab + 5, ...Object.keys(DB.fat).map(Number));
+      if (f !== F0 || v !== V0) for (let m = ab; m <= ate; m++) { const era = datasFat(m, F0, V0), nova = datasFat(m, f, v), g = DB.fat[m]; for (const t of ['fech', 'venc']) { const i = b.querySelector(`input[data-m="${m}"][data-t="${t}"]`), tem = g ? g[t] : era[t]; if (tem !== era[t] || (i && i.value !== tem)) continue; if (g) g[t] = nova[t]; if (i) i.value = nova[t]; } }
+      DB.cfg.fechDia = f; DB.cfg.vencDia = v;
       b.querySelectorAll('input[data-m]').forEach(i => { const m = +i.dataset.m; if (!i.value) return; DB.fat[m] = { ...fatInfo(m), ...(DB.fat[m] || {}) }; DB.fat[m][i.dataset.t] = i.value; });
       save(); closeSheet(); render(); toast('Salvo ✓');
     };
@@ -2112,7 +2134,7 @@ function vAntigas() {
   sheet(`<h2>Parcelas antigas e "não é sua"</h2><p class="mut sm">Cobranças que vêm na fatura e não têm lançamento. "Não é sua" aparece marcada na fatura e não entra na sua parte.</p>
   <div class="list">${DB.old.map(o => `<div class="li ${o.terc ? 'terc' : ''}"><div ${o.terc ? `class="tap" style="flex:1" onclick="donoAntiga(${js(o.id)})"` : ''}><b>${esc(o.desc)}</b><div class="mut sm">${pzs(`${junto(o.v)} · ${mLabel(o.de)}${o.ate > o.de ? ' a ' + mLabel(o.ate) : ''}${o.terc ? (o.q ? ' · de ' + esc(o.q) : ' · não é sua · <b>dizer de quem é ›</b>') : ''}`)}</div></div><button class="x" aria-label="Apagar ${esc(o.desc)}" onclick="apagaAntiga(${js(o.id)})">✕</button></div>`).join('')}</div>
   <h2>Adicionar</h2><div class="list ajl">${campoJ('Descrição', '<input id="od" class="inp cpt" placeholder="o que é">')}${campoJ('Valor por fatura', '<input id="ov" class="inp" inputmode="decimal" placeholder="0,00">')}${mesJ('Primeira fatura', 'o1')}${mesJ('Última fatura', 'o2')}${chaveJ('Não é minha', 'ot', 0, 'fica marcada e não entra na sua parte')}</div><button class="btn acc full" id="oa">Adicionar</button>`, b => {
-    $('#oa', b).onclick = () => { const d = $('#od', b).value.trim(), v = parseNum($('#ov', b).value), a = $('#o1', b).value, z = $('#o2', b).value || a; if (!d || v == null || !a) return toast('Preencha tudo'); DB.old.push({ id: uid(), desc: d, v, de: ym(a + '-01'), ate: ym(z + '-01'), o: '', terc: $('#ot', b).checked }); save(); vAntigas(); };
+    $('#oa', b).onclick = () => { const d = $('#od', b).value.trim(), v = parseNum($('#ov', b).value), a = $('#o1', b).value, z = $('#o2', b).value || a; if (!d || v == null || !a) return toast('Preencha tudo'); if (z < a) return toast('A última fatura vem antes da primeira'); DB.old.push({ id: uid(), desc: d, v, de: ym(a + '-01'), ate: ym(z + '-01'), o: '', terc: $('#ot', b).checked }); save(); render(); vAntigas(); };
   });
 }
 // 7.3: gastos e entradas são seus: dá para criar, mudar o nome e apagar. Rendimentos, devoluções, movimentações e ajustes o app usa nas contas e ficam fixos
@@ -2164,7 +2186,7 @@ function editItem(k, tipo) {
   const novo = k < 0, i = !novo ? DB.items[k] : tipo === 'Entrada' ? { n: '', conta: 'B', tipo, obs: '' } : { n: '', conta: 'C', tipo: 'Gasto', obs: '', ass: false, mensal: false }, g = i.tipo === 'Gasto';
   const fixo = !mexivel(i), us = DB.lanc.some(l => l.i === i.n);
   sheet(`<button class="back" onclick="vItens()">‹ Itens</button><h2>${!novo ? esc(i.n) : g ? 'Novo item' : 'Novo item de entrada'}</h2>
-  ${fixo ? `<div class="list ajl"><div class="li"><div>Tipo</div><span class="mut">${esc(i.tipo)}</span></div></div><p class="mut sm">O app usa este item nas contas: o nome e o tipo não mudam por aqui.</p>` : `<div class="list ajl">${campoJ('Nome', `<input id="in" class="inp cpt" value="${esc(i.n)}" placeholder="como vai aparecer">`)}${!g && us ? `<div class="li"><div>Cai em</div><span class="mut">${esc(CONTAS[i.conta])}</span></div>` : ''}</div>
+  ${fixo ? `<div class="list ajl"><div class="li"><div>Tipo</div><span class="mut">${esc(i.tipo)}</span></div></div><p class="mut sm">O app usa este item nas contas: o nome e o tipo não mudam por aqui.</p>` : `<div class="list ajl">${campoJ('Nome', `<input id="in" class="inp cpt" maxlength="60" value="${esc(i.n)}" placeholder="como vai aparecer">`)}${!g && us ? `<div class="li"><div>Cai em</div><span class="mut">${esc(CONTAS[i.conta])}</span></div>` : ''}</div>
   ${g ? `<label>Grupo na tela Lançar</label>${opt('ic', ['B', 'C', 'V'], i.conta, x => GRUL[x])}` : us ? '' : `<label>Cai em</label>${opt('ic', ['B', 'V'], i.conta, x => esc(CONTAS[x]))}`}
   ${!g ? '' : `<div class="list ajl" style="margin-top:18px">${chaveJ('Assinatura', 'ia', i.ass, 'repete todo mês no cartão')}${chaveJ('Cobrado um por mês', 'im', i.mensal, 'parcelado que vem mês a mês, como a academia')}${chaveJ('Gasto fixo', 'ifx', ehFixo(i), 'vem todo mês, mesmo que o valor mude')}</div>`}
   <button class="btn acc full" id="isv">Salvar</button>`}
@@ -2174,13 +2196,13 @@ function editItem(k, tipo) {
       const n = $('#in', b).value.trim(); if (!n) return toast('Nome vazio'); if (n !== i.n && item(n)) return toast('Já existe um item com esse nome');
       if (g && !novo) { const as = $('#ia', b).checked, ms = $('#im', b).checked && !as; if ((as !== !!i.ass || ms !== !!i.mensal) && !(await trocaTipo(i, as, ms))) return; }
       if (novo && g) DB.items.push(i); else if (novo) { const o = DB.items.indexOf(itemRef('Outra entrada')), z = DB.items.map(x => x.tipo).lastIndexOf('Entrada'); DB.items.splice(o >= 0 ? o : z + 1, 0, i); } // a entrada nova fica junto das outras
-      if (!g && !novo && n !== i.n && !i.ref) i.ref = i.n;
-      if (n !== i.n && !novo) { DB.lanc.forEach(l => { if (l.i === i.n) l.i = n; }); Object.keys(DB.learn).forEach(x => { if (DB.learn[x] === i.n) DB.learn[x] = n; }); }
+      if (!novo && n !== i.n && !i.ref) i.ref = i.n;
+      if (n !== i.n && !novo) { DB.lanc.forEach(l => { if (l.i === i.n) l.i = n; }); Object.keys(DB.learn).forEach(x => { if (DB.learn[x] === i.n) DB.learn[x] = n; }); mudaDispensa(i.n, n); }
       i.n = n; if (!g) i.conta = c;
       if (g) { const f = $('#ifx', b).checked; if (i.fx !== undefined || f !== ehFixo(i)) i.fx = f; i.conta = c; i.ass = $('#ia', b).checked; i.mensal = $('#im', b).checked && !i.ass; }
       save(); render(); toast('Salvo ✓'); vItens();
     };
-    if ($('#idel', b)) $('#idel', b).onclick = async () => { if (DB.lanc.some(l => l.i === i.n)) return apagaItem(k); if (!(await pergunta(`Apagar o item ${i.n}?`, { s: 'Ele não tem nenhum lançamento.', ok: 'Apagar', ruim: true }))) return; DB.items.splice(k, 1); save(); render(); vItens(); };
+    if ($('#idel', b)) $('#idel', b).onclick = async () => { if (DB.lanc.some(l => l.i === i.n)) return apagaItem(k); if (!(await pergunta(`Apagar o item ${i.n}?`, { s: 'Ele não tem nenhum lançamento.', ok: 'Apagar', ruim: true }))) return; Object.keys(DB.learn || {}).forEach(x => { if (DB.learn[x] === i.n) delete DB.learn[x]; }); DB.items.splice(k, 1); save(); render(); vItens(); };
   });
 }
 
@@ -2219,7 +2241,7 @@ function validaDB(d) {
   const ok = d && typeof d === 'object' && Array.isArray(d.lanc) && Array.isArray(d.items) && d.cfg && d.cfg.ini && typeof d.cfg.inicio === 'string';
   if (!ok) throw new Error('estrutura');
   const num = x => typeof x === 'number' && isFinite(x), str = x => typeof x === 'string';
-  if (!d.items.every(i => str(i.n) && i.n.length < 80 && 'BVCR'.includes(i.conta) && str(i.tipo))) throw new Error('itens');
+  if (!d.items.every(i => str(i.n) && 'BVCR'.includes(i.conta) && str(i.tipo))) throw new Error('itens');
   if (!d.lanc.every(l => str(l.id) && /^\d{4}-\d{2}-\d{2}$/.test(l.d) && str(l.i) && num(+l.v))) throw new Error('lançamentos');
   d.old = Array.isArray(d.old) ? d.old.filter(o => str(o.desc) && num(+o.v) && num(o.de) && num(o.ate)) : [];
   for (const x of [...d.lanc, ...d.old]) if ('an' in x) { x.an = Array.isArray(x.an) ? x.an.filter(a => a && /^\d{4}-\d{2}-\d{2}$/.test(a.d) && Number.isInteger(a.q) && a.q > 0 && num(+a.desc)).map(a => ({ d: a.d, q: a.q, desc: +a.desc })) : []; if (!x.an.length) delete x.an; }
@@ -2400,12 +2422,14 @@ const REGRAS = [
 function normM(s) { return String(s || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9 *]/g, ' ').replace(/\s+/g, ' ').trim(); }
 function chaveM(s) { return normM(s).replace(/\*.*$/, '').split(' ').filter(w => w.length > 1 && !/^\d+$/.test(w)).slice(0, 2).join(' '); }
 function sugerir(merch, conta, entrada, v) {
-  const k = chaveM(merch); if (k && DB.learn[k]) return DB.learn[k]; const k1 = k.split(' ')[0]; if (k1 && k1.length > 3) { const hit = Object.keys(DB.learn).find(x => x.split(' ')[0] === k1); if (hit) return DB.learn[hit]; }
+  const k = chaveM(merch), serve = x => { const i = item(DB.learn[x]); return !!i && (entrada ? i.tipo !== 'Gasto' : i.tipo !== 'Entrada'); }; // 7.8: o que aprendeu só vale se o item existe e é do mesmo lado: gasto nunca vira entrada
+  if (k && serve(k)) return DB.learn[k]; const k1 = k.split(' ')[0]; if (k1 && k1.length > 3) { const hit = Object.keys(DB.learn).find(x => x.split(' ')[0] === k1 && serve(x)); if (hit) return DB.learn[hit]; }
   const M = normM(merch);
-  if (entrada) return /SALARIO|FOLHA|PROVENTOS/.test(M) && itemRef('Salário') ? itemRef('Salário').n : entradaPad().n;
-  if (conta === 'V') return /PIZZA|LANCH/.test(M) ? 'Comer fora' : 'Mercado';
-  for (const [r, n] of REGRAS) if (r.test(M)) { const it = DB.items.find(i => i.tipo === 'Gasto' && i.n.startsWith(n)); if (it) return it.n; }
-  return (item('Outros') || DB.items.find(i => i.tipo === 'Gasto' && !i.ass && !i.mensal) || { n: 'Outros' }).n;
+  if (entrada) return /SALARIO|FOLHA|PROVENTOS/.test(M) && itemRef('Salário') ? itemRef('Salário').n : entradaPad(conta).n;
+  const gs = n => DB.items.find(i => i.tipo === 'Gasto' && i.n.startsWith(n)) || DB.items.find(i => i.tipo === 'Gasto' && (i.ref || '').startsWith(n)); // pelo nome de agora ou pelo que tinha antes
+  if (conta === 'V') { const it = gs(/PIZZA|LANCH/.test(M) ? 'Comer fora' : 'Mercado') || DB.items.find(i => i.tipo === 'Gasto' && i.conta === 'V' && !i.ass && !i.mensal); if (it) return it.n; }
+  for (const [r, n] of REGRAS) if (r.test(M)) { const it = gs(n); if (it) return it.n; }
+  return (gs('Outros') || DB.items.find(i => i.tipo === 'Gasto' && !i.ass && !i.mensal) || { n: 'Outros' }).n;
 }
 const MESX = { jan: 1, fev: 2, mar: 3, abr: 4, mai: 5, jun: 6, jul: 7, ago: 8, set: 9, out: 10, nov: 11, dez: 12, janeiro: 1, fevereiro: 2, marco: 3, abril: 4, maio: 5, junho: 6, julho: 7, agosto: 8, setembro: 9, outubro: 10, novembro: 11, dezembro: 12 };
 // data sem ano: se cair no futuro (print de dezembro lido em janeiro), é do ano passado
@@ -2429,7 +2453,7 @@ function parseOCR(text) {
   for (let k = 0; k < raw.length; k++) {
     const line = raw[k].replace(RPARC, ' ');
     const dt = achaData(line, ano); if (dt) dataAtual = dt;
-    if (/SALDO|LIMITE|TOTAL|DISPON/i.test(normM(line)) && !/PIX/.test(normM(line))) continue;
+    if (/SALDO|LIMITE|TOTAL|DISPON(?!IBILIZ)/i.test(normM(line)) && !/PIX/.test(normM(line))) continue;
     const vals = [...line.matchAll(reVal)];
     const nome = line.replace(reVal, '').replace(/\d{1,2}\/\d{1,2}(\/\d{2,4})?/g, '').replace(/[•·|>›]/g, ' ').trim();
     if (!vals.length) { if (/[A-Za-zÀ-ú]{3}/.test(nome) && !dt && nome.length < 50) ultimoNome = nome; continue; }
@@ -2440,7 +2464,7 @@ function parseOCR(text) {
     let d = null; { for (let j = k + 1; j < Math.min(raw.length, k + 3); j++) { const x = achaData(raw[j], ano); if (x) { d = x; break; } if (reVal.test(raw[j])) { reVal.lastIndex = 0; break; } } } if (!d) d = dataAtual;
     const entrada = conta === 'B' && (/RECEBIDO|CREDITO|REM:/i.test(normM(merch + ' ' + (raw[k - 1] || ''))) || (!neg && /PIX RECEBIDO/.test(normM(raw.slice(Math.max(0, k - 2), k + 1).join(' ')))));
     const rec = { d: d || today(), v, merch: merch.slice(0, 60), conta, entrada, le: conta !== 'B' || /\bPIX\b|TRANSFER|DEBITO|BOLETO|\bTED\b|\bDOC\b/.test(U), par: par ? [+par[1], +par[2]] : null };
-    if (conta === 'V' && /DISPONIBILIZ|BENEFICIO/.test(normM(merch))) { rec.entrada = true; rec.item = 'Vale-alimentação'; }
+    if (conta === 'V' && /DISPONIBILIZ|BENEFICIO/.test(normM(merch))) { rec.entrada = true; rec.item = entradaPad('V').n; }
     out.push(rec);
   }
   if (isNotif && out.length > 1) out.splice(1);
@@ -2918,8 +2942,9 @@ function renomeiaItem(de, para) {
   if (de === para) return; const it = DB.items.find(i => i.n === de); if (!it || DB.items.some(i => i.n === para)) return;
   it.n = para; DB.lanc.forEach(l => { if (l.i === de) l.i = para; });
   Object.keys(DB.learn || {}).forEach(x => { if (DB.learn[x] === de) DB.learn[x] = para; });
-  const dp = DB.cfg.dispensa || {}; Object.keys(dp).forEach(k => { const [m, n] = k.split('|'); if (n === de) { dp[m + '|' + para] = dp[k]; delete dp[k]; } });
+  mudaDispensa(de, para);
 }
+function mudaDispensa(de, para) { const dp = DB.cfg.dispensa || {}; Object.keys(dp).forEach(k => { const j = k.indexOf('|'); if (k.slice(j + 1) === de) { dp[k.slice(0, j + 1) + para] = dp[k]; delete dp[k]; } }); }
 // 4.5: do/da escolhido por você em Contas e nomes → Como os itens aparecem (sem escolha = do)
 const gen = k => ((DB && DB.cfg.gen) || {})[k] || 'o';
 const DO = k => 'd' + gen(k), NO = k => 'n' + gen(k);

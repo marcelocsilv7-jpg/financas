@@ -386,13 +386,14 @@ const TEMAS = {
 };
 function apLer() { try { return Object.assign({}, AP0, JSON.parse(localStorage.getItem(AP_KEY)) || {}); } catch (e) { return { ...AP0 }; } }
 function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+const corViva = (T, cor, cor2) => T.claro ? mix(cor, '#000000', .12) : /^#[0-9a-f]{6}$/i.test(cor2 || '') ? cor2 : mix(cor, '#ffffff', .28); // a cor dos links e dos gráficos: a 2ª do tema pronto ou a própria cor mais clara
 function mix(h, alvo, p) { const a = hexRgb(h), b = hexRgb(alvo); return '#' + a.map((x, i) => Math.round(x + (b[i] - x) * p).toString(16).padStart(2, '0')).join(''); }
 function apAplicar(ap) {
   ap = ap || apLer();
   const t = ap.tema === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro') : ap.tema;
   const r = document.documentElement.style, cor = /^#[0-9a-f]{6}$/i.test(ap.cor) ? ap.cor : AP0.cor, T = TEMAS[t] || TEMAS.escuro, al = Math.max(60, Math.min(100, +ap.vidro || 92)) / 100, [cr, cg, cb] = hexRgb(T.c1);
   for (const k of ['bg', 'c1', 'c2', 'ln', 'tx', 'mu', 'pos', 'neg', 'terc', 'tercbg', 'warnbg', 'warnln', 'warntx']) r.setProperty('--' + k, T[k]);
-  r.setProperty('--acc', cor); r.setProperty('--acc2', T.claro ? mix(cor, '#000000', .12) : mix(cor, '#ffffff', .28));
+  r.setProperty('--acc', cor); r.setProperty('--acc2', corViva(T, cor, ap.cor2));
   const lum = h => { const [a, b, c] = hexRgb(h).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * a + .7152 * b + .0722 * c; };
   r.setProperty('--sobre', 1.05 / (lum(cor) + .05) >= 4 ? '#ffffff' : '#10101a');
   r.setProperty('--glass', `rgba(${cr},${cg},${cb},${al})`); r.setProperty('--glassb', `rgba(${hexRgb(T.c2).join(',')},${al})`); r.setProperty('--sheetbg', `rgba(${cr},${cg},${cb},${Math.max(al, .85)})`);
@@ -404,25 +405,26 @@ apAplicar();
 try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (apLer().tema === 'auto') apAplicar(); }); } catch (e) { }
 // 7.4: Aparência refeita. A prévia é o Resumo em miniatura (os mesmos estilos da tela, com números inventados); temas prontos em telinhas; 12 cores; letra em 5 tamanhos na régua; o resto em linhas, como nos outros Ajustes
 const VIDROS = [['Vidro', 70], ['Leve', 85], ['Sólida', 100]], LETRAS = [['P', 'Pequena', .92], ['M', 'Média', .96], ['G', 'Grande', 1], ['X', 'Maior', 1.06], ['Y', 'Máxima', 1.12]];
-const PRONTOS = [['Roxo noite', 'escuro', '#5b4fe0'], ['Oceano', 'escuro', '#2f6fed'], ['Turquesa', 'escuro', '#0d9a8c'], ['Verde', 'escuro', '#16a36a'], ['Ouro', 'preto', '#c08a0a'], ['Pôr do sol', 'preto', '#e8730c'], ['Cereja', 'escuro', '#db2f7c'], ['Grafite', 'preto', '#6b7280'], ['Claro suave', 'claro', '#5b4fe0'], ['Céu', 'claro', '#2f6fed']];
-const telinha = (t, cor) => { // um iPhone em miniatura com as cores do tema
-  if (t === 'auto') return `<svg viewBox="0 0 84 112" aria-hidden="true"><clipPath id="tlA"><path d="M84 0V112H0z"/></clipPath>${telaTl('claro', cor)}<g clip-path="url(#tlA)">${telaTl('escuro', cor)}</g></svg>`;
-  return `<svg viewBox="0 0 84 112" aria-hidden="true">${telaTl(t, cor)}</svg>`;
+// 8.1: todos no fundo escuro. Os de duas cores são pares vizinhos no círculo de cores (matiz perto, claro e escuro bem separados): a 1ª nos botões, a 2ª nos links e nos gráficos
+const PRONTOS = [['Roxo noite', '#5b4fe0'], ['Aurora', '#5d4bdb', '#43cae7'], ['Ametista', '#7f3bc1', '#f298d5'], ['Lavanda', '#6f5caa', '#cab4f3'], ['Orquídea', '#a12ca1', '#cea5fd'], ['Vinho', '#9d2454', '#f09dc4'], ['Cereja', '#db2f7c'], ['Oceano', '#2f6fed'], ['Ciano', '#0a8fb5'], ['Turquesa', '#0d9a8c'], ['Lagoa', '#047781', '#82c2f7'], ['Aço', '#4c6585', '#a1c3db'], ['Grafite', '#6b7280']];
+const telinha = (t, cor, cor2) => { // um iPhone em miniatura com as cores do tema
+  if (t === 'auto') return `<svg viewBox="0 0 84 112" aria-hidden="true"><clipPath id="tlA"><path d="M84 0V112H0z"/></clipPath>${telaTl('claro', cor)}<g clip-path="url(#tlA)">${telaTl('escuro', cor, cor2)}</g></svg>`;
+  return `<svg viewBox="0 0 84 112" aria-hidden="true">${telaTl(t, cor, cor2)}</svg>`;
 };
-const telaTl = (t, cor) => { const T = TEMAS[t] || TEMAS.escuro, v = T.claro ? mix(cor, '#000000', .12) : mix(cor, '#ffffff', .28), r = (x, y, w, h, q, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${c}"/>`;
+const telaTl = (t, cor, cor2) => { const T = TEMAS[t] || TEMAS.escuro, v = corViva(T, cor, cor2), r = (x, y, w, h, q, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${c}"/>`;
   return `${r(0, 0, 84, 112, 0, T.bg)}${r(10, 13, 24, 5, 2.5, T.tx)}<circle cx="70" cy="15.5" r="4.5" fill="${T.c1}"/>${r(7, 25, 70, 40, 9, T.c1)}${r(14, 31, 14, 3, 1.5, T.mu)}${r(14, 37, 31, 6, 3, T.tx)}<path d="M14 57l11-5 11 2 14-8 20 5v9H14z" fill="${v}" opacity=".28"/><path d="M14 57l11-5 11 2 14-8 20 5" fill="none" stroke="${v}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   ${r(7, 69, 70, 17, 8, T.c1)}${r(14, 76, 21, 3.4, 1.7, T.tx)}${r(54, 76, 16, 3.4, 1.7, T.mu)}${r(7, 91, 52, 14, 7, T.c2)}<rect x="9" y="93" width="15" height="10" rx="5" fill="${v}" opacity=".38"/><circle cx="70" cy="98" r="7" fill="${cor}"/>`; };
 function cfgAparencia() {
   const ap = apLer(), fund = { escuro: 'Escuro', preto: 'Preto', claro: 'Claro', auto: 'Automático' };
   const salva = () => { localStorage.setItem(AP_KEY, JSON.stringify(ap)); apAplicar(ap); };
-  const letra = () => Math.max(0, LETRAS.findIndex(x => x[0] === ap.texto)), vNiv = () => VIDROS.reduce((a, v) => Math.abs(v[1] - ap.vidro) < Math.abs(a[1] - ap.vidro) ? v : a)[1], fora = () => !CORES.some(c => c[1] === ap.cor.toLowerCase());
+  const letra = () => Math.max(0, LETRAS.findIndex(x => x[0] === ap.texto)), vNiv = () => VIDROS.reduce((a, v) => Math.abs(v[1] - ap.vidro) < Math.abs(a[1] - ap.vidro) ? v : a)[1], fora = () => !ap.cor2 && !CORES.some(c => c[1] === ap.cor.toLowerCase());
   const P = [2100, 2100, 2420, 2380, 2380, 3150, 3120, 3080, 2790, 2760, 2760, 2540, 2510, 2345.67].map((v, i) => [iso(new Date(pd(today()).getTime() - (13 - i) * 2 * 864e5)), v]);
   sheet(`<h2>Aparência</h2>
   <div class="apv" aria-hidden="true"><div class="apv-tela"><div class="apv-in"><div class="nav2"><h1>Olá</h1><div class="hbt"><i class="eye">${ICO_OLHO}</i><i class="eye">${ICO_ENG}</i></div></div>
     <div class="balc"><div class="qh"><div class="qt"><button class="on" tabindex="-1">Conta</button><button tabindex="-1">Reserva</button></div><span class="per">1 mês</span></div><div class="big">${ctHTML('R$ 2.345,67')}</div><div class="mut sm">+R$ 245,67 em 30 dias${EXT}</div>${grafLinha(P, 'apv', 1)}</div>
     <div class="grp">${[['Fatura', 'fecha 05/01 · vence 12/01', 'R$ 987,65'], ['Mercado', 'este mês', 'R$ 432,10'], ['Lazer', 'este mês', 'R$ 210,00']].map(([n, s, v]) => `<div class="fbox"><div><div class="lb" style="margin:0">${n}</div><div class="mut sm">${s}</div></div><div class="fv"><b>${v}</b><i class="set so">›</i></div></div>`).join('')}</div></div>
     <div class="apv-nav">${[['resumo', 'Resumo'], ['fatura', 'Fatura'], ['mes', 'Mês'], ['carteira', 'Carteira']].map(([k, n], i) => `<i${i ? '' : ' class="on"'}>${$(`nav button[data-t=${k}] b`).innerHTML}<s>${n}</s></i>`).join('')}<b>${$('nav .plus b').innerHTML}</b></div></div></div>
-  <h2>Temas prontos</h2><div class="fl prontos">${PRONTOS.map(([n, t, c]) => `<button data-t="${t}" data-c="${c}">${telinha(t, c)}<span>${n}</span></button>`).join('')}</div>
+  <h2>Temas prontos</h2><div class="fl prontos">${PRONTOS.map(([n, c, c2]) => `<button data-t="escuro" data-c="${c}" data-c2="${c2 || ''}">${telinha('escuro', c, c2)}<span>${n}</span></button>`).join('')}</div>
   <h2>Cor</h2><div class="list ajl"><div class="sw">${CORES.map(([n, c]) => `<button data-c="${c}" title="${n}" aria-label="${n}" style="--c:${c}"></button>`).join('')}</div>
     <label class="li tap ocr"><div>Outra cor</div><i></i><input type="color" id="ac" value="${ap.cor}" aria-label="Outra cor"></label></div>
   <h2>Fundo</h2><div class="tms" id="at"></div><p class="mut sm" id="atd"></p>
@@ -430,17 +432,17 @@ function cfgAparencia() {
   <h2>Estilo</h2><div class="list ajl">${menuJ('Transparência da barra', 'av', VIDROS.map(v => v[1]), vNiv(), x => VIDROS.find(v => v[1] == x)[0])}${menuJ('Cantos', 'acn', ['arred', 'reto'], ap.cantos, x => x === 'arred' ? 'Redondos' : 'Retos')}</div>
   <div class="list ajl">${linJ('<span class="ajc">Voltar ao padrão</span>', { id: 'arst', seta: 0 })}</div><div id="atf"></div>`, b => {
     const marca = () => {
-      const cor = ap.cor.toLowerCase(); b.querySelectorAll('.prontos button').forEach(y => y.classList.toggle('on', y.dataset.t === ap.tema && y.dataset.c === cor)); b.querySelectorAll('.sw button').forEach(y => y.classList.toggle('on', y.dataset.c === cor));
-      $('#at', b).innerHTML = Object.keys(fund).map(k => `<button data-v="${k}" class="${k === ap.tema ? 'on' : ''}">${telinha(k, ap.cor)}<span>${fund[k]}</span></button>`).join('');
+      const cor = ap.cor.toLowerCase(); b.querySelectorAll('.prontos button').forEach(y => y.classList.toggle('on', y.dataset.t === ap.tema && y.dataset.c === cor && y.dataset.c2 === (ap.cor2 || ''))); b.querySelectorAll('.sw button').forEach(y => y.classList.toggle('on', y.dataset.c === cor));
+      $('#at', b).innerHTML = Object.keys(fund).map(k => `<button data-v="${k}" class="${k === ap.tema ? 'on' : ''}">${telinha(k, ap.cor, ap.cor2)}<span>${fund[k]}</span></button>`).join('');
       $('#atd', b).textContent = { escuro: 'O de sempre: escuro, sem ser preto puro.', preto: 'Preto puro: gasta menos bateria na tela do iPhone.', claro: 'Claro o dia todo.', auto: 'Claro de dia e escuro à noite, junto com o iPhone.' }[ap.tema] || '';
       const o = $('.ocr', b); o.classList.toggle('on', fora()); o.style.setProperty('--c', ap.cor); $('#ac', b).value = ap.cor; ltx();
     };
     const ltx = () => { const L = LETRAS[+$('#atx', b).value]; $('#atn', b).textContent = L[1] + (L[0] === 'M' ? ' (padrão)' : L[0] === 'G' ? ' (a mesma do iPhone)' : ''); $('.apv', b).style.setProperty('--zv', L[2]); $('.ltr', b).style.setProperty('--n', $('#atx', b).value); };
     const muda = f => { f(); salva(); marca(); };
     // 7.6: o toque fica em cada faixa, que nasce de novo a cada abertura. Na janela inteira (sempre a mesma) o toque da abertura anterior continuava valendo e desfazia o fundo escolhido
-    const toca = e => { const x = e.target.closest('button'); if (!x) return; haptic(); if (x.dataset.v) return muda(() => ap.tema = x.dataset.v); muda(() => { ap.cor = x.dataset.c; if (x.dataset.t) ap.tema = x.dataset.t; }); };
+    const toca = e => { const x = e.target.closest('button'); if (!x) return; haptic(); if (x.dataset.v) return muda(() => ap.tema = x.dataset.v); muda(() => { ap.cor = x.dataset.c; if (x.dataset.t) ap.tema = x.dataset.t; if (x.dataset.c2) ap.cor2 = x.dataset.c2; else delete ap.cor2; }); };
     ['.prontos', '.sw', '#at'].forEach(s => { $(s, b).onclick = toca; });
-    $('#ac', b).oninput = e => muda(() => ap.cor = e.target.value);
+    $('#ac', b).oninput = e => muda(() => { ap.cor = e.target.value; delete ap.cor2; });
     $('#av', b).onchange = e => { muda(() => ap.vidro = +e.target.value); e.target.previousElementSibling.textContent = e.target.selectedOptions[0].text; };
     $('#acn', b).onchange = e => { muda(() => ap.cantos = e.target.value); e.target.previousElementSibling.textContent = e.target.selectedOptions[0].text; };
     // na régua a prévia muda junto com o dedo; a janela inteira só muda ao soltar, sem sair do lugar
@@ -1750,8 +1752,9 @@ function vMais(v) {
    ${L('info', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '8.0 (29/12/2026)';
+const VERSAO = '8.1 (29/12/2026)';
 const NOVIDADES = [
+  ['8.1', '29/12/2026', 'Sete temas prontos novos, cada um com duas cores que combinam: Aurora, Ametista, Lavanda, Orquídea, Vinho, Lagoa e Aço. Uma cor fica nos botões e a outra nos links e nos gráficos. Todos os temas prontos agora têm o fundo escuro, também o Grafite. O tema Verde deu lugar ao Ciano. Saíram dos temas prontos Ouro, Pôr do sol, Claro suave e Céu: as cores e os fundos continuam na mesma tela, para escolher à parte.'],
   ['8.0', '29/12/2026', 'Espaços iguais no app inteiro. Nas janelas, o primeiro quadro fica sempre à mesma distância do título, e o X não encosta mais no que está embaixo. Entre um quadro e outro a distância é a mesma do Resumo. O botão principal fica sempre com a mesma folga, também em Lançar. Em Todos os lançamentos, a linha com o total ficou alinhada com os outros textos. No Mês, o valor do balanço fica à mesma distância do título que na Fatura.'],
   ['7.9', '29/12/2026', 'Assinatura lançada de novo no mesmo mês: o app pergunta se é outra cobrança, e a que já veio não some mais. Mudar de quem é uma assinatura também pergunta a partir de quando vale. Desligar uma assinatura com preço novo marcado não deixa mais uma compra solta no futuro. Assinatura paga pela conta não aparece mais como ativa. Pagamento de fatura ou de dívida com data que ainda não chegou aparece como marcado e só conta no dia. A primeira fatura do controle também avisa quando falta pagar. Apagar uma compra que tem estorno apaga os dois, depois de perguntar. Estorno maior que a compra pede confirmação. Desfazer uma antecipação antiga mostra antes o que muda nas faturas que já fecharam. Fatura aberta paga adiantado mostra no Resumo o que falta e o que você já pagou. App começado do zero sai do modo vazio no primeiro lançamento. O app não aceita mais fatura que vence antes de fechar, duas contas ou dois itens com o mesmo nome, nem gasto de valor zero.'],
   ['7.8', '28/12/2026', 'Mudar o preço de uma assinatura não mexe mais nas faturas que já passaram: o app pergunta a partir de quando vale. Apagar uma assinatura avisa antes que as cobranças antigas somem. Assinatura cancelada no dia da cobrança mantém a cobrança desse dia, e lançada de novo no mesmo dia volta a contar. O leitor de comprovante acha o item mesmo que você tenha mudado o nome, nunca troca gasto por entrada, e benefício disponibilizado entra como vale. Cartão que fecha no fim do mês e vence no começo do outro fica com as datas certas. Nome de item comprido não atrapalha mais o backup. Assinatura não para mais depois de 5 anos. Parcela antiga aparece na hora na tela de trás e não aceita a última fatura antes da primeira. Meta da reserva zerada mostra sem meta. Lembrete dispensado continua dispensado quando o item muda de nome.'],
@@ -2315,6 +2318,7 @@ const temAp = a => !!a && typeof a === 'object' && Object.keys(AP0).some(k => k 
 function voltaAp(a) {
   if (!temAp(a)) return; const v = +a.vidro, t = apLer();
   const n = { tema: [...Object.keys(TEMAS), 'auto'].includes(a.tema) ? a.tema : t.tema, cor: /^#[0-9a-f]{6}$/i.test(a.cor) ? String(a.cor) : t.cor, vidro: v >= 60 && v <= 100 ? v : t.vidro, cantos: ['arred', 'reto'].includes(a.cantos) ? a.cantos : t.cantos, texto: LETRAS.some(x => x[0] === a.texto) ? a.texto : t.texto };
+  if (/^#[0-9a-f]{6}$/i.test(a.cor2) && n.cor === a.cor) n.cor2 = String(a.cor2);
   localStorage.setItem(AP_KEY, JSON.stringify(n)); apAplicar(n);
 }
 async function aplicarRestauro(d) {

@@ -31,7 +31,7 @@ h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.5px}h2{font-size:15px;color:
 .list{background:var(--c1);border:1px solid var(--ln);border-radius:16px;overflow:hidden}
 .li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--ln)}.li:last-child{border:0}.li:active{background:var(--c2)}
 .val{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.val.card-c{color:var(--acc2)}
-.li.terc{background:var(--tercbg)}.li.terc .val,.terc b{color:var(--terc)}.li.prevl{opacity:.55}
+.li.terc .val,.terc b{color:var(--terc)}.li.prevl{opacity:.55}
 .kv{display:flex;justify-content:space-between;padding:6px 0;font-variant-numeric:tabular-nums}.kv span{color:var(--mu)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:var(--c1);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:12px 14px;font-weight:500;font-size:15px;font-family:inherit}
 .chip:active{background:var(--acc);color:var(--sobre,#fff)}.chip.alt{border-color:var(--accl)}
@@ -111,7 +111,7 @@ html{scroll-behavior:smooth}
 .bkbar{background:var(--c1);border:1px solid var(--accl);color:var(--mu);font-size:13px;padding:8px 12px;border-radius:12px;margin:10px 0}.bkbar b{color:var(--acc2)}
 .nextf{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mu);font-size:13px;padding:10px 4px;border-bottom:1px solid var(--ln)}.nextf b{color:var(--acc2);font-size:18px}
 
-:root{--accl:color-mix(in srgb,var(--acc) 45%,var(--ln));--glass:rgba(14,14,22,.92);--sheetbg:var(--c1);--tercbg:#1f1808;--warnbg:#2a1f0b;--warnln:#5a4210;--warntx:#fbbf24}
+:root{--accl:color-mix(in srgb,var(--acc) 45%,var(--ln));--glass:rgba(14,14,22,.92);--sheetbg:var(--c1);--warnbg:#2a1f0b;--warnln:#5a4210;--warntx:#fbbf24}
 #sheetBody{background:var(--sheetbg);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
 body.reto .card,body.reto .list,body.reto .btn,body.reto .inp,body.reto .chip,body.reto .seg,body.reto .seg button,body.reto .rv,body.reto .warn,body.reto .bkbar,body.reto .nav2 button,body.reto #toast{border-radius:6px}
 body.reto #sheetBody{border-radius:10px 10px 0 0}body.reto .bar,body.reto .bar i,body.reto .ht,body.reto .ht i{border-radius:2px}
@@ -337,8 +337,12 @@ body.reto #sheetC .cpj .inp,body.reto #sheetC .dts .dtj{border-radius:5px}
 /* 7.1 defeitos pequenos: bolinha inteira na ponta do gráfico, valor sem quebrar em duas linhas, botão principal com respiro */
 .balg{overflow:visible}.kv b,.fv b,.kv .val{white-space:nowrap}.kv{gap:12px}.kv span{min-width:0;text-wrap:balance}#sheetC>.btn.acc.full:not(#fs){margin-top:18px}
 /* 7.4 gráficos com a mesma pintura: clara na ponta, escura na base */
-#tintas{position:absolute}.ta1{stop-color:var(--acc2)}.ta2{stop-color:var(--acc)}.tp1{stop-color:var(--pos)}.tp2{stop-color:color-mix(in srgb,var(--pos) 58%,var(--c1))}.tn1{stop-color:var(--neg)}.tn2{stop-color:color-mix(in srgb,var(--neg) 58%,var(--c1))}.ts1{stop-color:var(--acc2);stop-opacity:.44}.ts2{stop-color:var(--acc2);stop-opacity:.07}
-.stk i.mi{background:linear-gradient(90deg,var(--acc),var(--acc2))}i.ent{background:linear-gradient(90deg,color-mix(in srgb,var(--pos) 58%,var(--c1)),var(--pos));opacity:.9}
+#tintas{position:absolute}.ta1{stop-color:var(--acc2)}.ta2{stop-color:var(--acc)}.tp1{stop-color:var(--pos)}.tp2{stop-color:color-mix(in srgb,var(--pos) 58%,var(--c1))}.tn1{stop-color:var(--neg)}.tn2{stop-color:color-mix(in srgb,var(--neg) 58%,var(--c1))}
+.stk i.mi{background:linear-gradient(90deg,var(--acc),var(--acc2))}
+/* 8.2 barra da conta: quanto do saldo já é da fatura. Com o dedo no gráfico ela apaga, porque só vale para hoje */
+.stk.sal{margin:10px 0 2px;transition:opacity .15s}.stk.sal+.balg{margin-top:0}.stk.sal:empty{border-radius:5px;background:color-mix(in srgb,var(--tx) 9%,transparent)}[data-g]:has(.seg1) .stk.sal{opacity:.3}body.disc .stk.sal{filter:blur(8px)}body.disc .apv .stk.sal,body.disc .apv .balg{filter:none}
+.lgx{display:flex;align-items:baseline;gap:10px}.lga{flex:1;min-width:0;display:flex;flex-wrap:wrap;height:1lh;overflow:hidden}.lga>span{white-space:pre;max-width:100%;overflow:hidden;text-overflow:ellipsis}[data-g]:has(.seg1) .lgx{display:block}
+i.ent{background:linear-gradient(90deg,color-mix(in srgb,var(--pos) 58%,var(--c1)),var(--pos));opacity:.9}
 /* 7.4 nome em branco, detalhe em cinza: igual nas listas, nas contas e nas categorias */
 .fbox .lb{color:var(--tx);font-size:16px;font-weight:600;line-height:1.3}.cat .kv>span:first-child,.hb2 .kv>span:first-child{color:var(--tx);font-weight:500}.cat .kv b,.hb2 .kv b{font-weight:600}
 /* 7.4 Lançar mais leve: a cor fica nos mais usados, o comprovante mais discreto, sem uma setinha em cada item */
@@ -368,7 +372,7 @@ nav .c{display:none}nav:not(.esc) .on .c,nav.esc .sob .c{display:inline}nav:not(
 #sheetC>h2:first-of-type+:is(.card,.list,.seg,.inp){margin-top:10px}#sheetC>h2:first-child+:is(.card,.list,.seg){margin-top:24px}#sheetC>h2:not(:first-of-type)+.card,#sheetC>.inp+.card{margin-top:8px}
 #sheetC>.btn.acc.full#fs{margin-top:18px}.dto .inp,#sheetC>.inp:has(+.btn.acc){margin-bottom:0}#fx{margin-top:6px}#sheetC .qtl{margin-left:16px}#view .lb .info{margin-top:-16px;margin-bottom:-16px}
 </style></head><body>
-<svg id="tintas" width="0" height="0" aria-hidden="true"><defs><linearGradient id="tA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ta1"/><stop offset="1" class="ta2"/></linearGradient><linearGradient id="tP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="tp1"/><stop offset="1" class="tp2"/></linearGradient><linearGradient id="tN" x1="0" y1="1" x2="0" y2="0"><stop offset="0" class="tn1"/><stop offset="1" class="tn2"/></linearGradient><linearGradient id="tS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ts1"/><stop offset="1" class="ts2"/></linearGradient></defs></svg>
+<svg id="tintas" width="0" height="0" aria-hidden="true"><defs><linearGradient id="tA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ta1"/><stop offset="1" class="ta2"/></linearGradient><linearGradient id="tP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="tp1"/><stop offset="1" class="tp2"/></linearGradient><linearGradient id="tN" x1="0" y1="1" x2="0" y2="0"><stop offset="0" class="tn1"/><stop offset="1" class="tn2"/></linearGradient></defs></svg>
 <div id="ptr"></div><div id="topo" aria-hidden="true"><b></b></div><div id="view"></div>
 <nav><button data-t="resumo" class="on"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="v"><path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/></g><g class="c"><mask id="nH" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><path d="M0 0h24v24H0z" fill="#fff" stroke="none"/><path d="M10 22v-6.2a.9.9 0 0 1 .9-.9h2.2a.9.9 0 0 1 .9.9V22z" fill="#000" stroke="none"/></mask><path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z" fill="currentColor" mask="url(#nH)"/></g></svg></b>Resumo</button><button data-t="fatura"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="v"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></g><g class="c"><mask id="nF" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><path d="M0 0h24v24H0z" fill="#fff" stroke="none"/><path d="M1 10h22M7 15h3.2" stroke="#000" stroke-width="1.9"/></mask><g mask="url(#nF)"><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="currentColor"/></g></g></svg></b>Fatura</button><button data-t="lancar" class="plus" aria-label="Lançar"><b><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5.2v13.6M5.2 12h13.6"/></svg></b></button><button data-t="mes"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="v" d="M5 20v-7M12 20V5M19 20v-10"/><path class="c" d="M5 19.2v-5.4M12 19.2V5.8M19 19.2v-8.4" stroke-width="4"/></svg></b>Mês</button><button data-t="carteira"><b><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="v"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h9A1.5 1.5 0 0 1 17 6.5V8"/><path d="M4 7.5V17a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 17v-6.5A2.5 2.5 0 0 0 17.5 8H5"/><path d="M16 13.8h.01"/></g><g class="c"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M3.1 7.5a3.4 3.4 0 0 1 3.4-3.4h9.1a2.3 2.3 0 0 1 2.3 2.3v.25a.6.6 0 0 1-.6.6H6.4a.75.75 0 0 0 0 1.5h11.1a3.4 3.4 0 0 1 3.4 3.4V17a3.4 3.4 0 0 1-3.4 3.4h-11A3.4 3.4 0 0 1 3.1 17zM16 13a1.55 1.55 0 1 0 0 3.1A1.55 1.55 0 0 0 16 13z"/></g></svg></b>Carteira</button></nav>
 <div id="sheet"><div id="sheetBody"><div id="sheetT"><div class="bt" onclick="$('#sheetBody').scrollTo({top:0,behavior:calmo()?'instant':'smooth'})"><button class="bv" aria-label="Voltar" onclick="event.stopPropagation();VOLTOU=true;$('#sheetC .back').click()"><i>‹</i></button><b aria-hidden="true"></b></div></div><button id="sheetX" aria-label="Fechar" onclick="fechaJan()">✕</button><div id="sheetC"></div></div></div><div id="toast"></div>
@@ -379,21 +383,30 @@ nav .c{display:none}nav:not(.esc) .on .c,nav.esc .sob .c{display:inline}nav:not(
 /* ================== APARÊNCIA (fora dos dados criptografados: nada pessoal) ================== */
 const AP_KEY = 'fin_aparencia', AP0 = { tema: 'escuro', cor: '#5b4fe0', vidro: 92, cantos: 'arred', texto: 'M' };
 const CORES = [['Índigo', '#5b4fe0'], ['Azul', '#2f6fed'], ['Ciano', '#0a8fb5'], ['Turquesa', '#0d9a8c'], ['Verde', '#16a36a'], ['Dourado', '#c08a0a'], ['Laranja', '#e8730c'], ['Vermelho', '#d93636'], ['Rosa', '#db2f7c'], ['Lilás', '#b13fc9'], ['Roxo', '#8b3fd9'], ['Grafite', '#6b7280']];
+// 8.1: temas prontos, todos no fundo escuro. Os de duas cores são pares vizinhos no círculo de cores (matiz perto, claro e escuro bem separados): a 1ª nos botões, a 2ª nos links e nos gráficos. 8.2: o 4º é o destaque (DEST)
+const PRONTOS = [['Roxo noite', '#5b4fe0', '', 'ambar'], ['Aurora', '#5d4bdb', '#43cae7', 'ouro'], ['Ametista', '#7f3bc1', '#f298d5', 'ambar'], ['Lavanda', '#6f5caa', '#cab4f3', 'manteiga'], ['Orquídea', '#a12ca1', '#cea5fd', 'amarelo'], ['Vinho', '#9d2454', '#f09dc4', 'champanhe'], ['Cereja', '#db2f7c', '', 'ceu'], ['Oceano', '#2f6fed', '', 'sol'], ['Ciano', '#0a8fb5', '', 'pessego'], ['Turquesa', '#0d9a8c', '', 'lilas'], ['Lagoa', '#047781', '#82c2f7', 'areia'], ['Aço', '#4c6585', '#a1c3db', 'cobre'], ['Grafite', '#6b7280', '', 'mostarda']];
+// 8.2: destaque = a cor do pedaço que é diferente (a fatura dentro do saldo, a parte de outras pessoas, o que cresceu na reserva, a bolinha de hoje). Era amarelo em tudo; agora cada cor do app tem o seu: a cor oposta no círculo ou a vizinha da oposta, sempre mais clara, longe do verde e do vermelho, que têm significado. [no fundo escuro, no fundo claro]
+const DEST = { ambar: ['#f5a524', '#9a4607'], ouro: ['#face68', '#9a4607'], sol: ['#fdce4e', '#9a4607'], amarelo: ['#f2d855', '#9a4607'], manteiga: ['#ecd386', '#9a4607'], champanhe: ['#e9c170', '#9a4607'], mostarda: ['#e4bf6d', '#9a4607'], areia: ['#f6cc9a', '#9a4607'], pessego: ['#ffb47f', '#9a4607'], cobre: ['#e7a86f', '#9a4607'], ceu: ['#7acdf7', '#0a71b1'], lilas: ['#cea5fd', '#794da5'], anil: ['#a9b0fd', '#5757b2'] };
 const TEMAS = {
-  escuro: { bg: '#0b0b12', c1: '#181824', c2: '#232332', ln: '#2a2a3a', tx: '#ececf3', mu: '#a9a9bd', pos: '#4ade80', neg: '#f87171', terc: '#f5a524', tercbg: '#1f1808', warnbg: '#2a1f0b', warnln: '#5a4210', warntx: '#fbbf24', claro: false },
-  preto: { bg: '#000000', c1: '#141419', c2: '#1f1f27', ln: '#25252e', tx: '#f2f2f5', mu: '#a8a8b6', pos: '#4ade80', neg: '#f87171', terc: '#f5a524', tercbg: '#1a1406', warnbg: '#1f1706', warnln: '#4d380c', warntx: '#fbbf24', claro: false },
-  claro: { bg: '#f3f3f7', c1: '#ffffff', c2: '#ebebf1', ln: '#dadae3', tx: '#15151d', mu: '#50505f', pos: '#11692f', neg: '#c81e1e', terc: '#9a4607', tercbg: '#fff6e5', warnbg: '#fff4dc', warnln: '#f0cf8a', warntx: '#8a5a00', claro: true }
+  escuro: { bg: '#0b0b12', c1: '#181824', c2: '#232332', ln: '#2a2a3a', tx: '#ececf3', mu: '#a9a9bd', pos: '#4ade80', neg: '#f87171', warnbg: '#2a1f0b', warnln: '#5a4210', warntx: '#fbbf24', claro: false },
+  preto: { bg: '#000000', c1: '#141419', c2: '#1f1f27', ln: '#25252e', tx: '#f2f2f5', mu: '#a8a8b6', pos: '#4ade80', neg: '#f87171', warnbg: '#1f1706', warnln: '#4d380c', warntx: '#fbbf24', claro: false },
+  claro: { bg: '#f3f3f7', c1: '#ffffff', c2: '#ebebf1', ln: '#dadae3', tx: '#15151d', mu: '#50505f', pos: '#11692f', neg: '#c81e1e', warnbg: '#fff4dc', warnln: '#f0cf8a', warntx: '#8a5a00', claro: true }
 };
 function apLer() { try { return Object.assign({}, AP0, JSON.parse(localStorage.getItem(AP_KEY)) || {}); } catch (e) { return { ...AP0 }; } }
 function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
 const corViva = (T, cor, cor2) => T.claro ? mix(cor, '#000000', .12) : /^#[0-9a-f]{6}$/i.test(cor2 || '') ? cor2 : mix(cor, '#ffffff', .28); // a cor dos links e dos gráficos: a 2ª do tema pronto ou a própria cor mais clara
+const matiz = h => { const [r, g, b] = hexRgb(h), M = Math.max(r, g, b), d = M - Math.min(r, g, b); return { h: !d ? 0 : (M === r ? (g - b) / d + 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60 % 360, s: M ? d / M : 0, v: M / 255 }; }; // onde a cor fica no círculo (0 a 360), a força dela (0 = cinza) e o quanto é clara
+function corDest(T, cor, cor2) { // a do tema pronto; nas outras cores, pela posição no círculo
+  cor = cor.toLowerCase(); const p = PRONTOS.find(x => x[1] === cor && x[2] === (cor2 || '')), { h, s, v } = matiz(cor), clr = v > .66 ? 'ambar' : ''; // cor clarinha pede um destaque mais forte
+  return DEST[p ? p[3] : s < .2 ? clr || 'mostarda' : [[50, 'ceu'], [120, 'anil'], [165, clr || 'manteiga'], [184, 'lilas'], [207, 'pessego'], [232, 'sol'], [284, 'ambar'], [318, 'amarelo'], [361, 'ceu']].find(x => h < x[0])[1]][T.claro ? 1 : 0];
+}
 function mix(h, alvo, p) { const a = hexRgb(h), b = hexRgb(alvo); return '#' + a.map((x, i) => Math.round(x + (b[i] - x) * p).toString(16).padStart(2, '0')).join(''); }
 function apAplicar(ap) {
   ap = ap || apLer();
   const t = ap.tema === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro') : ap.tema;
   const r = document.documentElement.style, cor = /^#[0-9a-f]{6}$/i.test(ap.cor) ? ap.cor : AP0.cor, T = TEMAS[t] || TEMAS.escuro, al = Math.max(60, Math.min(100, +ap.vidro || 92)) / 100, [cr, cg, cb] = hexRgb(T.c1);
-  for (const k of ['bg', 'c1', 'c2', 'ln', 'tx', 'mu', 'pos', 'neg', 'terc', 'tercbg', 'warnbg', 'warnln', 'warntx']) r.setProperty('--' + k, T[k]);
-  r.setProperty('--acc', cor); r.setProperty('--acc2', corViva(T, cor, ap.cor2));
+  for (const k of ['bg', 'c1', 'c2', 'ln', 'tx', 'mu', 'pos', 'neg', 'warnbg', 'warnln', 'warntx']) r.setProperty('--' + k, T[k]);
+  r.setProperty('--acc', cor); r.setProperty('--acc2', corViva(T, cor, ap.cor2)); r.setProperty('--terc', corDest(T, cor, ap.cor2));
   const lum = h => { const [a, b, c] = hexRgb(h).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * a + .7152 * b + .0722 * c; };
   r.setProperty('--sobre', 1.05 / (lum(cor) + .05) >= 4 ? '#ffffff' : '#10101a');
   r.setProperty('--glass', `rgba(${cr},${cg},${cb},${al})`); r.setProperty('--glassb', `rgba(${hexRgb(T.c2).join(',')},${al})`); r.setProperty('--sheetbg', `rgba(${cr},${cg},${cb},${Math.max(al, .85)})`);
@@ -405,14 +418,12 @@ apAplicar();
 try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (apLer().tema === 'auto') apAplicar(); }); } catch (e) { }
 // 7.4: Aparência refeita. A prévia é o Resumo em miniatura (os mesmos estilos da tela, com números inventados); temas prontos em telinhas; 12 cores; letra em 5 tamanhos na régua; o resto em linhas, como nos outros Ajustes
 const VIDROS = [['Vidro', 70], ['Leve', 85], ['Sólida', 100]], LETRAS = [['P', 'Pequena', .92], ['M', 'Média', .96], ['G', 'Grande', 1], ['X', 'Maior', 1.06], ['Y', 'Máxima', 1.12]];
-// 8.1: todos no fundo escuro. Os de duas cores são pares vizinhos no círculo de cores (matiz perto, claro e escuro bem separados): a 1ª nos botões, a 2ª nos links e nos gráficos
-const PRONTOS = [['Roxo noite', '#5b4fe0'], ['Aurora', '#5d4bdb', '#43cae7'], ['Ametista', '#7f3bc1', '#f298d5'], ['Lavanda', '#6f5caa', '#cab4f3'], ['Orquídea', '#a12ca1', '#cea5fd'], ['Vinho', '#9d2454', '#f09dc4'], ['Cereja', '#db2f7c'], ['Oceano', '#2f6fed'], ['Ciano', '#0a8fb5'], ['Turquesa', '#0d9a8c'], ['Lagoa', '#047781', '#82c2f7'], ['Aço', '#4c6585', '#a1c3db'], ['Grafite', '#6b7280']];
 const telinha = (t, cor, cor2) => { // um iPhone em miniatura com as cores do tema
   if (t === 'auto') return `<svg viewBox="0 0 84 112" aria-hidden="true"><clipPath id="tlA"><path d="M84 0V112H0z"/></clipPath>${telaTl('claro', cor)}<g clip-path="url(#tlA)">${telaTl('escuro', cor, cor2)}</g></svg>`;
   return `<svg viewBox="0 0 84 112" aria-hidden="true">${telaTl(t, cor, cor2)}</svg>`;
 };
-const telaTl = (t, cor, cor2) => { const T = TEMAS[t] || TEMAS.escuro, v = corViva(T, cor, cor2), r = (x, y, w, h, q, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${c}"/>`;
-  return `${r(0, 0, 84, 112, 0, T.bg)}${r(10, 13, 24, 5, 2.5, T.tx)}<circle cx="70" cy="15.5" r="4.5" fill="${T.c1}"/>${r(7, 25, 70, 40, 9, T.c1)}${r(14, 31, 14, 3, 1.5, T.mu)}${r(14, 37, 31, 6, 3, T.tx)}<path d="M14 57l11-5 11 2 14-8 20 5v9H14z" fill="${v}" opacity=".28"/><path d="M14 57l11-5 11 2 14-8 20 5" fill="none" stroke="${v}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+const telaTl = (t, cor, cor2) => { const T = TEMAS[t] || TEMAS.escuro, v = corViva(T, cor, cor2), k = corDest(T, cor, cor2), r = (x, y, w, h, q, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${c}"/>`;
+  return `${r(0, 0, 84, 112, 0, T.bg)}${r(10, 13, 24, 5, 2.5, T.tx)}<circle cx="70" cy="15.5" r="4.5" fill="${T.c1}"/>${r(7, 25, 70, 40, 9, T.c1)}${r(14, 30, 31, 6, 3, T.tx)}${r(14, 40, 24, 3.6, 1.8, cor)}${r(40, 40, 30, 3.6, 1.8, k)}<path d="M14 57l11-3 11 1 13-8 18 6v7H14z" fill="${cor}"/><path d="M14 57l11-3 11 1 13-8 18 6" fill="none" stroke="${v}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="67" cy="53" r="3.6" fill="${k}" stroke="${T.c1}" stroke-width="1.6"/>
   ${r(7, 69, 70, 17, 8, T.c1)}${r(14, 76, 21, 3.4, 1.7, T.tx)}${r(54, 76, 16, 3.4, 1.7, T.mu)}${r(7, 91, 52, 14, 7, T.c2)}<rect x="9" y="93" width="15" height="10" rx="5" fill="${v}" opacity=".38"/><circle cx="70" cy="98" r="7" fill="${cor}"/>`; };
 function cfgAparencia() {
   const ap = apLer(), fund = { escuro: 'Escuro', preto: 'Preto', claro: 'Claro', auto: 'Automático' };
@@ -421,7 +432,7 @@ function cfgAparencia() {
   const P = [2100, 2100, 2420, 2380, 2380, 3150, 3120, 3080, 2790, 2760, 2760, 2540, 2510, 2345.67].map((v, i) => [iso(new Date(pd(today()).getTime() - (13 - i) * 2 * 864e5)), v]);
   sheet(`<h2>Aparência</h2>
   <div class="apv" aria-hidden="true"><div class="apv-tela"><div class="apv-in"><div class="nav2"><h1>Olá</h1><div class="hbt"><i class="eye">${ICO_OLHO}</i><i class="eye">${ICO_ENG}</i></div></div>
-    <div class="balc"><div class="qh"><div class="qt"><button class="on" tabindex="-1">Conta</button><button tabindex="-1">Reserva</button></div><span class="per">1 mês</span></div><div class="big">${ctHTML('R$ 2.345,67')}</div><div class="mut sm">+R$ 245,67 em 30 dias${EXT}</div>${grafLinha(P, 'apv', 1)}</div>
+    <div class="balc"><div class="qh"><div class="qt"><button class="on" tabindex="-1">Conta</button><button tabindex="-1">Reserva</button></div><span class="per">1 mês</span></div><div class="big">${ctHTML('R$ 2.345,67')}</div>${linG(PT3 + 'fatura: R$ 987,65')}${barConta(2345.67, 987.65)}${grafLinha(P, 'apv', 1)}</div>
     <div class="grp">${[['Fatura', 'fecha 05/01 · vence 12/01', 'R$ 987,65'], ['Mercado', 'este mês', 'R$ 432,10'], ['Lazer', 'este mês', 'R$ 210,00']].map(([n, s, v]) => `<div class="fbox"><div><div class="lb" style="margin:0">${n}</div><div class="mut sm">${s}</div></div><div class="fv"><b>${v}</b><i class="set so">›</i></div></div>`).join('')}</div></div>
     <div class="apv-nav">${[['resumo', 'Resumo'], ['fatura', 'Fatura'], ['mes', 'Mês'], ['carteira', 'Carteira']].map(([k, n], i) => `<i${i ? '' : ' class="on"'}>${$(`nav button[data-t=${k}] b`).innerHTML}<s>${n}</s></i>`).join('')}<b>${$('nav .plus b').innerHTML}</b></div></div></div>
   <h2>Temas prontos</h2><div class="fl prontos">${PRONTOS.map(([n, c, c2]) => `<button data-t="escuro" data-c="${c}" data-c2="${c2 || ''}">${telinha('escuro', c, c2)}<span>${n}</span></button>`).join('')}</div>
@@ -945,13 +956,18 @@ function vResumo(v) {
   <button class="btn ghost full" onclick="abreTodos()">Ver todos</button>`;
   poeAbas();
 }
-function graficoRes(per) { // colunas: 7 dias uma por dia, 1 mês de 3 em 3 dias, 3 meses por semana, o resto mês a mês (4.1; período na 6.0)
-  const t = today(), at = ym(t), dias = per === 7 ? 1 : per === 1 ? 3 : per === 3 ? 7 : 0, D = [];
-  if (dias) for (let k = per === 7 ? 6 : per === 1 ? 9 : 12; k >= 0; k--) { const h = pd(t), d = iso(new Date(h.getFullYear(), h.getMonth(), h.getDate() - k * dias)); if (d >= DB.cfg.inicio) D.push([d, dShort(d)]); }
-  else for (let k = Math.max(ym(DB.cfg.inicio), per ? at - per + 1 : 0); k <= at; k++) { const fim = iso(new Date(Math.floor(k / 12), k % 12 + 1, 0)); D.push([fim < t ? fim : t, MESES[k % 12]]); }
+function graficoRes(per, H = GH + 16) { // colunas: 7 dias uma por dia, 1 mês de 3 em 3 dias, 3 meses por semana, o resto mês a mês (4.1; período na 6.0). 8.2: a ponta é o que cresceu desde a coluna anterior; 16 mais alto porque a conta, ao lado, tem a barra
+  const t = today(), at = ym(t), ini = DB.cfg.inicio, dias = per === 7 ? 1 : per === 1 ? 3 : per === 3 ? 7 : 0, D = [];
+  const dia = k => { const h = pd(t); return iso(new Date(h.getFullYear(), h.getMonth(), h.getDate() - k * dias)); }, mesF = k => { const f = iso(new Date(Math.floor(k / 12), k % 12 + 1, 0)); return f < t ? f : t; };
+  if (dias) for (let k = per === 7 ? 6 : per === 1 ? 9 : 12; k >= 0; k--) { const d = dia(k); if (d >= ini) D.push([d, dShort(d), dia(k + 1)]); }
+  else for (let k = Math.max(ym(ini), per ? at - per + 1 : 0); k <= at; k++) D.push([mesF(k), MESES[k % 12], mesF(k - 1)]);
   const N = D.length, salto = Math.ceil(N / (dias ? 5 : 12));
-  return colunas('R', D.map(([d, n], i) => { const u = i === N - 1; return { n: (N - 1 - i) % salto ? '' : dias && u ? 'hoje' : n, v: saldos(d).R, on: u, t: dias || u ? 'no dia ' + diaTx(d) : `no fim de ${MESESF[+d.slice(5, 7) - 1]} de ${d.slice(0, 4)}` }; }));
+  return colunas('R', D.map(([d, n, antes], i) => { const u = i === N - 1, v = saldos(d).R, c = antes < ini ? 0 : r2(v - saldos(antes).R); return { n: (N - 1 - i) % salto ? '' : dias && u ? 'hoje' : n, v, o: v > 0 ? Math.max(0, c) : 0, on: u, t: (dias || u ? 'no dia ' + diaTx(d) : `no fim de ${MESESF[+d.slice(5, 7) - 1]} de ${d.slice(0, 4)}`) + (Math.abs(c) > .004 ? ' · ' + junto(c, true) : '') }; }), { H, forte: 1 });
 }
+// 8.2: a bolinha da legenda e a barra da conta: quanto do saldo de hoje já é da fatura (o mesmo valor das linhas de Fatura do Resumo)
+const PT3 = '<i class="pt" style="background:var(--terc)"></i>';
+const fatConta = () => { const P = fatPendentes(), ab = Math.max(0, faltaAb(fatura(fatAberta()))); return { n: P.length + (ab > .004), v: r2(P.reduce((a, f) => a + f.falta, ab)) }; };
+const barConta = (v, f) => { const parte = r2(Math.min(Math.max(0, v), Math.max(0, f))), resto = r2(Math.max(0, v) - parte); return `<div class="stk sal">${resto > .004 ? `<i class="mi" style="flex:${resto} 0 0"></i>` : ''}${parte > .004 ? `<i style="flex:${parte} 0 0;background:var(--terc)"></i>` : ''}</div>`; };
 // 3: recibo do mês que acabou (dias 1 a 5)
 function recibo() {
   const t = pd(today()), m = ym(today()) - 1; if (t.getDate() > 5 || m < ym(DB.cfg.inicio) || !inteiro(m) || (DB.cfg.recibo || 0) >= m) return '';
@@ -984,7 +1000,7 @@ const juntaE = L => L.length > 1 ? L.slice(0, -1).join(', ') + ' e ' + L[L.lengt
 function linhaConferir() {
   const V = avisoVelhos(); if (!V.length) return '';
   const igual = V.every(([, d]) => d === V[0][1]), dias = igual ? ` <span class="mut sm">${V[0][1]} dias</span>` : '', curto = V.length > 1 ? `<b>Conferir ${V.length} contas</b>${dias}` : `<b>Conferir ${esc(V[0][0])}</b>`;
-  return `<div class="li tap" onclick="conferir()"><i class="pt" style="background:var(--warntx)"></i><div data-c="${esc(curto)}"><b>Conferir ${juntaE(V.map(([n, d]) => esc(n) + (igual ? '' : ` (${d} dias)`)))}</b>${dias}</div><button class="btn sm-btn" id="cfBate" onclick="confirmaAviso(event)">Bate ✓</button></div>`;
+  return `<div class="li tap" onclick="conferir()"><i class="pt" style="background:var(--terc)"></i><div data-c="${esc(curto)}"><b>Conferir ${juntaE(V.map(([n, d]) => esc(n) + (igual ? '' : ` (${d} dias)`)))}</b>${dias}</div><button class="btn sm-btn" id="cfBate" onclick="confirmaAviso(event)">Bate ✓</button></div>`;
 }
 // 4.8: avisos do Resumo num quadro só, uma linha por aviso. Fatura vencida continua vermelha e separada
 let AVA = false; // 6.5: avisos abertos ou só o primeiro, numa linha
@@ -992,9 +1008,9 @@ let AVA = false; // 6.5: avisos abertos ou só o primeiro, numa linha
 function cabeAviso(v) { const a = v.querySelector('.avu [data-c]'); if (a && !AVA && a.scrollWidth > a.clientWidth + 1) a.innerHTML = a.dataset.c; }
 function avisosResumo() {
   const L = [], dd = DB.lastBk ? Math.round((pd(today()) - pd(DB.lastBk)) / 864e5) : null, E = esquecidos(), ln = (cor, t, sub, ac) => `<div class="li tap" onclick="${ac}"><i class="pt" style="background:var(--${cor})"></i><div><b>${t}</b> <span class="mut sm">${sub}</span></div><i class="set so">›</i></div>`;
-  for (const f of fatPendentes()) if (f.info.venc >= today()) L.push(ln('warntx', `Pagar fatura de ${brl(f.falta)}`, `vence ${dShort(f.info.venc)}${txtMarc(f)}`, `VIEWF=${f.m};go('fatura')`));
+  for (const f of fatPendentes()) if (f.info.venc >= today()) L.push(ln('terc', `Pagar fatura de ${brl(f.falta)}`, `vence ${dShort(f.info.venc)}${txtMarc(f)}`, `VIEWF=${f.m};go('fatura')`));
   const bk = dd === null || dd >= sec().bkDias ? ln('acc2', 'Fazer backup', dd === null ? 'nenhum ainda' : `último há ${dd} dias`, 'backup()') : ''; if (bk && dd !== null && dd >= 2 * sec().bkDias) L.push(bk);
-  if (E.length) L.push(!AVA && (L.length || linhaConferir() || dd === null || dd >= sec().bkDias) ? ln('warntx', E.length > 1 ? `Faltam ${E.length} lançamentos do mês` : `Ainda não lançou ${esc(E[0].n)}`, '', 'AVA=true;haptic();render()') : `<div class="li esq"><i class="pt" style="background:var(--warntx)"></i><div><div class="sm mut" style="margin-bottom:6px">Ainda não lançou em ${MESESF[ym(today()) % 12]}</div>${E.map(e => `<span class="ech"><b class="tap" onclick="abrirForm(${js(e.n)})">${esc(e.n)}</b> <span class="mut">até dia ${e.dia}</span><button class="xx" aria-label="não lembrar este mês" onclick="dispensar(${js(e.n)})">✕</button></span>`).join('')}</div></div>`);
+  if (E.length) L.push(!AVA && (L.length || linhaConferir() || dd === null || dd >= sec().bkDias) ? ln('terc', E.length > 1 ? `Faltam ${E.length} lançamentos do mês` : `Ainda não lançou ${esc(E[0].n)}`, '', 'AVA=true;haptic();render()') : `<div class="li esq"><i class="pt" style="background:var(--terc)"></i><div><div class="sm mut" style="margin-bottom:6px">Ainda não lançou em ${MESESF[ym(today()) % 12]}</div>${E.map(e => `<span class="ech"><b class="tap" onclick="abrirForm(${js(e.n)})">${esc(e.n)}</b> <span class="mut">até dia ${e.dia}</span><button class="xx" aria-label="não lembrar este mês" onclick="dispensar(${js(e.n)})">✕</button></span>`).join('')}</div></div>`);
   L.push(linhaConferir()); if (bk && !L.includes(bk)) L.push(bk);
   const T = L.filter(Boolean), m = T.length - 1; if (!T.length) return '';
   return `<div class="list avs">${m ? `<div class="avu ${AVA ? 'ab' : ''}">${T[0]}<button class="avn ${AVA ? 'ab' : ''}" aria-label="${AVA ? 'mostrar só um aviso' : `ver mais ${pl(m, 'aviso')}`}" onclick="AVA=!AVA;haptic();render()">${AVA ? '' : '+' + m}</button></div>` : T[0]}${AVA ? T.slice(1).join('') : ''}</div>`;
@@ -1117,6 +1133,7 @@ function completaPat(T) {
   }; CPT = setTimeout(vai, 450);
 }
 const EXT = '<span class="ext">extrato ›</span>';
+const linG = (a, b) => `<div class="mut sm lgx"><span class="lga"><span>${a}</span>${b ? `<span> · ${b}</span>` : ''}</span>${EXT}</div>`; // 8.2: o "extrato" fica sempre na mesma linha; se não couber tudo, some a segunda parte
 function corpoG(k) {
   const p = perDe(k);
   if (k === 'bal' && p === 7) { // semana não tem meta: só o que entrou menos o que saiu
@@ -1127,16 +1144,20 @@ function corpoG(k) {
     const m = ym(today()), m0 = Math.max(Math.min(m, ym(DB.cfg.inicio)), p ? m - p + 1 : 0), n = m - m0 + 1; let b = 0, meta = 0; for (let x = m0; x <= m; x++) { b += mes(x).bal; meta += metaDe(x); } meta = r2(meta); b = r2(b); const dm = n > 1 ? ` de ${n} meses` : '', fn = fatPendentes().length, fp = r2(fatPendentes().reduce((a, f) => a + f.falta, 0));
     return `<div class="big ${b < 0 ? 'neg' : b >= meta && !fp ? 'pos' : ''}">${brl(b, true)}</div><div class="mut sm">${fp ? `falta${fn > 1 ? 'm' : ''} pagar ${fn > 1 ? fn + ' faturas' : 'a fatura'}${fn > 1 ? ':' : ' de'} ${brl(fp)}` : b >= meta ? `${brl(b - meta)} acima da meta${dm}` : `faltam ${brl(meta - b)} para a meta${dm}`}</div>${graficoBal(iso(new Date(Math.floor(m0 / 12), m0 % 12, 1)), iso(new Date(Math.floor(m / 12), m % 12 + 1, 0)), meta)}`;
   }
-  if (k === 'R') { const v = saldos(today()).R; return `<div class="big ${v < 0 ? 'neg' : ''}">${brl(v)}</div><div class="mut sm">${+DB.cfg.metaRes > 0 ? `${Math.min(100, Math.round(v / DB.cfg.metaRes * 100))}% da meta de ${brl(DB.cfg.metaRes)}` : 'sem meta'}${EXT}</div>${graficoRes(p)}`; }
-  const { P, tx, ok } = k === 'pat' ? seriePat(p) : serieB(p), T = P[P.length - 1][1], dif = r2(T - P[0][1]);
-  return `<div class="big ${T < 0 ? 'neg' : ''}">${brl(T)}</div><div class="mut sm">${P.length > 1 ? `${brl(dif, true)} ${tx}` : k === 'pat' ? '' : 'saldo de hoje'}${k === 'pat' ? (P.length > 1 ? ' · ' : '') + 'tirando o que deve' : EXT}</div>${grafLinha(P, k, ok)}`;
+  if (k === 'R') {
+    const v = saldos(today()).R, g = graficoRes(p), mt = +DB.cfg.metaRes, pc = mt > 0 ? `${Math.min(100, Math.round(v / mt * 100))}% da meta` : '', cr = g.includes('var(--terc)') ? `${PT3}cresceu ${{ 7: 'no dia', 1: 'em 3 dias', 3: 'na semana' }[p] || 'no mês'}` : '';
+    return `<div class="big ${v < 0 ? 'neg' : ''}">${brl(v)}</div>${cr ? linG(cr, pc) : linG(pc ? `${pc} de ${brl(mt)}` : 'sem meta')}${g}`;
+  }
+  const { P, tx, ok } = k === 'pat' ? seriePat(p) : serieB(p), T = P[P.length - 1][1], dif = r2(T - P[0][1]), F = k === 'B' ? fatConta() : { v: 0 };
+  const mud = P.length > 1 ? `${brl(dif, true)} ${tx}` : '';
+  return `<div class="big ${T < 0 ? 'neg' : ''}">${brl(T)}</div>${k === 'pat' ? `<div class="mut sm">${mud}${mud && ' · '}tirando o que deve</div>` : linG(F.v > .004 ? `${PT3}${F.n > 1 ? 'faturas' : 'fatura'}: ${brl(F.v)}` : mud || 'saldo de hoje') + barConta(T, F.v)}${grafLinha(P, k, ok)}`;
 }
 // 6.4: colunas no mesmo desenho em todo o app. C = [{ n: nome, v: valor, o: pedaço de cima (outra cor), b: número grande, t: linha de baixo, on: destaque }]
 // 7.2: o valor inteiro, sem centavos ("3.971"): mais curto que "4,0 mil" e exato
 const semC = v => (v < 0 ? '−' : '') + (Math.abs(v) < 1 ? Math.abs(v).toFixed(2).replace('.', ',') : Math.round(Math.abs(v)).toLocaleString('pt-BR'));
 const TINTA = { acc: 'url(#tA)', acc2: 'url(#tA)', pos: 'url(#tP)', neg: 'url(#tN)' }; // 7.4: definidas no começo da página
-function colunas(k, C, { W = GW, H = GH, cor = 'acc', cor2 = 'terc', meta = 0 } = {}) {
-  const N = C.length, vs = C.map(c => c.v || 0), alto = Math.max(1, meta, ...vs), fundo = Math.min(0, ...vs), slot = W / Math.max(N, 3), bw = Math.min(56, slot * .62), x0 = (W - slot * N) / 2, r = Math.min(6, bw / 3), alg = C.some(c => c.on), a = 15, b = fundo < 0 ? 15 : 0;
+function colunas(k, C, { W = GW, H = GH, cor = 'acc', cor2 = 'terc', meta = 0, forte = 0 } = {}) { // forte = todas na cor cheia, mesmo com uma em destaque
+  const N = C.length, vs = C.map(c => c.v || 0), alto = Math.max(1, meta, ...vs), fundo = Math.min(0, ...vs), slot = W / Math.max(N, 3), bw = Math.min(56, slot * .62), x0 = (W - slot * N) / 2, r = Math.min(6, bw / 3), alg = !forte && C.some(c => c.on), a = 15, b = fundo < 0 ? 15 : 0;
   const Y = v => a + (alto - v) / (alto - fundo) * (H - a - b), z = Y(0), meio = i => x0 + (i + .5) * slot, no = (i, m) => Math.min(W - m, Math.max(m, meio(i)));
   // 7.2: toda coluna mostra o seu número. Quando são muitas, os números estreitam juntos até caber (FN = largura, até 66%); se nem assim couber, só nas colunas que têm nome embaixo, ou uma sim e outra não
   const alt = i => vs[i] < 0 ? Math.max(2, Y(vs[i]) - z) : z - Math.min(z - 2, Y(vs[i])), R = C.map((c, i) => Math.abs(vs[i]) < .005 ? null : { i, t: semC(vs[i]), y: vs[i] < 0 ? z + alt(i) + 13 : Math.max(8, z - alt(i) - 6) }).filter(Boolean);
@@ -1172,13 +1193,13 @@ function quadroProx() {
 function grafLinha(P, k, ok) { // ok = os pontos incluem o maior e o menor valor de verdade
   const W = GW, H = GH, v = P.map(x => x[1]), mx = Math.max(...v), mn = Math.min(...v), Y = x => mx === mn ? H / 2 : 19 + (mx - x) / (mx - mn) * (H - 38);
   if (P.length < 2) return `<svg class="balg" width="100%" viewBox="0 -4 ${W} ${H + 26}"><text x="${W / 2}" y="${H / 2}" fill="var(--mu)" font-size="12" text-anchor="middle">O gráfico aparece a partir de amanhã</text></svg>`;
-  const d0 = pd(P[0][0]), dT = pd(P[P.length - 1][0]) - d0, q = v.map((x, i) => [(pd(P[i][0]) - d0) / dT * (W - 12), Y(x)]), p = 'M' + q.map(([a, b]) => a.toFixed(1) + ' ' + b.toFixed(1)).join(' L'), [lx, ly] = q[q.length - 1], ini = P[0][0];
+  const d0 = pd(P[0][0]), dT = pd(P[P.length - 1][0]) - d0, q = v.map((x, i) => [(pd(P[i][0]) - d0) / dT * (W - 12), Y(x)]), p = 'M' + q.map(([a, b]) => a.toFixed(1) + ' ' + b.toFixed(1)).join(' L'), [lx, ly] = q[q.length - 1], ini = P[0][0], zr = mn > 0 ? H : mx < 0 ? 0 : Y(0); // 8.2: pintado como as colunas, da linha até o zero; se o zero está fora do desenho, até a borda do lado dele
   const gp = ligaG(k, q.map(([a, b], i) => [a, b, brl(v[i]), diaTx(P[i][0]), v[i] < 0 ? 'neg' : '', null, v[i], P[i][0]]));
   // 7.3: o maior e o menor valor do período escritos na linha (o de hoje já é o número grande); nunca em cima dela, porque o maior fica acima e o menor abaixo de tudo
-  const tMx = semC(mx), tMn = semC(mn), pico = (i, t, up) => { if (!ok || mx === mn || i === v.length - 1 || Math.abs(v[i] - v[v.length - 1]) < .005) return ''; const [a, b] = q[i], y = b + (up ? -8 : 17), m = largTx(t) / 2 + 1; let x = Math.min(W - m, Math.max(m, a)); if (x + m > lx - 13 && Math.abs(y - 4 - ly) < 17) x = lx - 13 - m;
-    return `<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="3" fill="var(--acc2)" stroke="var(--c1)" stroke-width="1.5"/><text class="pico" x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="var(--tx)" font-size="${FL}" font-weight="600" text-anchor="middle" opacity=".8">${t}</text>`; }, picos = pico(v.indexOf(mx), tMx, 1) + (tMx === tMn ? '' : pico(v.lastIndexOf(mn), tMn, 0));
-  return `<svg class="balg" width="100%" viewBox="0 -4 ${W} ${H + 26}" ${gp}><path d="${p} L${lx} ${H} L0 ${H} Z" fill="url(#tS)"/>${mn < 0 && mx > 0 ? `<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mu)" opacity=".28"/>` : ''}<path d="${p}" fill="none" stroke="var(--acc2)" stroke-width="2.5" stroke-linejoin="round"/>${picos}
-  <circle cx="${lx}" cy="${ly}" r="11" fill="var(--acc2)" opacity=".18"/><circle cx="${lx}" cy="${ly}" r="6" fill="var(--acc2)" stroke="var(--c1)" stroke-width="3"/><text x="0" y="${H + 18}" fill="var(--mu)" font-size="${FL}">${ini.slice(0, 4) === today().slice(0, 4) ? dShort(ini) : dBR(ini)}</text><text x="${W}" y="${H + 18}" fill="var(--tx)" font-size="${FL}" text-anchor="end">hoje</text></svg>`;
+  const tMx = semC(mx), tMn = semC(mn), pico = (i, t, up) => { if (!ok || mx === mn || i === v.length - 1 || Math.abs(v[i] - v[v.length - 1]) < .005) return ''; const [a, b] = q[i], den = zr === (up ? 0 : H), y = b + (up ? den ? -7 : -8 : den ? 15 : 17), m = largTx(t) / 2 + 1; let x = Math.min(W - m, Math.max(m, a)); if (x + m > lx - 13 && Math.abs(y - 4 - ly) < 17) x = lx - 13 - m; if (den) x = Math.max(m + 4, Math.min(x, lx - 4 - m)); // o número do lado da pintura fica dentro dela, na cor que se lê ali
+    return `<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="3" fill="var(--acc2)" stroke="var(--c1)" stroke-width="1.5"/><text class="pico" x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="var(--${den ? 'sobre' : 'tx'})" font-size="${FL}" font-weight="600" text-anchor="middle" opacity="${den ? .92 : .8}">${t}</text>`; }, picos = pico(v.indexOf(mx), tMx, 1) + (tMx === tMn ? '' : pico(v.lastIndexOf(mn), tMn, 0));
+  return `<svg class="balg" width="100%" viewBox="0 -4 ${W} ${H + 26}" ${gp}><path d="${p} L${lx} ${zr} L0 ${zr} Z" fill="url(#tA)"/>${mn <= 0 && mx >= 0 ? `<line x1="0" x2="${W}" y1="${zr}" y2="${zr}" stroke="var(--mu)" opacity=".5"/>` : ''}<path d="${p}" fill="none" stroke="var(--acc2)" stroke-width="2.5" stroke-linejoin="round"/>${picos}
+  <circle cx="${lx}" cy="${ly}" r="11" fill="var(--terc)" opacity=".28"/><circle cx="${lx}" cy="${ly}" r="6" fill="var(--terc)" stroke="var(--c1)" stroke-width="3"/><text x="0" y="${H + 18}" fill="var(--mu)" font-size="${FL}">${ini.slice(0, 4) === today().slice(0, 4) ? dShort(ini) : dBR(ini)}</text><text x="${W}" y="${H + 18}" fill="var(--tx)" font-size="${FL}" text-anchor="end">hoje</text></svg>`;
 }
 const dvBal = l => { const it = item(l.i), c = contaDe(l), v = +l.v; return it.tipo === 'Entrada' && c !== 'V' ? v : (it.tipo === 'Gasto' && c === 'B') || it.tipo === 'Pagamento de fatura' ? -v : 0; }; // o que cada lançamento muda no balanço
 function graficoBal(de, ate, meta) { // soma dia a dia, de "de" até hoje; sem meta (null), não desenha a linha dela
@@ -1752,8 +1773,9 @@ function vMais(v) {
    ${L('info', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '8.1 (29/12/2026)';
+const VERSAO = '8.2 (29/12/2026)';
 const NOVIDADES = [
+  ['8.2', '29/12/2026', 'O gráfico das contas no Resumo ganhou a pintura cheia, igual às colunas da Fatura. Uma barra mostra quanto do saldo da conta já é da fatura. Na reserva, a ponta de cada coluna é o que cresceu naquele período. O Patrimônio ficou com a mesma pintura. O que era sempre amarelo agora muda com o tema: cada um tem a cor que combina com ele. Roxo noite e Ametista continuam com o amarelo de antes.'],
   ['8.1', '29/12/2026', 'Sete temas prontos novos, cada um com duas cores que combinam: Aurora, Ametista, Lavanda, Orquídea, Vinho, Lagoa e Aço. Uma cor fica nos botões e a outra nos links e nos gráficos. Todos os temas prontos agora têm o fundo escuro, também o Grafite. O tema Verde deu lugar ao Ciano. Saíram dos temas prontos Ouro, Pôr do sol, Claro suave e Céu: as cores e os fundos continuam na mesma tela, para escolher à parte.'],
   ['8.0', '29/12/2026', 'Espaços iguais no app inteiro. Nas janelas, o primeiro quadro fica sempre à mesma distância do título, e o X não encosta mais no que está embaixo. Entre um quadro e outro a distância é a mesma do Resumo. O botão principal fica sempre com a mesma folga, também em Lançar. Em Todos os lançamentos, a linha com o total ficou alinhada com os outros textos. No Mês, o valor do balanço fica à mesma distância do título que na Fatura.'],
   ['7.9', '29/12/2026', 'Assinatura lançada de novo no mesmo mês: o app pergunta se é outra cobrança, e a que já veio não some mais. Mudar de quem é uma assinatura também pergunta a partir de quando vale. Desligar uma assinatura com preço novo marcado não deixa mais uma compra solta no futuro. Assinatura paga pela conta não aparece mais como ativa. Pagamento de fatura ou de dívida com data que ainda não chegou aparece como marcado e só conta no dia. A primeira fatura do controle também avisa quando falta pagar. Apagar uma compra que tem estorno apaga os dois, depois de perguntar. Estorno maior que a compra pede confirmação. Desfazer uma antecipação antiga mostra antes o que muda nas faturas que já fecharam. Fatura aberta paga adiantado mostra no Resumo o que falta e o que você já pagou. App começado do zero sai do modo vazio no primeiro lançamento. O app não aceita mais fatura que vence antes de fechar, duas contas ou dois itens com o mesmo nome, nem gasto de valor zero.'],
@@ -1887,7 +1909,7 @@ function cfgCartao() {
   <p class="mut sm">Vale da fatura aberta em diante. As que você acertou abaixo e as que já fecharam não mudam.</p>
   <h2>Datas de cada fatura</h2>
   <div class="list ajl dts"><div class="dth"><span></span><span>fecha</span><span>vence</span></div>${ms.map(m => { const f = fatInfo(m); return `<div class="li"><b>${mLabel(m)}</b>${dt(m, 'fech', f.fech)}${dt(m, 'venc', f.venc)}</div>`; }).join('')}</div>
-  <p class="mut sm">Toque na data para acertar pelo app do cartão.${ms.some(m => m >= ab && fdsFat(m)) ? ' <span class="fdsx">Em amarelo: cai no fim de semana</span> e o banco costuma mudar.' : ''}</p>
+  <p class="mut sm">Toque na data para acertar pelo app do cartão.${ms.some(m => m >= ab && fdsFat(m)) ? ' <span class="fdsx">Nesta cor: cai no fim de semana</span> e o banco costuma mudar.' : ''}</p>
   <button class="btn acc full" id="sv">Salvar</button>`, b => {
     const mostra = i => { const l = i.parentNode; if (i.value) { l.firstChild.textContent = diaS(i.value); l.classList.toggle('fdsx', !!fds(i.value)); } }; b.querySelectorAll('input[data-m]').forEach(i => i.onchange = i.oninput = () => mostra(i));
     $('#sv', b).onclick = () => {

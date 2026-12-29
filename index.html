@@ -489,7 +489,9 @@ let CACHE = {}; const zera = () => { CACHE = {}; };
 function memo(k, f) { const t = today(), key = k + '|' + t + '|' + (DB ? DB.lanc.length : 0); if (!(key in CACHE)) CACHE[key] = f(); return CACHE[key]; }
 // 6.9: cada gasto guarda como foi pago. Antes, o que era igual ao padrão do item ficava sem conta, e mudar o item mudava o passado
 function fixaConta() { let n = 0; for (const l of DB.lanc) if (!l.p) { const it = item(l.i); if (it && (it.tipo === 'Gasto' || it.dev || it.rend)) { l.p = it.conta; n++; } } return n; }
-function save(leve) { if (leve !== true) zera(); if (!DB || !KEYC) return; if (leve !== true) fixaConta(); const snap = JSON.stringify(DB), k = KEYC; SAVEQ = SAVEQ.then(() => encStore(snap, k)).then(() => naoSalvou(false), () => naoSalvou(true)); }
+// 7.9: app começado do zero deixa de ser vazio no 1º lançamento (as telas únicas de versões antigas não valem para ele)
+function usado() { if (!DB.novo || !DB.lanc.length) return false; delete DB.novo; DB.cfg.org56 = DB.cfg.rend66 = 1; return true; }
+function save(leve) { if (leve !== true) zera(); if (!DB || !KEYC) return; if (leve !== true) { fixaConta(); usado(); } const snap = JSON.stringify(DB), k = KEYC; SAVEQ = SAVEQ.then(() => encStore(snap, k)).then(() => naoSalvou(false), () => naoSalvou(true)); }
 // 6.7: se um dia não salvar, o aviso fica na tela até salvar de novo (antes sumia em segundos)
 function naoSalvou(sim) { const e = $('#nsalvo'); if (!sim) { if (e) e.remove(); return; } if (e) return; const d = document.createElement('div'); d.id = 'nsalvo'; d.setAttribute('role', 'alert'); d.innerHTML = '<b>Não consegui salvar.</b><br>Se fechar o app, o que você mudou se perde.<br><b>Toque para fazer um backup agora ›</b>'; d.onclick = () => { if (DB && KEYC) backup(); }; document.body.appendChild(d); }
 const semSalvar = () => !!(DB && KEYC && $('#nsalvo')); // com mudança sem salvar, o app não trava nem recarrega sozinho: ela se perderia
@@ -555,7 +557,7 @@ function saldos0(ate) {
 function assinaturas() {
   const L = valid(), t = today(), out = [];
   for (const it of DB.items.filter(i => i.ass)) {
-    const ls = L.filter(l => l.i === it.n), ult = ls.filter(l => +l.v > 0).pop(); if (!ult || ls.slice(ls.indexOf(ult) + 1).some(x => +x.v === 0)) continue; // 7.8: vale a ordem em que foi lançado, não só o dia
+    const ls = L.filter(l => l.i === it.n), ult = ls.filter(l => +l.v > 0).pop(); if (!ult || contaDe(ult) !== 'C' || ls.slice(ls.indexOf(ult) + 1).some(x => +x.v === 0)) continue; // 7.9: só o cartão cobra sozinho todo mês; paga pela conta, entra uma vez; // 7.8: vale a ordem em que foi lançado, não só o dia
     let k = 0, prox = ult.d; while (prox < t && k < 1200) prox = addMonths(ult.d, ++k);
     out.push({ n: it.n, v: +ult.v, prox, l: ult });
   }
@@ -584,7 +586,7 @@ function cobrancas0() {
       const ka = L.indexOf(l), canc = L.find((x, j) => j > ka && x.i === l.i && +x.v === 0); // 7.8: só o cancelamento lançado depois dela; a cobrança do próprio dia fica
       const nova = L.find(x => x.i === l.i && +x.v > 0 && x.d > l.d); // lançou de novo (preço novo): a antiga para no mês da nova
       for (let k = 0; k < 1200; k++) {
-        const q = addMonths(l.d, k); if (canc && k && q > canc.d) break; if (nova && k && ym(q) >= ym(nova.d)) break;
+        const q = addMonths(l.d, k); if (canc && k && q > canc.d) break; if (nova && k && (nova.jt ? q >= nova.d : ym(q) >= ym(nova.d))) break; // 7.9: jt = a cobrança que já tinha vindo neste mês continua, e esta é outra
         out.push({ fm: fatMesCompra(q), v: +l.v, quando: q, l, desc: l.i, prev: q > t, k, n: 0, o: pq, ...dq });
         if (q > addMonths(t, 14)) break;
       }
@@ -622,7 +624,8 @@ function antecipar(t, id) {
   ${P.length ? `<label>Quantas antecipar (da última para trás)</label><div class="stp"><button id="anm" aria-label="menos">−</button><b id="anq"></b><button id="anp" aria-label="mais">+</button></div>
   <label>Desconto que o app do cartão mostrou</label><input id="and" class="inp" inputmode="decimal" placeholder="0,00">
   <div class="card" id="anr"></div><button class="btn acc full" id="ans"></button><p class="mut sm">Faça primeiro no app do cartão e depois registre aqui.</p>` : ''}`, b => {
-    if ($('#anx', b)) $('#anx', b).onclick = async () => { if (!(await pergunta('Desfazer a última antecipação?', { s: 'As parcelas voltam para as próximas faturas.', ok: 'Desfazer' }))) return; o.an.pop(); if (!o.an.length) delete o.an; save(); haptic(); render(); antecipar(t, id); };
+    if ($('#anx', b)) $('#anx', b).onclick = async () => { const A = retrato(), an = o.an, poe = L => { if (L.length) o.an = L; else delete o.an; zera(); }; poe(an.slice(0, -1)); const mu = mudouPas(A); poe(an); // 7.9: antecipação de fatura que já fechou: diz o que muda antes
+      if (!(await pergunta('Desfazer a última antecipação?', { s: mu ? `Isso muda o que já passou. ${mu}` : 'As parcelas voltam para as próximas faturas.', ok: 'Desfazer', ruim: !!mu }))) return; poe(an.slice(0, -1)); save(); haptic(); render(); antecipar(t, id); };
     if (!P.length) return;
     const calc = () => { const sai = P.slice(-q), sm = r2(sai.reduce((a, x) => a + x.v, 0)), ds = $('#and', b).value.trim() ? parseNum($('#and', b).value) : 0; return { sai, sm, ds }; };
     const mostra = () => { const { sai, sm, ds } = calc(), ok = ds != null && ds >= 0 && ds < sm; $('#anq', b).textContent = `${q} de ${P.length}`;
@@ -639,16 +642,20 @@ function fatura(m) {
   const c = memo('pf', () => { const o = {}; for (const x of cobrancas()) (o[x.fm] || (o[x.fm] = [])).push(x); return o; })[m] || [];
   const sum = f => r2(c.filter(f).reduce((a, x) => a + x.v, 0));
   const outros = f => r2(c.filter(f).reduce((a, x) => a + (x.o || 0), 0));
-  const pg = memo('pg', () => { const o = {}; for (const l of valid()) if (item(l.i).tipo === 'Pagamento de fatura') { const k = fatDoPag(l), x = o[k] || (o[k] = { v: 0 }); x.v += +l.v; if (l.qt) x.qt = 1; } return o; })[m] || { v: 0 };
+  // 7.9: pagamento com data que não chegou não paga ainda: md = para quando está marcado
+  const pg = memo('pg', () => { const o = {}; for (const l of valid()) if (item(l.i).tipo === 'Pagamento de fatura') { const k = fatDoPag(l), x = o[k] || (o[k] = { v: 0 }); if (l.d > today()) { x.md = x.md && x.md < l.d ? x.md : l.d; continue; } x.v += +l.v; if (l.qt) x.qt = 1; } return o; })[m] || { v: 0 };
   // 7.0: qt = "foi esse o total que o banco cobrou": a fatura fica paga mesmo se o app somava outro valor
   const ab = fatAberta(), fec = m < ab, vale = x => !x.prev || (m > ab && !ehAss(x)), pago = r2(pg.v), total = sum(vale), info = fatInfo(m), quit = !!pg.qt && pago > 0.004 && fec, resto = r2(total - pago);
   return {
-    m, info, itens: c, pago, quit, falta: quit || resto <= 0.004 ? 0 : resto, dif: fec && pago > 0.004 && (quit || resto < -0.004) ? r2(pago - total) : 0,
+    m, info, itens: c, pago, quit, marc: pg.md || '', falta: quit || resto <= 0.004 ? 0 : resto, dif: fec && pago > 0.004 && (quit || resto < -0.004) ? r2(pago - total) : 0,
     suaCobrada: r2(total - outros(vale)), suaPrev: r2(sum(() => true) - outros(() => true)), terc: outros(vale), lista: c.filter(vale), banco: sum(x => !x.prev),
     total, totalPrev: sum(() => true)
   };
 }
-function fatPendentes() { const out = [], fa = fatAberta(); for (let m = Math.max(ym(DB.cfg.inicio) + 1, fa - 12); m < fa; m++) { const f = fatura(m); if (f.total > 0.004 && f.falta) out.push(f); } return out; }
+// 7.9: fatura aberta paga adiantado: mostra o que falta, não o valor cheio
+const faltaAb = f => f.pago > 0.004 ? f.falta : f.suaCobrada, pagoAb = f => f.pago > 0.004 ? `${f.falta ? 'falta · já' : 'já'} pagou ${junto(f.pago)} · ` : '';
+const txtMarc = f => f.marc && f.falta ? ` · pagamento marcado para ${dShort(f.marc)}` : '';
+function fatPendentes() { const out = [], fa = fatAberta(); for (let m = ym(DB.cfg.inicio); m < fa; m++) { const f = fatura(m); if (f.total > 0.004 && f.falta) out.push(f); } return out; }
 // 6.9: enquanto a fechada não é paga, é ela que aparece primeiro
 const fatVista = () => { const p = fatPendentes(); return p.length ? p[0].m : fatAberta(); };
 const fatAberta = () => fatMesCompra(today());
@@ -685,13 +692,13 @@ const obsL = (l, sem) => { const n = nomeDiv(l); return [item(l.i).tipo === 'Pag
 // faturas que um pagamento pode quitar: as fechadas que faltam pagar (ou a última fechada) e a aberta
 function opcFat(at) {
   const ab = fatAberta(), L = fatPendentes().map(f => f.m); if (!L.includes(ab - 1) && ab - 1 >= ym(DB.cfg.inicio)) L.push(ab - 1); L.push(ab); if (at && !L.includes(at)) L.unshift(at);
-  return L.sort((a, b) => a - b).map(m => { const f = fatura(m), falta = f.quit ? 0 : r2(f.total - f.pago); return { m, falta, paga: m < ab && falta <= 0.004, t: MESESF[m % 12].replace(/^./, c => c.toUpperCase()), s: `${m === ab ? 'aberta · ' : ''}${f.info.venc < today() ? 'venceu' : 'vence'} ${dShort(f.info.venc)}` }; });
+  return L.sort((a, b) => a - b).map(m => { const f = fatura(m), falta = f.quit ? 0 : r2(f.total - f.pago); return { m, falta, paga: m < ab && falta <= 0.004, t: MESESF[m % 12].replace(/^./, c => c.toUpperCase()), s: `${m === ab ? 'aberta · ' : ''}${f.info.venc < today() ? 'venceu' : 'vence'} ${dShort(f.info.venc)}${txtMarc(f)}` }; });
 }
-function dividas() {
+function dividas() { const t = today(); // 7.9: o que tem data que não chegou ainda não conta
   return DB.dividas.map(d => {
     const rx = l => daDivida(l, d);
-    const pegou = valid().filter(l => item(l.i).tipo === 'Empréstimo' && rx(l)).reduce((a, l) => a + +l.v, 0);
-    const pagou = valid().filter(l => item(l.i).tipo === 'Pagar dívida' && rx(l)).reduce((a, l) => a + +l.v, 0);
+    const pegou = valid().filter(l => item(l.i).tipo === 'Empréstimo' && l.d <= t && rx(l)).reduce((a, l) => a + +l.v, 0);
+    const pagou = valid().filter(l => item(l.i).tipo === 'Pagar dívida' && l.d <= t && rx(l)).reduce((a, l) => a + +l.v, 0);
     return { ...d, pegou: r2(pegou), pagou: r2(pagou), falta: r2(d.ini + pegou - pagou) };
   });
 }
@@ -922,11 +929,11 @@ function vResumo(v) {
   v.innerHTML = `
   <div class="nav2"><h1>Olá${DB.cfg.nome ? ', ' + esc(DB.cfg.nome) : ''}</h1><div class="hbt"><button onclick="sec().disc=!sec().disc;save();render()" class="eye" aria-label="mostrar ou esconder valores">${OLHO ? ICO_OLHO : ICO_OLHO_X}</button><button class="eye" onclick="go('mais')" aria-label="Ajustes">${ICO_ENG}</button></div></div><p class="mut dt">${new Date().toLocaleDateString('pt-BR', { weekday: 'long' })}, ${diaTx(today())}</p>
   ${DB.novo ? `<div class="card"><b>App vazio</b><p class="mut sm">Já usava o app em outro ícone ou em outro iPhone? O backup traz tudo de volta.</p><button class="btn acc full" style="margin-bottom:2px" onclick="restaurar()">Restaurar backup</button></div>` : ''}
-  ${DB.novo ? '' : recibo()}${DB.novo ? '' : (P => P.length ? `<div class="warn atras">${AVISO} Problema nos dados: ${P.map(esc).join('; ')}. Faça um backup e me mande print disso.</div>` : '')(checaIntegridade())}${fatPendentes().filter(f => f.info.venc < today()).map(f => `<div class="warn atras tap" onclick="VIEWF=${f.m};go('fatura')">${AVISO} Fatura de ${dShort(f.info.venc)} venceu: ${f.pago > 0.004 ? `faltam ${brl(f.falta)}` : `falta lançar o pagamento de ${brl(f.falta)}`}</div>`).join('')}${DB.novo ? '' : avisosResumo()}
+  ${DB.novo ? '' : recibo()}${DB.novo ? '' : (P => P.length ? `<div class="warn atras">${AVISO} Problema nos dados: ${P.map(esc).join('; ')}. Faça um backup e me mande print disso.</div>` : '')(checaIntegridade())}${fatPendentes().filter(f => f.info.venc < today()).map(f => `<div class="warn atras tap" onclick="VIEWF=${f.m};go('fatura')">${AVISO} Fatura de ${dShort(f.info.venc)} venceu: ${f.pago > 0.004 ? `faltam ${brl(f.falta)}` : `${f.marc ? `pagamento de ${brl(f.falta)} marcado para ${dShort(f.marc)}` : `falta lançar o pagamento de ${brl(f.falta)}`}`}</div>`).join('')}${DB.novo ? '' : avisosResumo()}
   ${DB.novo ? '' : `<div class="balc" id="qbal">${quadro('bal')}</div>`}
   <div class="balc" id="qcon">${quadro('con')}</div>
   <div class="grp">  <div class="fbox tap" id="vabox" onclick="vConta('V')"><div><div class="lb" style="margin:0">${esc(CONTAS.V)}</div><div class="mut sm">gastos em ${MESESF[m % 12]}: ${brl(M.va)}</div></div><div class="fv"><b data-n="V">${brl(s.V)}</b><i class="set so">›</i></div></div>${(P => { const lin = (m, t, s, v, c) => `<div class="fbox tap" onclick="VIEWF=${m};go('fatura')"><div><div class="lb" style="margin:0">${t}</div><div class="mut sm">${s}</div></div><div class="fv"><b class="${c || ''}" data-n="f${m}">${brl(v)}</b><i class="set so">›</i></div></div>`;
-    return P.map(f => lin(f.m, 'Fatura fechada', pzs(`${f.info.venc < today() ? 'venceu' : 'vence'} ${dShort(f.info.venc)} · falta pagar${f.pago > 0.004 ? ` · já pagou ${junto(f.pago)}` : ''}`), f.falta, f.info.venc < today() ? 'neg' : '')).join('') + lin(fa.m, `Fatura${P.length ? ' aberta' : ''}`, `fecha ${dShort(fa.info.fech)} · vence ${dShort(fa.info.venc)}`, fa.suaCobrada); })(fatPendentes())}</div>
+    return P.map(f => lin(f.m, 'Fatura fechada', pzs(`${f.info.venc < today() ? 'venceu' : 'vence'} ${dShort(f.info.venc)} · falta pagar${f.pago > 0.004 ? ` · já pagou ${junto(f.pago)}` : ''}${txtMarc(f)}`), f.falta, f.info.venc < today() ? 'neg' : '')).join('') + lin(fa.m, `Fatura${P.length ? ' aberta' : ''}`, pzs(`${pagoAb(fa)}fecha ${dShort(fa.info.fech)} · vence ${dShort(fa.info.venc)}`), faltaAb(fa)); })(fatPendentes())}</div>
   ${(() => { const cats = Object.entries(M.cat).sort((x, y) => y[1] - x[1]); if (!cats.length) return ''; const top = cats.slice(0, 4), mx = top[0][1]; return `<div class="card tap" onclick="VIEWM=${m};VIEWA=null;go('mes')"><div class="kv" style="padding-top:0"><span>Onde mais gastou em ${MESESF[m % 12]}</span><i class="set so">›</i></div>${top.map(([k, x]) => `<div class="hb2 tap" onclick="event.stopPropagation();vCategoria(${js(k)},${m})"><div class="kv"><span>${esc(k)}</span><b>${brl(x)}</b></div><div class="bar sm"><i style="width:${x / mx * 100}%"></i></div></div>`).join('')}${cats.length > 4 ? `<div class="mut sm">+ ${pl(cats.length - 4, 'categoria')} · ver no Mês ›</div>` : ''}</div>`; })()}
   <h2>Últimos lançamentos</h2>${listaL(ult)}
   <button class="btn ghost full" onclick="abreTodos()">Ver todos</button>`;
@@ -979,7 +986,7 @@ let AVA = false; // 6.5: avisos abertos ou só o primeiro, numa linha
 function cabeAviso(v) { const a = v.querySelector('.avu [data-c]'); if (a && !AVA && a.scrollWidth > a.clientWidth + 1) a.innerHTML = a.dataset.c; }
 function avisosResumo() {
   const L = [], dd = DB.lastBk ? Math.round((pd(today()) - pd(DB.lastBk)) / 864e5) : null, E = esquecidos(), ln = (cor, t, sub, ac) => `<div class="li tap" onclick="${ac}"><i class="pt" style="background:var(--${cor})"></i><div><b>${t}</b> <span class="mut sm">${sub}</span></div><i class="set so">›</i></div>`;
-  for (const f of fatPendentes()) if (f.info.venc >= today()) L.push(ln('warntx', `Pagar fatura de ${brl(f.falta)}`, `vence ${dShort(f.info.venc)}`, `VIEWF=${f.m};go('fatura')`));
+  for (const f of fatPendentes()) if (f.info.venc >= today()) L.push(ln('warntx', `Pagar fatura de ${brl(f.falta)}`, `vence ${dShort(f.info.venc)}${txtMarc(f)}`, `VIEWF=${f.m};go('fatura')`));
   const bk = dd === null || dd >= sec().bkDias ? ln('acc2', 'Fazer backup', dd === null ? 'nenhum ainda' : `último há ${dd} dias`, 'backup()') : ''; if (bk && dd !== null && dd >= 2 * sec().bkDias) L.push(bk);
   if (E.length) L.push(!AVA && (L.length || linhaConferir() || dd === null || dd >= sec().bkDias) ? ln('warntx', E.length > 1 ? `Faltam ${E.length} lançamentos do mês` : `Ainda não lançou ${esc(E[0].n)}`, '', 'AVA=true;haptic();render()') : `<div class="li esq"><i class="pt" style="background:var(--warntx)"></i><div><div class="sm mut" style="margin-bottom:6px">Ainda não lançou em ${MESESF[ym(today()) % 12]}</div>${E.map(e => `<span class="ech"><b class="tap" onclick="abrirForm(${js(e.n)})">${esc(e.n)}</b> <span class="mut">até dia ${e.dia}</span><button class="xx" aria-label="não lembrar este mês" onclick="dispensar(${js(e.n)})">✕</button></span>`).join('')}</div></div>`);
   L.push(linhaConferir()); if (bk && !L.includes(bk)) L.push(bk);
@@ -1251,11 +1258,22 @@ async function apagarL(id) { const l = DB.lanc.find(x => x.id === id); if (!l) r
 // 7.8: a assinatura é um lançamento só, que se repete: apagar tira também as cobranças que já vieram
 const vieram = l => { const it = item(l.i); return it && it.ass && +l.v > 0 && contaDe(l) === 'C' ? cobrancas().filter(x => x.l && x.l.id === l.id && !x.prev) : []; };
 const jaPassou = C => C.length > 1 || (C.length === 1 && C[0].fm < fatAberta());
-function podeApagar(l) { const C = vieram(l); return jaPassou(C) ? pergunta('Apagar também o que já passou?', { s: `${l.i} já foi cobrada ${pl(C.length, 'vez', 'vezes')}, e tudo sai das faturas. Para só parar daqui para a frente, use Cancelar em Carteira, Assinaturas.`, ok: 'Apagar tudo', nao: 'Voltar', ruim: true }) : Promise.resolve(true); }
+const doMes = (n, d, semId) => cobrancas().find(x => x.l && x.l.i === n && x.l.id !== semId && x.k > 0 && !x.prev && x.v > 0 && x.quando < d && ym(x.quando) === ym(d)); // cobrança que se repetiu neste mês, antes do dia d
+// 7.9: estornos ligados à compra. Sem ela, ficariam descontando sozinhos
+const estornos = (o, semId) => DB.lanc.filter(x => x.ref === o.id && +x.v < 0 && x.id !== semId);
+async function podeApagar(l) {
+  if (!(await podeApagar0(l))) return false; const R = estornos(l); if (!R.length) return true;
+  return pergunta(R.length > 1 ? 'Apagar os estornos junto?' : 'Apagar o estorno junto?', { s: `${l.i} de ${junto(l.v)} tem ${R.length > 1 ? 'estornos' : 'estorno'} de ${junto(-R.reduce((a, x) => a + +x.v, 0))}. Sem a compra, ${R.length > 1 ? 'eles descontariam' : 'ele descontaria'} sozinho${R.length > 1 ? 's' : ''}.`, ok: 'Apagar tudo', nao: 'Voltar', ruim: true });
+}
+async function passaEstorno(o, nl) { // estorno maior que a compra: pergunta
+  const ja = r2(-estornos(o, nl.id).reduce((a, x) => a + +x.v, 0)), C = vieram(o), tot = C.length ? r2(C.reduce((a, x) => a + x.v, 0)) : +o.v;
+  return -nl.v + ja <= tot + 0.004 || pergunta('Estorno maior que a compra?', { s: `${o.i} foi ${junto(tot)}${ja ? `, e ${junto(ja)} já ${ja > 1 ? 'voltaram' : 'voltou'}` : ''}. Você está lançando ${junto(-nl.v)}.`, ok: 'Lançar', nao: 'Voltar' });
+}
+function podeApagar0(l) { const C = vieram(l); return jaPassou(C) ? pergunta('Apagar também o que já passou?', { s: `${l.i} já foi cobrada ${pl(C.length, 'vez', 'vezes')}, e tudo sai das faturas. Para só parar daqui para a frente, use Cancelar em Carteira, Assinaturas.`, ok: 'Apagar tudo', nao: 'Voltar', ruim: true }) : Promise.resolve(true); }
 function apagaComDesfazer(l) {
-  const i = DB.lanc.indexOf(l); DB.lanc = DB.lanc.filter(x => x !== l); mexe(); save(); haptic(); render();
-  const e = $('#toast'); e.innerHTML = `Apagado: ${esc(l.i)} ${junto(l.v)} · <b class="undo">Desfazer</b>`; e.classList.add('on');
-  e.onclick = () => { if (!DB.lanc.includes(l)) { DB.lanc.splice(Math.min(i, DB.lanc.length), 0, l); mexe(l.id); save(); haptic(); render(); refazJan(); } e.classList.remove('on'); e.onclick = null; };
+  const J = [l, ...estornos(l)], P = DB.lanc.map((x, i) => [i, x]).filter(([, x]) => J.includes(x)); DB.lanc = DB.lanc.filter(x => !J.includes(x)); mexe(); save(); haptic(); render();
+  const e = $('#toast'); e.innerHTML = `Apagado: ${esc(l.i)} ${junto(l.v)}${J.length > 1 ? ` e ${J.length > 2 ? 'os estornos' : 'o estorno'}` : ''} · <b class="undo">Desfazer</b>`; e.classList.add('on');
+  e.onclick = () => { if (!DB.lanc.includes(l)) { P.forEach(([i, x]) => DB.lanc.splice(Math.min(i, DB.lanc.length), 0, x)); mexe(l.id); save(); haptic(); render(); refazJan(); } e.classList.remove('on'); e.onclick = null; };
   clearTimeout(toast.t); toast.t = setTimeout(() => { e.classList.remove('on'); e.onclick = null; }, 5000);
 }
 /* ---------- 7.1: A LISTA SE MEXE ----------
@@ -1379,10 +1397,10 @@ function abrirForm(n, pre, ras) {
     b.querySelectorAll('.chp button').forEach(x => x.onclick = () => { $('#fqn', b).value = x.dataset.q; haptic(); info(); });
     if (g) $('#fqv', b).addEventListener('input', () => { meio = false; });
     b.querySelectorAll('#fp button').forEach(x => x.onclick = () => { p = x.dataset.k; b.querySelectorAll('#fp button').forEach(y => y.classList.toggle('on', y === x)); $('#fp', b).classList.remove('falta'); info(); });
-    const info = () => { const val = parseNum(fv.value), d = $('#fd', b).value; let t = ''; poeVA(val, d); const cc = noC() && d, vC = p === 'C' ? val : vaR; if (g) { $('#parc', b).style.display = noC() && !it.ass ? '' : 'none'; $('#fnl', b).textContent = p === 'V' ? 'Parcelas do resto' : 'Parcelas'; $('#ffb', b).style.display = cc && !it.ass ? '' : 'none'; if (!cc) $('#ffw', b).classList.remove('on'); } if (cc) { const au = fatMesCompra(d); if (Math.abs(fmE - au) !== 1) fmE = 0; const m = fmE || au, n = +($('#fn', b)?.value || 1); poeFat(au); t = `${fmE ? 'Você escolheu a' : 'Vai na'} fatura que vence ${dBR(fatInfo(m).venc)}` + (n > 1 && vC && !it.ass ? ` · ${txtParc(vC, n)} · última na fatura de ${mLabel(m + n - 1)}` : ''); const sb = it.ass && !est && val > 0 ? mudouAss(n0, val, d, pre && pre.id) : ''; if (sb) t = sb + ' ' + t; } if (aj && d) { $('#faj', b).textContent = valeAj(d, pre && pre.id ? base : null, val); if (val != null) { const s = desdeAj(it.conta, d, pre && pre.id, val).antes; t = `O app calcula ${junto(s)} · diferença ${junto(val - s, true)}`; } } if (PF && val > 0) { const f = PF.find(x => x.m === fmE), ed = pre && pre.id && fatDoPag(l) === fmE, r = r2((ed && l.qt ? fatura(fmE).total - fatura(fmE).pago : f.falta) - val + (ed ? +l.v : 0)); falQ = fmE < fatAberta() && r > 0.004 ? r : 0;
+    const info = () => { const val = parseNum(fv.value), d = $('#fd', b).value; let t = ''; poeVA(val, d); const cc = noC() && d, vC = p === 'C' ? val : vaR; if (g) { $('#parc', b).style.display = noC() && !it.ass ? '' : 'none'; $('#fnl', b).textContent = p === 'V' ? 'Parcelas do resto' : 'Parcelas'; $('#ffb', b).style.display = cc && !it.ass ? '' : 'none'; if (!cc) $('#ffw', b).classList.remove('on'); } if (cc) { const au = fatMesCompra(d); if (Math.abs(fmE - au) !== 1) fmE = 0; const m = fmE || au, n = +($('#fn', b)?.value || 1); poeFat(au); t = `${fmE ? 'Você escolheu a' : 'Vai na'} fatura que vence ${dBR(fatInfo(m).venc)}` + (n > 1 && vC && !it.ass ? ` · ${txtParc(vC, n)} · última na fatura de ${mLabel(m + n - 1)}` : ''); const sb = it.ass && !est && val > 0 ? mudouAss(n0, val, d, pre && pre.id) : ''; if (sb) t = sb + ' ' + t; } if (it.ass && !est && p && p !== 'C' && val > 0) t = `Pela conta, ${n} entra só esta vez. A assinatura só se repete no cartão.`; if (aj && d) { $('#faj', b).textContent = valeAj(d, pre && pre.id ? base : null, val); if (val != null) { const s = desdeAj(it.conta, d, pre && pre.id, val).antes; t = `O app calcula ${junto(s)} · diferença ${junto(val - s, true)}`; } } if (PF && val > 0) { const f = PF.find(x => x.m === fmE), ed = pre && pre.id && fatDoPag(l) === fmE, r = r2((ed && l.qt ? fatura(fmE).total - fatura(fmE).pago : f.falta) - val + (ed && base.d <= today() ? +base.v : 0)); falQ = fmE < fatAberta() && r > 0.004 ? r : 0;
         $('#fqb', b).style.display = falQ ? '' : 'none'; if (falQ) { $('#fqbl', b).textContent = `São ${brl(r)} a menos que o app. O que houve?`; $('#fqbs', b).textContent = `ficam ${brl(r)} para pagar`; b.querySelectorAll('#fqs .li').forEach(y => y.classList.toggle('on', y.dataset.q === qtE)); }
         t = falQ ? '' : r > 0.004 ? `Ficam ${brl(r)} em ${f.t.toLowerCase()}` : r < -0.004 ? `${brl(-r)} a mais que o total de ${f.t.toLowerCase()}` : `Quita ${f.t.toLowerCase()} ✓`; }
-      if (PD && val > 0 && dvE) { const x = PD.find(y => y.id === dvE), r = x && r2(x.falta + (peg ? 1 : -1) * (val - (pre && pre.id && daDivida(l, x) ? +l.v : 0))); t = !x ? 'Não mexe nas dívidas da lista' : r > 0.004 ? `Fica devendo ${brl(r)}` : 'Quita a dívida ✓'; } const c1 = g && cc && !it.ass ? t.indexOf(' · ') : -1; $('#fxt', b).innerHTML = pzs(esc(c1 < 0 ? t : t.slice(0, c1))); if (g) $('#fxr', b).innerHTML = c1 < 0 ? '' : pzs(esc(t.slice(c1 + 3))); peso(vC, d); infoQ(); }; // 7.3: "mudar" fica ao lado da fatura; as parcelas vão embaixo
+      if (PD && val > 0 && dvE) { const x = PD.find(y => y.id === dvE), r = x && r2(x.falta + (peg ? 1 : -1) * (val - (pre && pre.id && daDivida(l, x) && base.d <= today() ? +base.v : 0))); t = !x ? 'Não mexe nas dívidas da lista' : r > 0.004 ? `Fica devendo ${brl(r)}` : 'Quita a dívida ✓'; } const c1 = g && cc && !it.ass ? t.indexOf(' · ') : -1; $('#fxt', b).innerHTML = pzs(esc(c1 < 0 ? t : t.slice(0, c1))); if (g) $('#fxr', b).innerHTML = c1 < 0 ? '' : pzs(esc(t.slice(c1 + 3))); peso(vC, d); infoQ(); }; // 7.3: "mudar" fica ao lado da fatura; as parcelas vão embaixo
     // 6.7: o VA não cobre a compra: o resto vai em outro pagamento, escolhido na hora, e saem dois lançamentos
     const noC = () => g && (p === 'C' || (vaR > 0 && rE === 'C'));
     const poeVA = (val, d) => { if (!g) return; const o = $('#fva', b); vaL = vaR = 0; if (p === 'V' && !est && !it.ass && !(pre && pre.id) && val > 0 && d) { vaL = vaLivre(d); vaR = val - vaL > 0.004 ? r2(val - vaL) : 0; } if (!vaR) { o.innerHTML = ''; o.dataset.k = ''; return; }
@@ -1408,6 +1426,7 @@ function abrirForm(n, pre, ras) {
       let val = parseNum(fv.value); const d = $('#fd', b).value;
       if (g && est && val != null) val = -Math.abs(val);
       if (val == null || !d) return toast('Preencha valor e data');
+      if (!val && !aj && !(g && it.ass)) return toast('O valor não pode ser zero');
       if (d < DB.cfg.inicio) return toast('Data antes do início do controle');
       if ((g || rd) && !p) { $('#fp', b).classList.add('falta'); haptic(); return toast(g ? 'Escolha como pagou' : 'Escolha onde caiu'); }
       if (vaR > 0 && !rE) { $('#fvs', b).classList.add('falta'); haptic(); return toast('Escolha como pagou o resto'); }
@@ -1420,7 +1439,7 @@ function abrirForm(n, pre, ras) {
       if (vaR > 0 && rE !== 'V') { // a parte de outra pessoa sai primeiro do que não é VA
         const pq = +nl.vq || 0, p2 = Math.min(pq, vaR), p1 = r2(pq - p2); nl2 = { ...nl, id: uid(), v: vaR, p: rE === it.conta ? '' : rE, n: rE === 'C' ? Math.max(1, parseInt($('#fn', b).value) || 1) : 1 }; if (rE === 'C' && fmE) nl2.fm = fmE;
         nl.v = vaL; if (pq) { nl2.vq = p2; if (p1 > 0) nl.vq = p1; else { delete nl.q; delete nl.vq; } } }
-      if (g && l.ref && nl.v < 0) nl.ref = l.ref;
+      if (g && l.ref && nl.v < 0) { nl.ref = l.ref; const o = nl.v < +base.v && origDe(nl); if (o && !(await passaEstorno(o, nl))) return; } if (l.jt && it.ass && nl.v > 0) nl.jt = 1;
       if (l.an && nl.n > 1) { nl.an = l.an; if ((nl.n !== +base.n || nl.d !== base.d || nl.v !== +base.v) && !(await pergunta('Mudar também a antecipação?', { s: 'Essa compra tem parcelas antecipadas. Mudar valor, data ou parcelas muda a antecipação junto.', ok: 'Mudar' }))) return; }
       if (!g && l.q) { nl.q = l.q; nl.p = l.p || ''; }
       const dd = (pd(today()) - pd(d)) / 864e5;
@@ -1430,7 +1449,8 @@ function abrirForm(n, pre, ras) {
       if (!(pre && pre.id) && DB.lanc.some(x => x.i === nl.i && x.d === nl.d && r2(+x.v) === nl.v) && !(await pergunta('Parece repetido. Lançar mesmo assim?', { s: `Já tem ${n} de ${brl(nl.v)} em ${dBR(nl.d)}.`, ok: 'Lançar', nao: 'Não' }))) return;
       const fora = pre && pre.id && nl.v === +base.v ? null : foraDoNormal(n, val, pre && pre.id);
       if (fora && !(await pergunta(`${brl(val)} está certo?`, { s: `É bem maior que o normal de ${n}, que costuma ser uns ${brl(fora)}.`, ok: 'Está certo', nao: 'Corrigir' }))) return;
-      if (pre && pre.id && it.ass && nl.i === base.i && p === 'C' && nl.v >= 0) { const o = DB.lanc.find(x => x.id === pre.id), C = o ? vieram(o) : []; if (jaPassou(C) && (nl.v !== +o.v || nl.d > o.d)) return desdeQuando(o, nl, C, grava, vf()); }
+      if (pre && pre.id && it.ass && nl.i === base.i && p === 'C' && nl.v >= 0) { const o = DB.lanc.find(x => x.id === pre.id), C = o ? vieram(o) : []; if (jaPassou(C) && (nl.v !== +o.v || nl.d > o.d || (nl.v && (chaveP(nl.q) !== chaveP(o.q) || (+nl.vq || 0) !== (+o.vq || 0))))) return desdeQuando(o, nl, C, grava, vf()); }
+      if (it.ass && !(pre && pre.id) && p === 'C' && nl.v > 0) { const j = doMes(n, d); if (j) { const s = await pergunta('É outra cobrança?', { s: `${n} já foi cobrada em ${dShort(j.quando)} por ${junto(j.v)}. Se for outra, as duas ficam na fatura. Se for a mesma, fica só esta.`, ok: 'É outra', nao: 'É a mesma' }); if (!DB) return; if (s) nl.jt = 1; } }
       if (nl2) return grava(nl.v > 0 ? nl : nl2, nl.v > 0 ? nl2 : null);
       grava(nl);
     };
@@ -1452,14 +1472,14 @@ function txtParc(val, n) { const c = Math.round(Math.abs(val) * 100), p = Math.f
 function mudouAss(n, val, d, semId) { const a = valid().filter(l => l.i === n && l.id !== semId && l.d <= d).pop(); const u = a && +a.v > 0 ? +a.v : 0, x = r2(val - u); if (!u || Math.abs(x) < 0.005) return ''; return `${x > 0 ? 'Subiu' : 'Baixou'} ${brl(Math.abs(x))} por mês (${brl(Math.abs(x) * 12)} por ano). Era ${brl(u)}.`; }
 // 7.8: mudar uma assinatura que já foi cobrada: a partir de qual cobrança vale? O que veio antes fica como estava, num lançamento, e o valor novo entra em outro
 function desdeQuando(o, nl, C, grava, vf) {
-  const X = cobrancas().filter(x => x.l && x.l.id === o.id), prox = X.find(x => x.prev), ult = C[C.length - 1], R = [], z = nl.v === 0, em = d => dBR(d), fat = d => `fatura de ${mLabel(fatMesCompra(d))}`;
+  const X = cobrancas().filter(x => x.l && x.l.id === o.id), prox = X.find(x => x.prev), ult = C[C.length - 1], jm = nl.d > o.d && C.find(x => x.k && x.quando < nl.d && ym(x.quando) === ym(nl.d)), dono = chaveP(nl.q) !== chaveP(o.q) || (+nl.vq || 0) !== (+o.vq || 0), R = [], z = nl.v === 0, em = d => dBR(d), fat = d => `fatura de ${mLabel(fatMesCompra(d))}`;
   if (z) R.push([today(), 'Parar daqui para a frente', 'o que já foi cobrado fica']);
-  else if (nl.d > o.d) R.push([nl.d, `De ${em(nl.d)} em diante`, `${fat(nl.d)} · o que veio antes fica`]);
+  else if (nl.d > o.d) { R.push([nl.d, `De ${em(nl.d)} em diante`, `${fat(nl.d)} · ${jm ? `a de ${dShort(jm.quando)} fica também` : 'o que veio antes fica'}`, jm ? 1 : 0]); if (jm) R.push([nl.d, `No lugar da de ${dShort(jm.quando)}`, `${fat(nl.d)} · é a mesma cobrança, na data certa`]); }
   else { if (prox) R.push([prox.quando, 'Da próxima cobrança em diante', `${em(prox.quando)} · ${fat(prox.quando)}`]); if (ult.k) R.push([ult.quando, 'Da última cobrança em diante', `${em(ult.quando)} · ${fat(ult.quando)}`]); }
-  sheet(`<button class="back" id="vf">‹ Voltar</button><h2>A partir de quando?</h2><p class="mut sm">${esc(o.i)} já foi cobrada ${pl(C.length, 'vez', 'vezes')}${nl.v !== +o.v ? `. De ${junto(o.v)} para ${junto(nl.v)}` : ''}.</p>
+  sheet(`<button class="back" id="vf">‹ Voltar</button><h2>A partir de quando?</h2><p class="mut sm">${esc(o.i)} já foi cobrada ${pl(C.length, 'vez', 'vezes')}${nl.v !== +o.v ? `. De ${junto(o.v)} para ${junto(nl.v)}` : ''}${dono && !z ? `. ${nl.q ? `${esc(nl.q)} paga ${junto(nl.vq)} por mês` : 'Passa a ser só sua'}` : ''}.</p>
   <div class="list">${R.map((r, k) => `<div class="li tap" data-q="${k}"><div><b>${r[1]}</b><div class="mut sm">${pzs(r[2])}</div></div>${SETA}</div>`).join('')}<div class="li tap" data-q="-1"><div><b>Corrigir desde o começo</b><div class="mut sm">muda também as faturas que já passaram</div></div>${SETA}</div></div>`, b => {
     RSC = vf.ras; $('#vf', b).onclick = () => vf.f();
-    b.querySelectorAll('.li[data-q]').forEach(x => x.onclick = () => { const r = R[+x.dataset.q]; if (!r) return grava(nl); const n = { ...nl, id: uid(), d: r[0], n: 1 }; if (z) { n.o = 'assinatura cancelada'; delete n.q; delete n.vq; tiraFut(o.i); } grava(n, null, false, null, z ? o.i + ' cancelada ✓' : `${brl(nl.v)} a partir de ${dShort(r[0])} ✓`); });
+    b.querySelectorAll('.li[data-q]').forEach(x => x.onclick = () => { const r = R[+x.dataset.q]; if (!r) return grava(nl); const n = { ...nl, id: uid(), d: r[0], n: 1 }; delete n.jt; if (r[3]) n.jt = 1; if (z) { n.o = 'assinatura cancelada'; delete n.q; delete n.vq; tiraFut(o.i); } grava(n, null, false, null, z ? o.i + ' cancelada ✓' : `${nl.v !== +o.v ? brl(nl.v) + ' a' : 'Vale a'} partir de ${dShort(r[0])} ✓`); });
   });
 }
 function escolherEstorno(nl, grava, vf) {
@@ -1469,7 +1489,7 @@ function escolherEstorno(nl, grava, vf) {
   <div class="list">${C.map(l => `<div class="li tap" data-id="${esc(l.id)}"><div><b>${esc(l.i)}</b><div class="mut sm">${pzs(dBR(l.d) + (l.o ? ' · ' + esc(l.o) : ''))}</div></div><div class="val">${brl(l.v)}</div></div>`).join('') || '<p class="mut">Nenhuma compra nos últimos 120 dias.</p>'}</div>
   <button class="btn full" id="esN">Não vincular (fica em ${esc(nl.i)})</button>`, b => {
     RSC = vf.ras; $('#vf', b).onclick = () => vf.f();
-    b.querySelectorAll('.li[data-id]').forEach(x => x.onclick = () => { const o = DB.lanc.find(l => l.id === x.dataset.id); nl.i = o.i; nl.ref = o.id; nl.o = ('estorno de ' + (o.o || o.i) + ' ' + dShort(o.d) + (nl.o ? ' · ' + nl.o : '')).slice(0, 120); if (contaDe(o) !== item(o.i).conta) nl.p = contaDe(o); else nl.p = ''; grava(nl); });
+    b.querySelectorAll('.li[data-id]').forEach(x => x.onclick = async () => { const o = DB.lanc.find(l => l.id === x.dataset.id); if (!o || !(await passaEstorno(o, nl))) return; nl.i = o.i; nl.ref = o.id; nl.o = ('estorno de ' + (o.o || o.i) + ' ' + dShort(o.d) + (nl.o ? ' · ' + nl.o : '')).slice(0, 120); if (contaDe(o) !== item(o.i).conta) nl.p = contaDe(o); else nl.p = ''; grava(nl); });
     $('#esN', b).onclick = () => grava(nl);
   });
 }
@@ -1498,12 +1518,12 @@ function vFatura(v) {
   const [st, stc] = m === ab ? ['aberta', ''] : m > ab ? ['futura', ''] : !F.falta ? ['paga ✓', 'pos'] : t <= F.info.venc ? ['falta pagar', 'terc'] : [AVISO + ' venceu', 'neg'];
   const it = [...F.lista].sort((a, b) => (b.quando || '') < (a.quando || '') ? -1 : 1), nm = m > ab ? r2(F.total - F.banco) : 0; // nm = já comprado que o banco ainda não mostra (cobrado um por mês)
   v.innerHTML = `<div class="nav2 cs"><h1>Fatura ${mLabel(m)}</h1>${setasT('fatura anterior', 'próxima fatura')}</div>${dica('f') ? '<p class="mut sm swipehint">Deslize para os lados para trocar de fatura</p>' : ''}
-  <div class="card fcard"><div class="fch"><span class="lb">Sua parte</span><span class="pil ${stc}">${st}</span></div><div class="big" data-n="F${m}">${brl(F.suaCobrada)}</div><div class="mut">${F.info.fech < t ? 'fechou' : 'fecha'} ${dBR(F.info.fech)} · ${F.info.venc < t ? 'venceu' : 'vence'} ${dBR(F.info.venc)}</div>${m >= ab && m < ab + 6 && fdsFat(m) ? `<button class="lnk fdsx" onclick="cfgCartao()">${fdsFat(m).replace(/^./, c => c.toUpperCase())}: conferir a data ›</button>` : ''}
+  <div class="card fcard"><div class="fch"><span class="lb">Sua parte</span><span class="pil ${stc}">${st}</span></div><div class="big" data-n="F${m}">${brl(F.suaCobrada)}</div><div class="mut">${F.info.fech < t ? 'fechou' : 'fecha'} ${dBR(F.info.fech)} · ${F.info.venc < t ? 'venceu' : 'vence'} ${dBR(F.info.venc)}</div>${F.marc && F.falta ? `<div class="mut">pagamento marcado para ${dBR(F.marc)}</div>` : ''}${m >= ab && m < ab + 6 && fdsFat(m) ? `<button class="lnk fdsx" onclick="cfgCartao()">${fdsFat(m).replace(/^./, c => c.toUpperCase())}: conferir a data ›</button>` : ''}
    ${F.terc > 0.004 ? `${F.suaCobrada > 0 ? `<div class="stk"><i class="mi" style="flex:${F.suaCobrada} 0 0"></i><i style="flex:${F.terc} 0 0;background:var(--terc)"></i></div>` : ''}${kvA('<i class="pt" style="background:var(--terc)"></i>De outras pessoas', F.terc, `vNaFat('terc',${m})`)}` : ''}
    ${(s => kvA(m > ab ? 'Total já comprado' : `Total no ${F.dif ? 'app' : 'banco'}${m === ab ? ' (já cobrado)' : ''}`, F.total, '', '', s) + (nm > 0.004 ? kvA('O banco ainda não mostra', nm, '', '', s) : ''))(F.terc > 0.004 || Math.abs(F.pago) > 0.004)}${Math.abs(F.pago) > 0.004 ? kvA('Pago', F.pago, `vNaFat('pago',${m})`) : ''}
    ${F.dif ? `<button class="lnk cfl" id="fdf" onclick="achaDif('F${m}',${F.pago})">O banco cobrou ${brl(Math.abs(F.dif))} a ${F.dif > 0 ? 'mais' : 'menos'}: achar ›</button></div>` : `<button class="lnk cfl" onclick="this.nextElementSibling.classList.toggle('on')&&$('#cfF').focus()">Conferir com o app do banco ›</button><div class="cff dobra" oninput="confFat($('#cfF'),${m})"><input class="inp" id="cfF" inputmode="decimal" placeholder="Total que o app do banco mostra"><div id="cfR" class="sm"></div><button class="lnk" onclick="ajudaPDF()">Ou ler o PDF da fatura ›</button></div></div>`}
   ${(p => m < ab && F.falta && p ? `<button class="btn acc full" onclick="VIEWF=${m};abrirForm(${js(p.n)},{d:today(),i:${js(p.n)},v:${F.falta},p:'',n:1,o:'',fm:${m}})">Lançar pagamento de ${brl(F.falta)}</button>${F.pago > 0.004 ? `<button class="btn full" id="fqt1" onclick="quitaFat(${m})">O banco cobrou ${brl(F.pago)}: dar como paga</button>` : ''}` : '')(DB.items.find(i => i.tipo === 'Pagamento de fatura'))}
-  ${m === ab - 1 && F.falta ? (A => `<div class="grp"><div class="fbox tap" onclick="mudaMes(-1)"><div><div class="lb" style="margin:0">Fatura aberta</div><div class="mut sm">fecha ${dShort(A.info.fech)} · vence ${dShort(A.info.venc)}</div></div><div class="fv"><b>${brl(A.suaCobrada)}</b><i class="set so">›</i></div></div></div>`)(fatura(ab)) : ''}${m === ab ? quadroProx() : ''}
+  ${m === ab - 1 && F.falta ? (A => `<div class="grp"><div class="fbox tap" onclick="mudaMes(-1)"><div><div class="lb" style="margin:0">Fatura aberta</div><div class="mut sm">${pzs(`${pagoAb(A)}fecha ${dShort(A.info.fech)} · vence ${dShort(A.info.venc)}`)}</div></div><div class="fv"><b>${brl(faltaAb(A))}</b><i class="set so">›</i></div></div></div>`)(fatura(ab)) : ''}${m === ab ? quadroProx() : ''}
   <div class="h2r"><h2>Lançamentos</h2>${it.length ? `<label class="per"><span>${ORDF[ordF()]}</span><select aria-label="Ordem dos lançamentos" onchange="DB.cfg.ordf=this.value;save();haptic();render()">${Object.entries(ORDF).map(([k, t]) => `<option value="${k}" ${k === ordF() ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}</div>${listaFat(it, m) || '<p class="mut">Nada.</p>'}`;
 }
 const ORDF = { dia: 'por data', val: 'por valor', cat: 'por categoria' }, ordF = () => Object.keys(ORDF).includes(DB.cfg.ordf) ? DB.cfg.ordf : 'dia', CATF = new Set(); // 6.4: CATF = categorias abertas na lista
@@ -1726,8 +1746,9 @@ function vMais(v) {
    ${L('info', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '7.8 (28/12/2026)';
+const VERSAO = '7.9 (29/12/2026)';
 const NOVIDADES = [
+  ['7.9', '29/12/2026', 'Assinatura lançada de novo no mesmo mês: o app pergunta se é outra cobrança, e a que já veio não some mais. Mudar de quem é uma assinatura também pergunta a partir de quando vale. Desligar uma assinatura com preço novo marcado não deixa mais uma compra solta no futuro. Assinatura paga pela conta não aparece mais como ativa. Pagamento de fatura ou de dívida com data que ainda não chegou aparece como marcado e só conta no dia. A primeira fatura do controle também avisa quando falta pagar. Apagar uma compra que tem estorno apaga os dois, depois de perguntar. Estorno maior que a compra pede confirmação. Desfazer uma antecipação antiga mostra antes o que muda nas faturas que já fecharam. Fatura aberta paga adiantado mostra no Resumo o que falta e o que você já pagou. App começado do zero sai do modo vazio no primeiro lançamento. O app não aceita mais fatura que vence antes de fechar, duas contas ou dois itens com o mesmo nome, nem gasto de valor zero.'],
   ['7.8', '28/12/2026', 'Mudar o preço de uma assinatura não mexe mais nas faturas que já passaram: o app pergunta a partir de quando vale. Apagar uma assinatura avisa antes que as cobranças antigas somem. Assinatura cancelada no dia da cobrança mantém a cobrança desse dia, e lançada de novo no mesmo dia volta a contar. O leitor de comprovante acha o item mesmo que você tenha mudado o nome, nunca troca gasto por entrada, e benefício disponibilizado entra como vale. Cartão que fecha no fim do mês e vence no começo do outro fica com as datas certas. Nome de item comprido não atrapalha mais o backup. Assinatura não para mais depois de 5 anos. Parcela antiga aparece na hora na tela de trás e não aceita a última fatura antes da primeira. Meta da reserva zerada mostra sem meta. Lembrete dispensado continua dispensado quando o item muda de nome.'],
   ['7.7', '28/12/2026', 'Gráfico do balanço: o nome da meta não cai mais em cima da linha nem da bolinha de hoje. Quando falta espaço, ele vai para o lugar livre mais perto. Nenhum valor mudou.'],
   ['7.6', '28/12/2026', 'Restaurar backup sempre traz a Aparência que está no arquivo: fundo, cor, letra, cantos e transparência. Antes ela ficava de fora, sem avisar, se você já tivesse mexido na Aparência daquele app. Backup feito antes da 7.5 não tem a Aparência, e agora o app avisa. Na janela Aparência, o fundo escolhido não volta mais ao anterior quando você troca a cor ou a letra depois.'],
@@ -1864,12 +1885,15 @@ function cfgCartao() {
     $('#sv', b).onclick = () => {
       const f = parseInt($('#cf', b).value), v = parseInt($('#cv', b).value);
       if (!(f >= 1 && f <= 28 && v >= 1 && v <= 28)) return toast('Dias entre 1 e 28');
+      const era = JSON.stringify(DB.fat), dias = [DB.cfg.fechDia, DB.cfg.vencDia];
       for (let m = ym(DB.cfg.inicio); m < ab; m++) if (!DB.fat[m]) DB.fat[m] = fatInfo(m);
       // só muda a data que ainda é a dos dias antigos e que não foi acertada agora na tela
       const F0 = +DB.cfg.fechDia, V0 = +DB.cfg.vencDia, ate = Math.max(ab + 5, ...Object.keys(DB.fat).map(Number));
       if (f !== F0 || v !== V0) for (let m = ab; m <= ate; m++) { const era = datasFat(m, F0, V0), nova = datasFat(m, f, v), g = DB.fat[m]; for (const t of ['fech', 'venc']) { const i = b.querySelector(`input[data-m="${m}"][data-t="${t}"]`), tem = g ? g[t] : era[t]; if (tem !== era[t] || (i && i.value !== tem)) continue; if (g) g[t] = nova[t]; if (i) i.value = nova[t]; } }
       DB.cfg.fechDia = f; DB.cfg.vencDia = v;
       b.querySelectorAll('input[data-m]').forEach(i => { const m = +i.dataset.m; if (!i.value) return; DB.fat[m] = { ...fatInfo(m), ...(DB.fat[m] || {}) }; DB.fat[m][i.dataset.t] = i.value; });
+      const mau = ms.find((m, k) => fatInfo(m).venc <= fatInfo(m).fech || (k && fatInfo(m).fech <= fatInfo(m - 1).fech)); // 7.9: vence antes de fechar, ou fecha antes da anterior
+      if (mau) { const f = fatInfo(mau), x = f.venc <= f.fech; DB.fat = JSON.parse(era); [DB.cfg.fechDia, DB.cfg.vencDia] = dias; zera(); return toast(`Fatura de ${mLabel(mau)}: ${x ? 'vence antes de fechar' : 'fecha antes da anterior'}. Confira as datas`, 4000); }
       save(); closeSheet(); render(); toast('Salvo ✓');
     };
   });
@@ -1885,12 +1909,13 @@ function cfgContas() {
   <div class="list ajl" style="margin-top:16px">${linJ('Como os itens aparecem', { id: 'frs', s: `${esc(frase('R', gen('R')))} · Guardar n${gen('R')} ${esc(CONTAS.R)} · …` })}</div>
   <button class="btn acc full" id="sv">Salvar nomes</button>`, b => {
     const salvaNomes = () => {
+      const N = ['B', 'V', 'R', 'C'].map(k => $('#n' + k, b).value.trim() || NOMES0[k]), rep = N.find((x, k) => N.findIndex(y => semAc(y) === semAc(x)) < k); if (rep) { toast(`Duas contas com o nome ${rep}: mude uma`); return null; }
       c.nome = $('#cn', b).value.trim().slice(0, 30);
       const antes = { ...NOMES0, ...(c.nomes || {}) }; c.nomes = {}; ['B', 'V', 'R', 'C'].forEach(k => c.nomes[k] = ($('#n' + k, b).value.trim() || NOMES0[k]).slice(0, 30));
       const mud = {}; ['B', 'V', 'R', 'C'].forEach(k => { if (antes[k] !== c.nomes[k]) mud[k] = antes[k]; }); sincNomes(mud); save(); return Object.keys(mud);
     };
-    $('#frs', b).onclick = () => { salvaNomes(); cfgFrases(); };
-    $('#sv', b).onclick = () => { const mud = salvaNomes().filter(k => k !== 'C'); render(); if (mud.length) { cfgFrases(mud); toast('Salvo ✓ Escolha como os itens aparecem'); } else { closeSheet(); toast('Salvo ✓'); } };
+    $('#frs', b).onclick = () => { if (salvaNomes()) cfgFrases(); };
+    $('#sv', b).onclick = () => { const N = salvaNomes(); if (!N) return; const mud = N.filter(k => k !== 'C'); render(); if (mud.length) { cfgFrases(mud); toast('Salvo ✓ Escolha como os itens aparecem'); } else { closeSheet(); toast('Salvo ✓'); } };
   });
 }
 // sub-tela: para cada conta, você toca na frase que soa certa (do/da)
@@ -2094,10 +2119,10 @@ function vDividas(aba) {
 const pctD = d => { const t = d.ini + d.pegou, p = t > 0 ? d.pagou / t * 100 : 100; return d.falta > 0.004 ? Math.min(99, Math.floor(p)) : 100; };
 function vDivida(id) {
   const d = dividas().find(x => x.id === id); if (!d) return vDividas(); const t = r2(d.ini + d.pegou), L = valid().filter(l => pagDivida(l) && daDivida(l, d)); let s = d.ini;
-  const M = L.map(l => { const e = item(l.i).tipo === 'Empréstimo'; s = r2(s + (e ? 1 : -1) * +l.v); return { l, e, s }; }).reverse();
+  const M = L.map(l => { const e = item(l.i).tipo === 'Empréstimo'; s = r2(s + (e ? 1 : -1) * +l.v); return { l, e, s, f: l.d > today() }; }).reverse();
   sheet(`<button class="back" onclick="vDividas()">‹ Dívidas</button><h2>${esc(d.nome)}</h2>
   <div class="card dvd"><div class="lb">${d.falta > 0.004 ? 'Falta pagar' : 'Quitada ✓'}</div><div class="big">${brl(Math.max(0, d.falta))}</div><div class="bar"><i style="width:${d.pagou > 0 ? Math.max(1.5, pctD(d)) : 0}%"></i></div><div class="mut sm pcl2" style="margin:8px 0 0"><span>pagou ${brl(d.pagou)} de ${brl(t)}</span><span>${pctD(d)}%</span></div></div>
-  ${M.length ? `<h2>${pl(M.length, M.some(x => x.e) ? 'lançamento' : 'pagamento')}</h2><div class="list">${M.map(({ l, e, s }) => `<div class="li tap" onclick="editar(${js(l.id)})"><div><b>${dBR(l.d)}</b><div class="mut sm">${pzs((e ? 'pegou mais' : 'depois: falta ' + junto(Math.max(0, s))) + (l.o && semAc(l.o) !== semAc(d.nome) ? ' · ' + esc(l.o) : ''))}</div></div><div class="val">${e ? '+' : ''}${brl(l.v)}</div></div>`).join('')}</div>` : '<p class="mut sm" style="margin:16px">Nenhum pagamento lançado ainda.</p>'}
+  ${M.length ? `<h2>${pl(M.length, M.some(x => x.e) ? 'lançamento' : 'pagamento')}</h2><div class="list">${M.map(({ l, e, s, f }) => `<div class="li tap" onclick="editar(${js(l.id)})"><div><b>${dBR(l.d)}</b><div class="mut sm">${pzs((f ? 'marcado, ainda não conta' : e ? 'pegou mais' : 'depois: falta ' + junto(Math.max(0, s))) + (l.o && semAc(l.o) !== semAc(d.nome) ? ' · ' + esc(l.o) : ''))}</div></div><div class="val">${e ? '+' : ''}${brl(l.v)}</div></div>`).join('')}</div>` : '<p class="mut sm" style="margin:16px">Nenhum pagamento lançado ainda.</p>'}
   ${d.obs ? `<p class="mut sm">${esc(d.obs)}</p>` : ''}<button class="btn full" onclick="editDivida(${js(d.id)})">Editar dívida</button>`); JAN = () => vDivida(id);
 }
 function editDivida(id, vf) {
@@ -2134,7 +2159,7 @@ function vAntigas() {
   sheet(`<h2>Parcelas antigas e "não é sua"</h2><p class="mut sm">Cobranças que vêm na fatura e não têm lançamento. "Não é sua" aparece marcada na fatura e não entra na sua parte.</p>
   <div class="list">${DB.old.map(o => `<div class="li ${o.terc ? 'terc' : ''}"><div ${o.terc ? `class="tap" style="flex:1" onclick="donoAntiga(${js(o.id)})"` : ''}><b>${esc(o.desc)}</b><div class="mut sm">${pzs(`${junto(o.v)} · ${mLabel(o.de)}${o.ate > o.de ? ' a ' + mLabel(o.ate) : ''}${o.terc ? (o.q ? ' · de ' + esc(o.q) : ' · não é sua · <b>dizer de quem é ›</b>') : ''}`)}</div></div><button class="x" aria-label="Apagar ${esc(o.desc)}" onclick="apagaAntiga(${js(o.id)})">✕</button></div>`).join('')}</div>
   <h2>Adicionar</h2><div class="list ajl">${campoJ('Descrição', '<input id="od" class="inp cpt" placeholder="o que é">')}${campoJ('Valor por fatura', '<input id="ov" class="inp" inputmode="decimal" placeholder="0,00">')}${mesJ('Primeira fatura', 'o1')}${mesJ('Última fatura', 'o2')}${chaveJ('Não é minha', 'ot', 0, 'fica marcada e não entra na sua parte')}</div><button class="btn acc full" id="oa">Adicionar</button>`, b => {
-    $('#oa', b).onclick = () => { const d = $('#od', b).value.trim(), v = parseNum($('#ov', b).value), a = $('#o1', b).value, z = $('#o2', b).value || a; if (!d || v == null || !a) return toast('Preencha tudo'); if (z < a) return toast('A última fatura vem antes da primeira'); DB.old.push({ id: uid(), desc: d, v, de: ym(a + '-01'), ate: ym(z + '-01'), o: '', terc: $('#ot', b).checked }); save(); render(); vAntigas(); };
+    $('#oa', b).onclick = () => { const d = $('#od', b).value.trim(), v = parseNum($('#ov', b).value), a = $('#o1', b).value, z = $('#o2', b).value || a; if (!d || !v || !a) return toast('Preencha tudo'); if (z < a) return toast('A última fatura vem antes da primeira'); DB.old.push({ id: uid(), desc: d, v, de: ym(a + '-01'), ate: ym(z + '-01'), o: '', terc: $('#ot', b).checked }); save(); render(); vAntigas(); };
   });
 }
 // 7.3: gastos e entradas são seus: dá para criar, mudar o nome e apagar. Rendimentos, devoluções, movimentações e ajustes o app usa nas contas e ficam fixos
@@ -2151,7 +2176,7 @@ function vItens() {
 }
 // 5.8: apagar um item em uso. Ele escolhe para onde vão os lançamentos: um destino para todos ou um para cada
 function apagaItem(k) {
-  const i = DB.items[k], L = DB.lanc.filter(l => l.i === i.n && !(i.ass && +l.v === 0)).sort((a, b) => a.d < b.d ? 1 : -1), g = i.tipo === 'Gasto', D = DB.items.filter(x => x !== i && (g ? x.tipo === 'Gasto' && !x.ass && !x.mensal : x.tipo === 'Entrada' && mexivel(x) && x.conta === i.conta));
+  const i = DB.items[k], L = DB.lanc.filter(l => l.i === i.n && !(i.ass && (+l.v === 0 || (+l.v > 0 && l.d > today())))).sort((a, b) => a.d < b.d ? 1 : -1), g = i.tipo === 'Gasto', D = DB.items.filter(x => x !== i && (g ? x.tipo === 'Gasto' && !x.ass && !x.mensal : x.tipo === 'Entrada' && mexivel(x) && x.conta === i.conta));
   if (!D.length) return toast(g ? 'Crie outro item antes' : `Crie outra entrada em ${CONTAS[i.conta]} antes`); const op = D.map(x => `<option>${esc(x.n)}</option>`).join(''), sel = (at, t) => `<div class="troc"><select class="inp" ${at}><option value="">${t}</option>${op}</select><span>›</span></div>`;
   sheet(`<button class="back" onclick="editItem(${k})">‹ ${esc(i.n)}</button><h2>Apagar ${esc(i.n)}</h2><p class="mut sm">Para onde vão os lançamentos dele? Só o item muda: valor, data${g ? ', conta e fatura' : ' e conta'} continuam iguais.${i.ass ? ' As cobranças que já passaram ficam guardadas, e ela para de repetir daqui para a frente.' : ''}</p>
   ${L.length ? `<label>${L.length > 1 ? `Mandar os ${L.length} para` : 'Mandar para'}</label>${sel('id="dt" aria-label="Destino"', 'Escolher item')}` : ''}
@@ -2174,12 +2199,14 @@ function apagaItem(k) {
 const GRUL = { B: 'Contas', C: 'Cartão', V: 'VA' }; // grupos da tela Lançar
 // 6.9: o que já passou: total de cada fatura fechada e o balanço de cada mês fechado
 function retrato() { const o = {}, at = ym(today()), fa = fatAberta(); for (let k = ym(DB.cfg.inicio); k < fa; k++) o['f' + k] = fatura(k).total; for (let k = ym(DB.cfg.inicio); k < at; k++) o['m' + k] = r2(Object.values(mes(k).cat).reduce((a, x) => a + x, 0)); return o; }
+// o que ficou diferente do retrato, em texto ('' = nada)
+function mudouPas(A) { const D = retrato(), M = Object.keys(A).filter(k => Math.abs(A[k] - D[k]) > 0.004); return M.length ? M.slice(0, 3).map(k => `${k[0] === 'f' ? 'Fatura' : 'Gastos'} de ${mLabel(+k.slice(1))}: de ${brl(A[k])} para ${brl(D[k])}`).join('. ') + (M.length > 3 ? `. E mais ${M.length - 3}.` : '.') : ''; }
 // assinatura que deixa de ser: cada cobrança que já veio vira um lançamento, e o passado continua igual
-function soltaAss(i) { const X = cobrancas().filter(x => x.l && x.l.i === i.n && x.k > 0 && !x.prev).map(x => ({ ...x.l, id: uid(), d: x.quando, n: 1 })); DB.lanc = DB.lanc.filter(l => l.i !== i.n || +l.v !== 0); DB.lanc.forEach(l => { if (l.i === i.n) l.n = 1; }); X.forEach(l => { DB.lanc.push(l); naOrdem(l); }); }
+function soltaAss(i) { const X = cobrancas().filter(x => x.l && x.l.i === i.n && x.k > 0 && !x.prev).map(x => ({ ...x.l, id: uid(), d: x.quando, n: 1 })); DB.lanc = DB.lanc.filter(l => l.i !== i.n || (+l.v !== 0 && !(+l.v > 0 && l.d > today()))); DB.lanc.forEach(l => { if (l.i === i.n) l.n = 1; }); X.forEach(l => { DB.lanc.push(l); naOrdem(l); }); }
 // troca assinatura / um por mês. Se mexer no que já passou, mostra o quê e pergunta antes
 async function trocaTipo(i, ass, mensal) {
-  const era = [i.ass, i.mensal], L = DB.lanc, A = retrato(); if (i.ass && !ass) soltaAss(i); i.ass = ass; i.mensal = mensal; zera(); const D = retrato(), M = Object.keys(A).filter(k => Math.abs(A[k] - D[k]) > 0.004);
-  if (M.length) { const t = M.slice(0, 3).map(k => `${k[0] === 'f' ? 'Fatura' : 'Gastos'} de ${mLabel(+k.slice(1))}: de ${brl(A[k])} para ${brl(D[k])}`).join('. '); if (!(await pergunta('Isso muda o que já passou', { s: t + (M.length > 3 ? `. E mais ${M.length - 3}.` : '.'), ok: 'Mudar', nao: 'Voltar' }))) { [i.ass, i.mensal] = era; DB.lanc = L; zera(); return false; } }
+  const era = [i.ass, i.mensal], L = DB.lanc, A = retrato(); if (i.ass && !ass) soltaAss(i); i.ass = ass; i.mensal = mensal; zera(); const mu = mudouPas(A);
+  if (mu) { if (!(await pergunta('Isso muda o que já passou', { s: mu, ok: 'Mudar', nao: 'Voltar' }))) { [i.ass, i.mensal] = era; DB.lanc = L; zera(); return false; } }
   return true;
 }
 function editItem(k, tipo) {
@@ -2193,7 +2220,7 @@ function editItem(k, tipo) {
   ${!novo && !fixo ? `<button class="btn ghost full danger" id="idel">Apagar item</button>` : ''}`, b => {
     let c = i.conta; bindSeg(b, 'ic', x => c = x);
     if (!fixo) $('#isv', b).onclick = async () => {
-      const n = $('#in', b).value.trim(); if (!n) return toast('Nome vazio'); if (n !== i.n && item(n)) return toast('Já existe um item com esse nome');
+      const n = $('#in', b).value.trim(); if (!n) return toast('Nome vazio'); const ig = DB.items.find(x => x !== i && semAc(x.n) === semAc(n)); if (n !== i.n && ig) return toast(`Já existe o item ${ig.n}`);
       if (g && !novo) { const as = $('#ia', b).checked, ms = $('#im', b).checked && !as; if ((as !== !!i.ass || ms !== !!i.mensal) && !(await trocaTipo(i, as, ms))) return; }
       if (novo && g) DB.items.push(i); else if (novo) { const o = DB.items.indexOf(itemRef('Outra entrada')), z = DB.items.map(x => x.tipo).lastIndexOf('Entrada'); DB.items.splice(o >= 0 ? o : z + 1, 0, i); } // a entrada nova fica junto das outras
       if (!novo && n !== i.n && !i.ref) i.ref = i.n;
@@ -2250,7 +2277,7 @@ function validaDB(d) {
   const { nomes: _n, nome: _m, ...base } = vazio().cfg; d.cfg = { ...base, ...d.cfg, ...(d.cfg.nomes ? { nomes: { ...NOMES0, ...d.cfg.nomes } } : {}), ini: { B: 0, V: 0, R: 0, ...d.cfg.ini } };
   if (d.cfg.metas && !(Array.isArray(d.cfg.metas) && d.cfg.metas.every(x => Array.isArray(x) && num(+x[0]) && num(+x[1])))) delete d.cfg.metas;
   ['metaBal', 'metaRes', 'fechDia', 'vencDia'].forEach(k => { if (!num(+d.cfg[k])) d.cfg[k] = base[k]; });
-  for (const l of d.lanc) { if ('fm' in l && !(Number.isInteger(l.fm) && l.fm > 0)) delete l.fm; if ('dv' in l && !str(l.dv)) delete l.dv; if ('qt' in l) { if (l.qt) l.qt = 1; else delete l.qt; } }
+  for (const l of d.lanc) { if ('fm' in l && !(Number.isInteger(l.fm) && l.fm > 0)) delete l.fm; if ('dv' in l && !str(l.dv)) delete l.dv; if ('jt' in l) { if (l.jt) l.jt = 1; else delete l.jt; } if ('qt' in l) { if (l.qt) l.qt = 1; else delete l.qt; } }
   if (d.cfg.aj68) d.cfg.aj68 = 1; const bt = d.cfg.bate; if (bt) { d.cfg.bate = {}; for (const k of ['B', 'V', 'R', 'F']) { const x = bt[k]; if (x && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && num(x.t) && num(x.v)) d.cfg.bate[k] = { d: x.d, t: x.t, v: x.v, f: +x.f || 0 }; } }
   delete d.pin; delete d.novo; delete d.rasc; return d;
 }
@@ -2764,7 +2791,7 @@ function revisar(R, volta, fim) { // volta = tela que abriu (PDF do banco): a co
       let n = 0, ruim = 0, mau = 0; const N = [];
       b.querySelectorAll('.rv').forEach(el => {
         if (!$('.rk', el).checked) return; const r = R[+el.dataset.k]; if (r.old) { DB.old.push({ id: uid(), desc: $('.ro', el).value.trim() || r.old.desc, v: r.old.v, de: r.old.de, ate: r.old.ate, o: '', terc: false }); el.querySelector('.rk').checked = false; el.style.display = 'none'; n++; return; }
-        const i = $('.ri', el).value, it = item(i), v = parseNum($('.rvv', el).value), d = $('.rd', el).value; if (v == null || !d) return;
+        const i = $('.ri', el).value, it = item(i), v = parseNum($('.rvv', el).value), d = $('.rd', el).value; if (v == null || !d || !v) return;
         const cc = r.sinal ? r.conta : it.tipo === 'Gasto' ? $('.rp', el).value : it.conta, p = it.tipo === 'Gasto' || it.rend ? cc : '';
         const nl = { id: uid(), d, i, v: r2(v), p, n: it.tipo === 'Gasto' && cc === 'C' ? Math.max(1, parseInt($('.rn', el).value) || 1) : 1, o: $('.ro', el).value.trim() }; if (r.fm && it.tipo === 'Pagamento de fatura') nl.fm = r.fm; if (r.fc && it.tipo === 'Gasto' && cc === 'C' && !it.ass && Math.abs(fatMesCompra(d) - r.fc) === 1) nl.fm = r.fc;
         if (r.sinal && Math.sign(r.conta === 'C' ? (it.tipo === 'Gasto' ? -v : 0) : fluxo(nl)[r.conta]) !== r.sinal) { ruim++; mau = r.sinal; el.classList.add('dupl'); return; } // entrou ou saiu dessa conta: tem que ser igual ao banco
@@ -2962,7 +2989,7 @@ function nomesVelhos() {
     if (it.tipo === 'Resgate da reserva' && (m = /^Resgate d[oa] (.+)$/.exec(it.n)) && m[1] !== CONTAS.R) o.R = o.R || m[1]; });
   return o;
 }
-function migra() { if (DB && fixaConta()) save(); criaNovos56(); if (DB && !DB.items.some(i => i.rend)) { const r = DB.items.find(i => i.n === 'Rendimentos' && i.tipo === 'Entrada'); if (r) { DB.lanc.forEach(l => { if (l.i === r.n) l.p = ''; }); r.rend = true; save(); } } if (DB && DB.cfg.widget) { delete DB.cfg.widget; save(); } if (DB && !DB.cfg.nomes) { DB.cfg.nomes = { ...NOMES0 }; if (DB.cfg.nome === undefined) DB.cfg.nome = ''; save(); }
+function migra() { if (DB && (usado() | fixaConta())) save(); criaNovos56(); if (DB && !DB.items.some(i => i.rend)) { const r = DB.items.find(i => i.n === 'Rendimentos' && i.tipo === 'Entrada'); if (r) { DB.lanc.forEach(l => { if (l.i === r.n) l.p = ''; }); r.rend = true; save(); } } if (DB && DB.cfg.widget) { delete DB.cfg.widget; save(); } if (DB && !DB.cfg.nomes) { DB.cfg.nomes = { ...NOMES0 }; if (DB.cfg.nome === undefined) DB.cfg.nome = ''; save(); }
   if (DB && (DB.cfg.sincNomes || 0) < 2) { sincNomes(nomesVelhos()); DB.cfg.sincNomes = 2; save(); }
   if (DB && DB.cfg.sincNomes < 3) { const g = DB.cfg.gen || (DB.cfg.gen = {}); DB.items.forEach(it => { let m; if (it.tipo === 'Ajuste de saldo' && !g[it.conta] && (m = /^Ajuste: saldo d([oa]) /.exec(it.n))) g[it.conta] = m[1]; if (it.tipo === 'Resgate da reserva' && !g.R && (m = /^Resgate d([oa]) /.exec(it.n))) g.R = m[1]; }); DB.cfg.sincNomes = 3; save(); }
   if (DB && !DB.cfg.aj68) { const M = migra68(); DB.cfg.aj68 = M.length ? M : 1; save(); } }

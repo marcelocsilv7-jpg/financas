@@ -363,6 +363,10 @@ nav .c{display:none}nav:not(.esc) .on .c,nav.esc .sob .c{display:inline}nav:not(
 /* 7.4 abertura: o desenho no mesmo lugar na abertura, na tela do PIN e com ou sem Face ID; o resto surge em volta. 7.5: a abertura é neutra (ícone preto e prata) e a cor do app surge atrás */
 #pad{min-height:406px}#dots{min-height:14px}#pinB{height:46px;display:flex;align-items:center;justify-content:center}#pinB .btn{margin:0}#lock.pre>:not(.logo),#lock.pre::before{opacity:0}#lock.ini>:not(.logo){animation:surge .3s both}#lock.ini::before{animation:surge .6s both}@keyframes surge{from{opacity:0}}
 @media(max-height:740px){#pad{min-height:318px}}
+/* 8.0 régua das janelas: título e 1º quadro 24 (com Voltar em cima, 10), quadro e quadro 12, quadro e botão principal 18 */
+#sheetC>:is(.card,.list,.seg):not(.esco){margin-bottom:0}#sheetC>:is(.card,.list,.seg)+:is(.card,.list,.warn),#sheetC>:is(.card,.list)+.btn.full:not(.acc),#sheetC>:is(.card,.list)+#ql>.list:first-child{margin-top:12px}
+#sheetC>h2:first-of-type+:is(.card,.list,.seg,.inp){margin-top:10px}#sheetC>h2:first-child+:is(.card,.list,.seg){margin-top:24px}#sheetC>h2:not(:first-of-type)+.card,#sheetC>.inp+.card{margin-top:8px}
+#sheetC>.btn.acc.full#fs{margin-top:18px}.dto .inp,#sheetC>.inp:has(+.btn.acc){margin-bottom:0}#fx{margin-top:6px}#sheetC .qtl{margin-left:16px}#view .lb .info{margin-top:-16px;margin-bottom:-16px}
 </style></head><body>
 <svg id="tintas" width="0" height="0" aria-hidden="true"><defs><linearGradient id="tA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ta1"/><stop offset="1" class="ta2"/></linearGradient><linearGradient id="tP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="tp1"/><stop offset="1" class="tp2"/></linearGradient><linearGradient id="tN" x1="0" y1="1" x2="0" y2="0"><stop offset="0" class="tn1"/><stop offset="1" class="tn2"/></linearGradient><linearGradient id="tS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ts1"/><stop offset="1" class="ts2"/></linearGradient></defs></svg>
 <div id="ptr"></div><div id="topo" aria-hidden="true"><b></b></div><div id="view"></div>
@@ -424,7 +428,7 @@ function cfgAparencia() {
   <h2>Fundo</h2><div class="tms" id="at"></div><p class="mut sm" id="atd"></p>
   <h2>Tamanho da letra</h2><div class="list ajl"><div class="ltr"><span class="aa1">A</span><div class="rg">${LETRAS.map(() => '<i></i>').join('')}<input type="range" id="atx" min="0" max="4" step="1" value="${letra()}" aria-label="Tamanho da letra"></div><span class="aa2">A</span></div></div><p class="mut sm" id="atn"></p>
   <h2>Estilo</h2><div class="list ajl">${menuJ('Transparência da barra', 'av', VIDROS.map(v => v[1]), vNiv(), x => VIDROS.find(v => v[1] == x)[0])}${menuJ('Cantos', 'acn', ['arred', 'reto'], ap.cantos, x => x === 'arred' ? 'Redondos' : 'Retos')}</div>
-  <div class="list ajl" style="margin-top:16px">${linJ('<span class="ajc">Voltar ao padrão</span>', { id: 'arst', seta: 0 })}</div><div id="atf"></div>`, b => {
+  <div class="list ajl">${linJ('<span class="ajc">Voltar ao padrão</span>', { id: 'arst', seta: 0 })}</div><div id="atf"></div>`, b => {
     const marca = () => {
       const cor = ap.cor.toLowerCase(); b.querySelectorAll('.prontos button').forEach(y => y.classList.toggle('on', y.dataset.t === ap.tema && y.dataset.c === cor)); b.querySelectorAll('.sw button').forEach(y => y.classList.toggle('on', y.dataset.c === cor));
       $('#at', b).innerHTML = Object.keys(fund).map(k => `<button data-v="${k}" class="${k === ap.tema ? 'on' : ''}">${telinha(k, ap.cor)}<span>${fund[k]}</span></button>`).join('');
@@ -619,7 +623,7 @@ const parcFut = (t, id) => { const fa = fatAberta(); return cobrancas().filter(x
 function antecipar(t, id) {
   const o = donoAn(t, id); if (!o) return; const P = parcFut(t, id), fa = fatAberta(), an = o.an || [], nome = t === 'o' ? o.desc : o.i + (o.o ? ' · ' + o.o : '');
   let q = P.length;
-  sheet(`<h2>Antecipar parcelas</h2><div class="card" style="margin-top:22px"><b>${esc(nome)}</b><div class="mut sm">${P.length ? `${P.length === 1 ? 'falta 1' : 'faltam ' + P.length} depois da fatura aberta · ${brl(P[0].v)}${P.length > 1 ? ' por mês' : ''}` : 'nenhuma parcela depois da fatura aberta'}</div></div>
+  sheet(`<h2>Antecipar parcelas</h2><div class="card"><b>${esc(nome)}</b><div class="mut sm">${P.length ? `${P.length === 1 ? 'falta 1' : 'faltam ' + P.length} depois da fatura aberta · ${brl(P[0].v)}${P.length > 1 ? ' por mês' : ''}` : 'nenhuma parcela depois da fatura aberta'}</div></div>
   ${an.length ? `<div class="list">${an.map((a, k) => `<div class="li"><div><b>${a.q} ${a.q > 1 ? 'antecipadas' : 'antecipada'}</b><div class="mut sm">${dBR(a.d)} · desconto ${brl(a.desc)}</div></div>${k === an.length - 1 ? '<button class="btn sm-btn" id="anx">Desfazer</button>' : ''}</div>`).join('')}</div>` : ''}
   ${P.length ? `<label>Quantas antecipar (da última para trás)</label><div class="stp"><button id="anm" aria-label="menos">−</button><b id="anq"></b><button id="anp" aria-label="mais">+</button></div>
   <label>Desconto que o app do cartão mostrou</label><input id="and" class="inp" inputmode="decimal" placeholder="0,00">
@@ -1549,7 +1553,7 @@ function vFuturas(i0 = 0) {
   for (const x of C) { const key = x.old ? 'o' + x.old.id : x.l && (x.n > 1 || item(x.l.i).mensal) ? 'l' + x.l.id : null; if (!key) continue; const f = fim[key] || (fim[key] = { desc: x.desc, ob: x.l ? x.l.o || '' : '', v: x.v, tot: 0, n: 0, fal: 0, nf: 0, ate: x.fm, terc: x.terc, c: x.old ? `'o',${js(x.old.id)}` : `'l',${js(x.l.id)}` }); f.n += x.ant || 1; f.tot = r2(f.tot + x.v); if (x.fm >= ab && !x.ant) { f.nf++; f.fal = r2(f.fal + x.v); if (!f.vm) f.vm = x.v; f.ate = Math.max(f.ate, x.fm); } }
   const fins = Object.values(fim).filter(f => f.nf && f.fal > 0.004 && f.ate > ab).sort((a, b) => a.ate - b.ate || b.fal - a.fal), falT = r2(fins.reduce((a, f) => a + f.fal, 0));
   const ass = assinaturas();
-  sheet(`<h2>Próximas faturas</h2>${meses.length ? `<div class="card gcx" style="margin-top:22px"><div class="lb">Já comprado, ainda vai chegar</div><div class="big">${brl(tot)}</div><div class="mut sm">${meses.length > 1 ? `em ${meses.length} faturas · compras novas ainda somam` : 'compras novas ainda somam'}</div>${grafProx('pxs', meses, 96, largS(), de, 1)}</div>${meses.length > 12 ? `<div class="jan">${de ? `<button class="lnk" onclick="vFuturas(${de - 12})">‹ 12 faturas antes</button>` : '<span></span>'}${de + 12 < meses.length ? `<button class="lnk" onclick="vFuturas(${de + 12})">${pl(Math.min(12, meses.length - de - 12), 'fatura')} depois ›</button>` : ''}</div>` : ''}` : ''}
+  sheet(`<h2>Próximas faturas</h2>${meses.length ? `<div class="card gcx"><div class="lb">Já comprado, ainda vai chegar</div><div class="big">${brl(tot)}</div><div class="mut sm">${meses.length > 1 ? `em ${meses.length} faturas · compras novas ainda somam` : 'compras novas ainda somam'}</div>${grafProx('pxs', meses, 96, largS(), de, 1)}</div>${meses.length > 12 ? `<div class="jan">${de ? `<button class="lnk" onclick="vFuturas(${de - 12})">‹ 12 faturas antes</button>` : '<span></span>'}${de + 12 < meses.length ? `<button class="lnk" onclick="vFuturas(${de + 12})">${pl(Math.min(12, meses.length - de - 12), 'fatura')} depois ›</button>` : ''}</div>` : ''}` : ''}
   <div class="list">${meses.map((x, i) => { const ant = meses[i - 1], dif = ant && ant.m === x.m - 1 ? r2(x.v - ant.v) : 0; return `<div class="li tap" onclick="abreFat(${x.m})"><div><b>${mesG(x.m)}</b><div class="mut sm">${pzs(`vence ${dShort(x.F.info.venc)}${x.o ? ` · <span style="color:var(--terc)">${junto(x.o)} não é seu</span>` : ''}`)}</div></div><div class="val">${brl(x.v)}${dif < -0.004 ? `<div class="pos sm" style="font-weight:600">▼ ${brl(-dif)}</div>` : ''}</div></div>`; }).join('') || '<p class="mut" style="padding:12px">Nada comprometido.</p>'}</div>
   ${fins.length ? `<h2>Compras parceladas · ${fins.length}</h2><div class="list pcl">${fins.map(f => `<div class="li tap" onclick="antecipar(${f.c})"><div><div class="pcl1"><b>${esc(f.desc)}</b><b class="val">${brl(f.fal)}</b></div><div class="mut sm pcl2"><span>${pzs(`${f.nf === 1 ? 'falta 1' : 'faltam ' + f.nf}${f.n > f.nf ? ' de ' + f.n : ''} · ${junto(f.vm)} por mês`)}</span><span>até ${mLabel(f.ate)}</span></div>${f.n > f.nf ? `<div class="bar sm ${f.terc ? 'tc' : ''}"><i style="width:${Math.max(2, (f.n - f.nf) / f.n * 100)}%"></i></div>` : ''}${f.terc ? '<div class="sm" style="color:var(--terc)">não é sua</div>' : f.ob ? `<div class="mut sm um">${esc(f.ob)}</div>` : ''}</div></div>`).join('')}</div><p class="mut sm">Falta pagar ${junto(falT)} no total, já contando a fatura de ${MESESF[ab % 12]}${(t => t > 0.004 ? `. ${junto(t)} não é seu` : '')(r2(fins.reduce((a, f) => a + (f.terc ? f.fal : 0), 0)))}. Toque numa compra para antecipar.</p>` : ''}
   ${ass.length ? `<p class="mut sm">Assinatura só entra na fatura quando é cobrada: ${ass.map(a => `${esc(a.n)}, ${junto(a.v)}`).join('; ')} por mês.</p>` : ''}`); JAN = () => vFuturas(de);
@@ -1615,7 +1619,7 @@ function cartaoFixo(m) {
 }
 function vFixo(m) {
   const S = separa(m), lst = (t, L) => L.length ? `<h2>${t}</h2><div class="list">${L.map(([k, x]) => `<div class="li tap" onclick="vCategoria(${js(k)},${m})"><b>${esc(k)}</b><div class="val">${brl(x)}</div></div>`).join('')}</div>` : '';
-  sheet(`<h2>Fixo e variável</h2><div class="card" style="margin-top:22px"><div class="lb">${MESESF[m % 12]} ${Math.floor(m / 12)} · ${brl(r2(S.f + S.v))}</div>${barraFV(S)}${linhasFV(S)}</div>
+  sheet(`<h2>Fixo e variável</h2><div class="card"><div class="lb">${MESESF[m % 12]} ${Math.floor(m / 12)} · ${brl(r2(S.f + S.v))}</div>${barraFV(S)}${linhasFV(S)}</div>
   <button class="btn full" onclick="escolheFixo(${m})">Escolher o que é fixo</button>${lst('Fixo', S.F)}${lst('Variável', S.V)}`); JAN = () => vFixo(m);
 }
 function escolheFixo(m) {
@@ -1643,7 +1647,7 @@ const patrimonio = d => comoEstava(d, patrim0);
 function vPatrimonio() {
   const at = ym(today()), P = patrimonio(today()), M = []; for (let k = Math.max(ym(DB.cfg.inicio), at - 11); k < at; k++) M.push([k, patrimonio(iso(new Date(Math.floor(k / 12), k % 12 + 1, 0))).tot]); M.push([at, P.tot]);
   const ant = M[M.length - 2], dif = ant ? r2(P.tot - ant[1]) : 0, fp = fatPendentes();
-  sheet(`<h2>Patrimônio</h2><div class="card gcx" style="margin-top:22px"><div class="lb">Tirando tudo o que deve</div><div class="big ${P.tot < 0 ? 'neg' : ''}" style="font-size:36px">${brl(P.tot)}</div>${ant ? `<div class="sm ${dif < 0 ? 'neg' : 'pos'}">${brl(dif, true)} desde o fim de ${MESESF[ant[0] % 12]}</div>` : ''}
+  sheet(`<h2>Patrimônio</h2><div class="card gcx"><div class="lb">Tirando tudo o que deve</div><div class="big ${P.tot < 0 ? 'neg' : ''}" style="font-size:36px">${brl(P.tot)}</div>${ant ? `<div class="sm ${dif < 0 ? 'neg' : 'pos'}">${brl(dif, true)} desde o fim de ${MESESF[ant[0] % 12]}</div>` : ''}
   ${M.length > 1 ? colunas('patm', M.map(([k, v]) => ({ n: MESES[k % 12], v, on: k === at, cor: v < 0 ? 'neg' : '', cl: v < 0 ? 'neg' : '', t: k === at ? 'hoje' : 'no fim de ' + MESESF[k % 12] })), { W: largS() }) : ''}</div>
   <h2>Tem</h2><div class="card">${['B', 'R'].map(k => `<div class="kv tap" onclick="vConta('${k}',1)"><span>${esc(CONTAS[k])}</span><b>${brl(P[k])}${SETA}</b></div>`).join('')}${P.dev ? kvA('Me devem', P.dev, `vDividas('me')`) : ''}</div>
   <h2>Deve</h2><div class="card">${P.fec ? kvA(fp.length > 1 ? 'Faturas fechadas a pagar' : 'Fatura fechada a pagar', P.fec, `abreFat(${fp[0].m})`) : ''}${kvA('Fatura aberta', P.ab, `abreFat(${fatAberta()})`)}${kvA('Parcelas que ainda vão chegar', P.fut, 'vChegar()')}${kvA('Dívidas', P.div, 'vDividas()')}</div>
@@ -1685,11 +1689,11 @@ function vNum(q, m, y) { // y = o ano inteiro (veio da tela do Ano): uma linha p
   const fech = ms.filter(x => x[0] < at && inteiro(x[0])), media = k !== null && fech.length > 1 && !y ? r2(fech.reduce((a, x) => a + x[1], 0) / fech.length) : null;
   const sub = y ? (cheio.length ? `em ${pl(cheio.length, 'mês', 'meses')}` : 'nada neste ano') : !L.length ? 'nada neste mês' : k !== null && L.length > 1 && !L.some(e => e.x && e.x.n > 1) ? `${L.length} vezes · ${brl(T / L.length)} por vez` : contaQ(q, L);
   sheet(`<h2>${esc(nomeQ(q))}${y ? ' em ' + y : ''}</h2>
-  <div class="card gcx" style="margin-top:22px"><div class="lb">${y ? (ms.length > 1 ? `${MESESF[iniJ % 12].replace(/^./, c => c.toUpperCase())} a ${MESESF[fimJ % 12]}` : mesG(iniJ)) : mesG(m)}</div><div class="big ${cor}">${brl(T)}</div><div class="mut sm">${sub}</div>
+  <div class="card gcx"><div class="lb">${y ? (ms.length > 1 ? `${MESESF[iniJ % 12].replace(/^./, c => c.toUpperCase())} a ${MESESF[fimJ % 12]}` : mesG(iniJ)) : mesG(m)}</div><div class="big ${cor}">${brl(T)}</div><div class="mut sm">${sub}</div>
   ${colunas('cat', ms.map(([x, v]) => ({ n: MESES[x % 12], v, on: x === m && !y, t: mesG(x), cl: cor, ac: `vNum(${js(q)},${x})` })), { W: largS() })}</div>
   ${!y && (iniJ > ini0 || fimJ < at) ? `<div class="jan">${iniJ > ini0 ? `<button class="lnk" onclick="vNum(${js(q)},${iniJ - 1})">‹ 12 meses antes</button>` : '<span></span>'}${fimJ < at ? `<button class="lnk" onclick="vNum(${js(q)},${Math.min(at, fimJ + 12)})">12 meses depois ›</button>` : ''}</div>` : ''}
   ${media !== null ? `<p class="mut sm">Média dos ${fech.length} meses fechados: ${brl(media)}</p>` : ''}
-  ${y ? `<div class="list" style="margin-top:14px">${cheio.slice().reverse().map(([x, v]) => `<div class="li tap" onclick="vNum(${js(q)},${x})"><div><b>${mesG(x)}</b><div class="mut sm">${contaQ(q, dentro(q, x))}</div></div><div class="val">${brl(v)}${SETA}</div></div>`).join('')}</div>` : L.length ? listaQ(q, L) : ''}`);
+  ${y ? `<div class="list">${cheio.slice().reverse().map(([x, v]) => `<div class="li tap" onclick="vNum(${js(q)},${x})"><div><b>${mesG(x)}</b><div class="mut sm">${contaQ(q, dentro(q, x))}</div></div><div class="val">${brl(v)}${SETA}</div></div>`).join('')}</div>` : L.length ? listaQ(q, L) : ''}`);
   JAN = () => vNum(q, m, y);
 }
 const vCategoria = (k, m) => vNum('#' + k, m);
@@ -1697,14 +1701,14 @@ const vCategoria = (k, m) => vNum('#' + k, m);
 function vNaFat(q, m) {
   const F = fatura(m), P = q === 'pago', L = P ? valid().filter(l => item(l.i).tipo === 'Pagamento de fatura' && fatDoPag(l) === m).reverse().map(l => ({ d: l.d, l, v: +l.v })) : F.lista.filter(x => Math.abs(x.o || 0) > 0.004);
   const lin = x => { const sub = [x.n > 1 && !x.ant ? `parcela ${x.k + 1}/${x.n}` : '', x.q ? 'de ' + esc(x.q) : 'sem o nome da pessoa', x.terc ? '' : `parte de ${junto(x.v)}`].filter(Boolean).join(' · '); return `<div class="li tap" onclick="${x.l ? `editar(${js(x.l.id)})` : `antecipar('o',${js(x.old.id)})`}"><div><b>${esc(x.desc)}</b><div class="mut sm">${pzs(sub)}</div></div><div class="val">${brl(x.o)}</div></div>`; };
-  sheet(`<h2>${P ? 'Pago' : 'De outras pessoas'}</h2><div class="card gcx" style="margin-top:22px"><div class="lb">Fatura de ${MESESF[m % 12]} de ${Math.floor(m / 12)}</div><div class="big">${brl(P ? F.pago : F.terc)}</div><div class="mut sm">${P ? pl(L.length, 'pagamento') : pl(L.length, 'cobrança')}</div></div>
+  sheet(`<h2>${P ? 'Pago' : 'De outras pessoas'}</h2><div class="card gcx"><div class="lb">Fatura de ${MESESF[m % 12]} de ${Math.floor(m / 12)}</div><div class="big">${brl(P ? F.pago : F.terc)}</div><div class="mut sm">${P ? pl(L.length, 'pagamento') : pl(L.length, 'cobrança')}</div></div>
   ${P ? listaQ('fat', L) : `<div class="list">${L.map(lin).join('')}</div>`}`); JAN = () => vNaFat(q, m);
 }
 // no Patrimônio: a parte de cada fatura no que ainda vai chegar. Cada linha abre a fatura, com o mesmo número
 function vChegar() {
   const fa = fatAberta(), P = patrim0(), M = {}; for (const x of aChegar()) { const o = M[x.fm] || (M[x.fm] = { v: 0, q: 0, n: 0 }); o.v += x.v - (x.o && !x.q ? x.o : 0); if (x.q) o.q += x.o || 0; o.n++; }
   const L = Object.keys(M).map(Number).filter(m => Math.abs(M[m].v) > 0.004);
-  sheet(`<h2>Parcelas que ainda vão chegar</h2><div class="card gcx" style="margin-top:22px"><div class="lb">Já comprado, a sua parte</div><div class="big">${brl(P.fut)}</div><div class="mut sm">em ${pl(L.length, 'fatura')}</div></div>
+  sheet(`<h2>Parcelas que ainda vão chegar</h2><div class="card gcx"><div class="lb">Já comprado, a sua parte</div><div class="big">${brl(P.fut)}</div><div class="mut sm">em ${pl(L.length, 'fatura')}</div></div>
   <div class="list">${L.map(m => { const o = M[m]; return `<div class="li tap" onclick="abreFat(${m})"><div><b>${mesG(m)}</b><div class="mut sm">${m === fa ? 'fatura aberta: o banco ainda não mostra' : `vence ${dShort(fatInfo(m).venc)} · ${pl(o.n, 'parcela')}`}${o.q > 0.004 ? ` · ${junto(o.q)} é de outra pessoa` : ''}</div></div><div class="val">${brl(o.v)}${SETA}</div></div>`; }).join('')}</div>`); JAN = vChegar;
 }
 
@@ -1746,8 +1750,9 @@ function vMais(v) {
    ${L('info', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '7.9 (29/12/2026)';
+const VERSAO = '8.0 (29/12/2026)';
 const NOVIDADES = [
+  ['8.0', '29/12/2026', 'Espaços iguais no app inteiro. Nas janelas, o primeiro quadro fica sempre à mesma distância do título, e o X não encosta mais no que está embaixo. Entre um quadro e outro a distância é a mesma do Resumo. O botão principal fica sempre com a mesma folga, também em Lançar. Em Todos os lançamentos, a linha com o total ficou alinhada com os outros textos. No Mês, o valor do balanço fica à mesma distância do título que na Fatura.'],
   ['7.9', '29/12/2026', 'Assinatura lançada de novo no mesmo mês: o app pergunta se é outra cobrança, e a que já veio não some mais. Mudar de quem é uma assinatura também pergunta a partir de quando vale. Desligar uma assinatura com preço novo marcado não deixa mais uma compra solta no futuro. Assinatura paga pela conta não aparece mais como ativa. Pagamento de fatura ou de dívida com data que ainda não chegou aparece como marcado e só conta no dia. A primeira fatura do controle também avisa quando falta pagar. Apagar uma compra que tem estorno apaga os dois, depois de perguntar. Estorno maior que a compra pede confirmação. Desfazer uma antecipação antiga mostra antes o que muda nas faturas que já fecharam. Fatura aberta paga adiantado mostra no Resumo o que falta e o que você já pagou. App começado do zero sai do modo vazio no primeiro lançamento. O app não aceita mais fatura que vence antes de fechar, duas contas ou dois itens com o mesmo nome, nem gasto de valor zero.'],
   ['7.8', '28/12/2026', 'Mudar o preço de uma assinatura não mexe mais nas faturas que já passaram: o app pergunta a partir de quando vale. Apagar uma assinatura avisa antes que as cobranças antigas somem. Assinatura cancelada no dia da cobrança mantém a cobrança desse dia, e lançada de novo no mesmo dia volta a contar. O leitor de comprovante acha o item mesmo que você tenha mudado o nome, nunca troca gasto por entrada, e benefício disponibilizado entra como vale. Cartão que fecha no fim do mês e vence no começo do outro fica com as datas certas. Nome de item comprido não atrapalha mais o backup. Assinatura não para mais depois de 5 anos. Parcela antiga aparece na hora na tela de trás e não aceita a última fatura antes da primeira. Meta da reserva zerada mostra sem meta. Lembrete dispensado continua dispensado quando o item muda de nome.'],
   ['7.7', '28/12/2026', 'Gráfico do balanço: o nome da meta não cai mais em cima da linha nem da bolinha de hoje. Quando falta espaço, ele vai para o lugar livre mais perto. Nenhum valor mudou.'],
@@ -1906,7 +1911,7 @@ function cfgContas() {
   <div class="list ajl">${campoJ('Seu nome', `<input id="cn" class="inp cpt" value="${esc(c.nome || '')}" placeholder="aparece no Resumo">`)}</div>
   <h2>Contas</h2>
   <div class="list ajl">${CONTAS_T.map(([k, t]) => campoJ(t, `<input id="n${k}" class="inp cpt" value="${esc(CONTAS[k])}">`)).join('')}</div>
-  <div class="list ajl" style="margin-top:16px">${linJ('Como os itens aparecem', { id: 'frs', s: `${esc(frase('R', gen('R')))} · Guardar n${gen('R')} ${esc(CONTAS.R)} · …` })}</div>
+  <div class="list ajl">${linJ('Como os itens aparecem', { id: 'frs', s: `${esc(frase('R', gen('R')))} · Guardar n${gen('R')} ${esc(CONTAS.R)} · …` })}</div>
   <button class="btn acc full" id="sv">Salvar nomes</button>`, b => {
     const salvaNomes = () => {
       const N = ['B', 'V', 'R', 'C'].map(k => $('#n' + k, b).value.trim() || NOMES0[k]), rep = N.find((x, k) => N.findIndex(y => semAc(y) === semAc(x)) < k); if (rep) { toast(`Duas contas com o nome ${rep}: mude uma`); return null; }
@@ -1933,8 +1938,8 @@ function cfgDados() {
   const S = sec(), fd = x => x + ' dias';
   sheet(`<h2>Dados e backup</h2>
   <div class="card"><div class="kv"><span>Lançamentos</span><b>${DB.lanc.length}</b></div><div class="kv"><span>Último backup</span><b>${DB.lastBk ? DB.lastBk === today() ? 'hoje' : dBR(DB.lastBk) : 'nunca'}</b></div><button class="btn acc full" onclick="backup()">Fazer backup</button></div>
-  <div class="list ajl" style="margin-top:14px">${linJ('Senha do backup', { id: 'bks', v: DB.cfg.bkSenha ? 'ver ou trocar' : 'criar' })}${menuJ('Me lembrar a cada', 'bd', [3, 7, 15, 30], S.bkDias, fd)}${linJ('Restaurar backup', { f: 'restaurar()', s: 'ou importar dados' })}${linJ('Exportar planilha', { f: 'exportXlsx()', s: 'arquivo .xlsx' })}</div>
-  <div class="list ajl" style="margin-top:22px">${linJ('Limpar o app', { id: 'limpa0', s: 'para mostrar a outra pessoa, sem nada seu' })}${linJ('<span class="neg">Apagar todos os dados deste aparelho</span>', { id: 'zap', seta: 0 })}</div>`, b => {
+  <div class="list ajl">${linJ('Senha do backup', { id: 'bks', v: DB.cfg.bkSenha ? 'ver ou trocar' : 'criar' })}${menuJ('Me lembrar a cada', 'bd', [3, 7, 15, 30], S.bkDias, fd)}${linJ('Restaurar backup', { f: 'restaurar()', s: 'ou importar dados' })}${linJ('Exportar planilha', { f: 'exportXlsx()', s: 'arquivo .xlsx' })}</div>
+  <div class="list ajl">${linJ('Limpar o app', { id: 'limpa0', s: 'para mostrar a outra pessoa, sem nada seu' })}${linJ('<span class="neg">Apagar todos os dados deste aparelho</span>', { id: 'zap', seta: 0 })}</div>`, b => {
     $('#bks', b).onclick = () => senhaBackup(false);
     bindMenu(b, 'bd', fd, x => { S.bkDias = x; save(); toast('Salvo ✓'); });
     $('#limpa0', b).onclick = cfgLimpar;
@@ -2021,7 +2026,7 @@ function achaDif(k, val) {
   sheet(`${solo ? '' : '<button class="back" onclick="conferir(true)">‹ Conferir</button>'}<h2>${esc(nome)}</h2>
   <div class="card"><div class="lb">${dif > 0 ? 'O banco mostra a mais' : 'O banco mostra a menos'}</div><div class="big neg">${brl(Math.abs(dif))}</div><div class="kv" style="margin-top:6px"><span>No app</span><b>${brl(app)}</b></div><div class="kv"><span>No banco</span><b>${brl(val)}</b></div></div>
   ${S.length ? `<h2>Pode ser ${S.length > 1 ? 'um destes' : 'este'}</h2><div class="list susp">${S.map(s => lin(s.l, null, `${dShort(s.l.d)} · ${s.t}`)).join('')}</div>` : `<p class="mut sm" style="margin:16px 16px 0">Nenhum lançamento sozinho explica. ${fat ? (dif > 0 ? 'Falta lançar alguma compra no cartão?' : 'Falta algum estorno?') : dif > 0 ? 'Falta lançar alguma entrada?' : 'Falta lançar algum gasto?'}</p>`}
-  <div class="row" style="margin-top:14px"><button class="btn" onclick="irPara('lancar')">Lançar o que falta</button>${fat ? '' : `<button class="btn" onclick="ajustarConta(${js(k)},${+val})">Lançar ajuste</button>`}</div>
+  <div class="row" style="margin-top:10px"><button class="btn" onclick="irPara('lancar')">Lançar o que falta</button>${fat ? '' : `<button class="btn" onclick="ajustarConta(${js(k)},${+val})">Lançar ajuste</button>`}</div>
   <h2>${b && b.v != null ? `Desde ${b.aj ? 'o ajuste de' : 'que bateu, em'} ${dShort(b.d)}` : b && b.d ? `Desde ${dShort(b.d)}` : 'Tudo nesta fatura'} · ${pl(L.length, 'lançamento')}</h2>${fat ? '' : '<p class="mut sm" style="margin:-2px 16px 8px">Compare o saldo de cada dia com o extrato: o erro está no primeiro dia diferente.</p>'}
   <div class="list dias">${Object.keys(D).sort().reverse().map(d => `<div class="day"><span>${rotuloDia(d)}</span><span>${fat ? brl(r2(D[d].reduce((a, x) => a + x.c, 0) / 100)) : 'saldo ' + brl(saldos(d)[k])}</span></div>${D[d].map(x => lin(x.l, x.c, [x.x && x.x.n > 1 && !x.x.ant ? `parcela ${x.x.k + 1}/${x.x.n}` : '', obsL(x.l)].filter(Boolean).join(' · ') || (contaDe(x.l) === 'C' ? 'Cartão' : CONTAS[contaDe(x.l)]))).join('')}`).join('') || '<p class="mut" style="padding:14px 16px;margin:0">Nada desde então.</p>'}</div>`); JAN = () => achaDif(k, val);
 }
@@ -2089,7 +2094,7 @@ function checaAjuste(conta, d, val, semId, seguir, vf, rende) {
 // 6.7: extrato da conta, com o saldo de cada dia, igual ao do banco
 function vConta(k, volta, n = 60) {
   const L = valid().filter(l => ajDe(l, k) || fluxo(l)[k]).reverse(), s = saldos(today())[k], cf = (DB.cfg.conf || {})[k]; let z = Math.min(n, L.length); while (z < L.length && L[z].d === L[z - 1].d) z++; // não corta um dia no meio
-  sheet(`${volta ? '<button class="back" onclick="vPatrimonio()">‹ Patrimônio</button>' : ''}<h2>${esc(CONTAS[k])}</h2><div class="card" style="margin-top:22px"><div class="fch"><span class="lb">Saldo de hoje</span><button class="lnk cfe" onclick="conferir()">Conferir com o banco ›</button></div><div class="big ${s < 0 ? 'neg' : ''}">${brl(s)}</div>${cf ? `<div class="mut sm">conferido em ${dShort(cf)}</div>` : ''}</div>
+  sheet(`${volta ? '<button class="back" onclick="vPatrimonio()">‹ Patrimônio</button>' : ''}<h2>${esc(CONTAS[k])}</h2><div class="card"><div class="fch"><span class="lb">Saldo de hoje</span><button class="lnk cfe" onclick="conferir()">Conferir com o banco ›</button></div><div class="big ${s < 0 ? 'neg' : ''}">${brl(s)}</div>${cf ? `<div class="mut sm">conferido em ${dShort(cf)}</div>` : ''}</div>
   ${listaL(L.slice(0, z), k, '', 1)}${z < L.length ? `<button class="btn ghost full" id="vcm">Ver mais antigos</button>` : `<p class="mut sm">Começou em ${dBR(DB.cfg.inicio)} com ${brl(+DB.cfg.ini[k] || 0)}.</p>`}`, b => { if ($('#vcm', b)) $('#vcm', b).onclick = () => { const y = $('#sheetBody').scrollTop; vConta(k, volta, z + 120); $('#sheetBody').scrollTop = y; }; }); JAN = () => vConta(k, volta, n);
 }
 function vTodosConta(conta, d, semId, val) {
@@ -2215,7 +2220,7 @@ function editItem(k, tipo) {
   sheet(`<button class="back" onclick="vItens()">‹ Itens</button><h2>${!novo ? esc(i.n) : g ? 'Novo item' : 'Novo item de entrada'}</h2>
   ${fixo ? `<div class="list ajl"><div class="li"><div>Tipo</div><span class="mut">${esc(i.tipo)}</span></div></div><p class="mut sm">O app usa este item nas contas: o nome e o tipo não mudam por aqui.</p>` : `<div class="list ajl">${campoJ('Nome', `<input id="in" class="inp cpt" maxlength="60" value="${esc(i.n)}" placeholder="como vai aparecer">`)}${!g && us ? `<div class="li"><div>Cai em</div><span class="mut">${esc(CONTAS[i.conta])}</span></div>` : ''}</div>
   ${g ? `<label>Grupo na tela Lançar</label>${opt('ic', ['B', 'C', 'V'], i.conta, x => GRUL[x])}` : us ? '' : `<label>Cai em</label>${opt('ic', ['B', 'V'], i.conta, x => esc(CONTAS[x]))}`}
-  ${!g ? '' : `<div class="list ajl" style="margin-top:18px">${chaveJ('Assinatura', 'ia', i.ass, 'repete todo mês no cartão')}${chaveJ('Cobrado um por mês', 'im', i.mensal, 'parcelado que vem mês a mês, como a academia')}${chaveJ('Gasto fixo', 'ifx', ehFixo(i), 'vem todo mês, mesmo que o valor mude')}</div>`}
+  ${!g ? '' : `<div class="list ajl">${chaveJ('Assinatura', 'ia', i.ass, 'repete todo mês no cartão')}${chaveJ('Cobrado um por mês', 'im', i.mensal, 'parcelado que vem mês a mês, como a academia')}${chaveJ('Gasto fixo', 'ifx', ehFixo(i), 'vem todo mês, mesmo que o valor mude')}</div>`}
   <button class="btn acc full" id="isv">Salvar</button>`}
   ${!novo && !fixo ? `<button class="btn ghost full danger" id="idel">Apagar item</button>` : ''}`, b => {
     let c = i.conta; bindSeg(b, 'ic', x => c = x);
@@ -3036,7 +3041,7 @@ function vOrganiza() {
 function abrir() { const livre = (f, ms) => setTimeout(() => { if (DB && !$('#lock').classList.contains('on') && !$('#sheet').classList.contains('on')) f(); }, ms); zera(); POS = {}; ABA = { bal: 0, con: 0 }; VIEWM = VIEWF = VIEWA = null; rola(0); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } migra(); $('#lock').classList.remove('on'); $('#pinMsg').textContent = ''; pinBuf = ''; mexeu(); render(); avisoAtualizou(); const fp = PDFX; PDFX = null; if (fp) setTimeout(() => { if (DB && !$('#sheet').classList.contains('on')) lerPDF(fp); }, 450); else if (DB.rasc) livre(reabreRasc, 450); else if (Array.isArray(DB.cfg.aj68)) livre(avisa68, 700); else if (sugere56().length) livre(vOrganiza, 700); else if (!DB.novo && !DB.cfg.rend66 && rendAnt('R').length) livre(() => vRend('R'), 700); }
 const pinJ = (t, id, d) => campoJ(t, `<input id="${id}" class="inp cpt" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="${d}">`);
 async function trocarPin() {
-  sheet(`<h2>Trocar PIN</h2><div class="list ajl">${pinJ('PIN atual', 'p0', 'o de hoje')}</div><div class="list ajl" style="margin-top:16px">${pinJ('PIN novo', 'p1', '4 ou 6 números')}${pinJ('Repita', 'p2', 'o PIN novo')}</div>
+  sheet(`<h2>Trocar PIN</h2><div class="list ajl">${pinJ('PIN atual', 'p0', 'o de hoje')}</div><div class="list ajl">${pinJ('PIN novo', 'p1', '4 ou 6 números')}${pinJ('Repita', 'p2', 'o PIN novo')}</div>
   <button class="btn acc full" id="pk">Trocar</button>`, b => {
     $('#pk', b).onclick = async () => {
       const m = meta(), p0 = $('#p0', b).value, p1 = $('#p1', b).value, p2 = $('#p2', b).value;

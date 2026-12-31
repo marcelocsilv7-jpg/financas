@@ -1831,6 +1831,7 @@ function vCarteira(v) {
    ${L('lista', 'Todos os lançamentos', 'abreTodos()', pl(DB.lanc.length, 'lançamento'))}
    ${L('certo', 'Conferir com o banco', 'conferir()', 'Compare os saldos com os apps')}
    ${L('importar', 'Ler PDF do banco', 'ajudaPDF()', 'extrato ou fatura: mostra o que falta')}
+   ${L('importar', 'Ler prints do cartão', 'ajudaPrints()', 'quando o banco não dá o PDF')}
   </div>`;
 }
 function vMais(v) {
@@ -1852,8 +1853,9 @@ function vMais(v) {
    ${L('info', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '8.4 (29/12/2026)';
+const VERSAO = '8.5 (31/12/2026)';
 const NOVIDADES = [
+  ['8.5', '31/12/2026', 'O app lê prints da lista de compras do cartão, para quando o banco não deixa baixar a fatura. Fica em Carteira, Ler prints do cartão, e também funciona em Ler comprovante. Escolha vários de uma vez, em qualquer ordem. A compra que aparece em dois prints conta uma vez só. Duas compras iguais no mesmo print continuam sendo duas. O app compara com o que você já lançou, mostra só o que falta e avisa se os prints não se encostam.'],
   ['8.4', '29/12/2026', 'Os gráficos das contas e do Patrimônio têm agora a mesma pintura suave do Balanço: mais forte no alto e quase transparente embaixo. Em Lançar saíram as bolinhas, e só o item mais usado fica na cor de destaque. Em Entrou × saiu, verde é o que entrou e vermelho é o que saiu. O olho fechado esconde os valores em todas as abas, janelas e avisos, não só no Resumo. Assinatura do cartão paga uma vez pela conta não some mais: o app pergunta se ela continua no cartão. Dois toques rápidos no mesmo lugar não marcam mais Pago com nem abrem outro item. No estorno dá para achar qualquer compra, e ele acompanha a compra quando ela muda de item ou de conta. O campo Parcelas vai até 120. O Patrimônio e a janela das parcelas que ainda vão chegar mostram o mesmo valor. Voltaram a funcionar direito o voltar em Editar dívida, os menus de mês e item em Todos os lançamentos e o puxar para atualizar. Com o app aberto em duas abas do Safari, uma não apaga mais o que a outra lançou. Depois da meia-noite, o app passa sozinho para o dia novo.'],
   ['8.3', '29/12/2026', 'A cor de destaque chegou às outras abas. Em Lançar, a bolinha dela marca o que vai para a fatura do cartão. No Mês, uma barra mostra as contas, a fatura paga e o que sobrou. O destaque também entra em Fixo e variável e em Entrou × saiu. Em Gastos por categoria, a ponta da barra é o que passou do mês anterior até o mesmo dia. Na Carteira, uma barra mostra o que você tem e o que deve. Em Aparência, a parte Destaque tem duas escolhas. Contraste usa a outra cor, como na 8.2. Monocromático usa só tons da cor do app, com os gráficos mais suaves.'],
   ['8.2', '29/12/2026', 'O gráfico das contas no Resumo ganhou a pintura cheia, igual às colunas da Fatura. Uma barra mostra quanto do saldo da conta já é da fatura. Na reserva, a ponta de cada coluna é o que cresceu naquele período. O Patrimônio ficou com a mesma pintura. O que era sempre amarelo agora muda com o tema: cada um tem a cor que combina com ele. Roxo noite e Ametista continuam com o amarelo de antes.'],
@@ -2624,10 +2626,10 @@ function duplicado(d, v) { const t = pd(d).getTime(); return DB.lanc.some(l => M
 async function prepararLeitor(btn) { const pr = $('#progL'); try { pr.textContent = 'Baixando o leitor (uma vez só)…'; await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'); const w = await Tesseract.createWorker('por', 1); await w.terminate(); localStorage.setItem('fin_ocr', '1'); pr.textContent = '✓ Leitor guardado no iPhone. Funciona sem internet.'; if (btn) btn.remove(); } catch (e) { pr.textContent = 'Sem internet agora. Tente de novo depois.'; } }
 function lerComprovantes(inp) { const f = [...inp.files]; inp.value = ''; if (f.length) lerArquivos(f, $('#progL')); }
 async function lerArquivos(files, prog) {
-  const all = [], diz = t => { prog.textContent = t; }; let worker = null, k = 0;
+  const all = [], prints = [], diz = t => { prog.textContent = t; }; let worker = null, k = 0;
   const foto = async im => {
     if (!worker) { diz('Carregando leitor (só na 1ª vez precisa de internet)…'); try { await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'); worker = await Tesseract.createWorker('por', 1, { logger: m => { if (m.status === 'recognizing text') diz(`Lendo ${k}/${files.length}… ${Math.round(m.progress * 100)}%`); } }); } catch (e) { throw falha(SEMNET); } }
-    const { data } = await worker.recognize(im); all.push(...parseOCR(data.text));
+    const { data } = await worker.recognize(im), P = lerPrint(data); if (P) prints.push(P); else all.push(...parseOCR(data.text));
   };
   for (const f of files) {
     k++; try {
@@ -2638,7 +2640,7 @@ async function lerArquivos(files, prog) {
     } catch (e) { if (e && e.message === SEMNET) return diz(SEMNET); toast(e && e.pt ? e.message : 'Não consegui ler ' + f.name); }
   }
   if (worker) { await worker.terminate(); localStorage.setItem('fin_ocr', '1'); }
-  if (prog.id === 'progP') { if (!lendoPDF()) return; } else if (lendoPDF()) closeSheet(); if (!all.length) return diz('Não achei valores. Tente um print mais nítido ou lance à mão.');
+  if (prog.id === 'progP') { if (!lendoPDF()) return; } else if (lendoPDF()) closeSheet(); if (prints.length) { if (!DB) return toast('O app bloqueou durante a leitura. Escolha os prints de novo', 4000); diz(''); return vPrints(juntaPrints(prints), all); } if (!all.length) return diz('Não achei valores. Tente um print mais nítido ou lance à mão.');
   revisar(all);
 }
 async function pdfImagens(pdf) {
@@ -2814,9 +2816,10 @@ function partesPDF(L, v, tol) { // de 2 a 12 que somam o valor: compra lançada 
   let r = null; if (L.length > 12) return r; const vai = (k, s, e) => { if (r || (e.length > 1 && Math.abs(s - v) <= tol)) return r || (r = e); for (let j = k; j < L.length; j++) vai(j + 1, s + L[j].v, [...e, L[j]]); }; vai(0, 0, []); return r;
 }
 // casa cada movimento do banco com um lançamento: mesmo valor, data mais próxima, um para um. Depois tenta por soma
-function casarPDF(X, conta) {
+const chaveH = h => [(h.l || h.old).id, h.fm, h.d].join('|');
+function casarPDF(X, conta, ja) { // ja: lançamentos que já casaram com outra fatura do mesmo print
   const DN = {}, dn = d => DN[d] || (DN[d] = pd(d) / 864e5), dias = (a, b) => Math.abs(dn(a) - dn(b)), C = conta === 'C', m = C ? fatPDF(X) : 0, ini = DB.cfg.inicio, H = [], uso = new Set();
-  if (C) { for (const x of cobrancas()) if (Math.abs(x.fm - m) < 2 && !(x.prev && x.fm !== m)) H.push({ l: x.l, old: x.old, prev: x.prev, v: r2(-x.v), d: x.quando, fm: x.fm, par: x.old || x.ant || x.n > 1 ? [x.k >= 0 && x.n > 1 ? x.k + 1 : 0, x.n > 1 ? x.n : 0] : null, ass: x.l && item(x.l.i).ass, n: x.desc }); for (const l of valid()) if (item(l.i).tipo === 'Pagamento de fatura') H.push({ l, v: +l.v, d: l.d, pag: 1, n: l.i }); }
+  if (C) { for (const x of cobrancas()) if (Math.abs(x.fm - m) < 2 && !(x.prev && x.fm !== m)) H.push({ l: x.l, old: x.old, prev: x.prev, v: r2(-x.v), d: x.quando, fm: x.fm, par: x.old || x.ant || x.n > 1 ? [x.k >= 0 && x.n > 1 ? x.k + 1 : 0, x.n > 1 ? x.n : 0] : null, ass: x.l && item(x.l.i).ass, n: x.desc }); for (const l of valid()) if (item(l.i).tipo === 'Pagamento de fatura') H.push({ l, v: +l.v, d: l.d, pag: 1, n: l.i }); if (ja) H.splice(0, H.length, ...H.filter(h => !ja.has(chaveH(h)))); }
   else { const a = dn(X.de) - 8, b = dn(X.ate) + 8; for (const l of valid()) if (dn(l.d) >= a && dn(l.d) <= b && item(l.i).tipo !== 'Ajuste de saldo') { const f = r2(fluxo(l)[conta]); if (f) H.push({ l, v: f, d: l.d, n: l.i }); } } // só a época do extrato: mais longe que isso nunca casa
   const jur = x => conta !== 'V' && !C && ((x.v > 0 && RJUR.test(normM(x.t))) || (conta === 'R' && x.v < 0 && RIMP.test(normM(x.t)))), fim = h => h.old ? h.old.ate - h.fm : -1, resta = x => x.par ? x.par[1] - x.par[0] : 0; // parcelas que ainda faltam depois desta
   const custo = (x, h) => { const dv = Math.abs(h.v - x.v); if (dv > 0.051) return -1; const dd = h.d ? dias(h.d, x.d) : 0; if (!C) return dv > 0.004 || dd > 7 ? -1 : dd > 3 ? 10 + dd : dd;
@@ -2885,6 +2888,74 @@ function vPDF(X, conta) {
     bindSeg(b, 'oc', k => vPDF(X, k)); if (N) $('#oxl', b).onclick = () => revisar(C.falta.map(x => linhaPDF(x, conta, C)), volta, N => acertaDia(X, conta, N));
     $('#pdt', b).onclick = () => sheet(`<button class="back" id="vp">‹ Voltar</button><h2>O que li no PDF</h2>${X.fecha ? `<p class="mut sm">A soma fecha com o ${X.card ? 'total' : 'saldo'} escrito no PDF ✓</p>` : ''}<div class="list">${C.T.slice().reverse().map(({ x, h, fora, jur }) => '<div class="li">' + lin(limpaM(x.t), dShort(x.d) + par(x) + (h || jur === 'ok' ? ' · já lançado ✓' : jur === 'aj' ? ' · já no ajuste ✓' : fora ? ' · de antes do app' : ' · <b>falta</b>'), x.v)).join('')}</div>`, b => { $('#vp', b).onclick = volta; });
   }); JAN = volta;
+}
+/* ---------- PRINTS DA LISTA DO CARTÃO ---------- (8.5: para o banco que não deixa baixar a fatura)
+   Cada compra tem duas linhas: nome e valor em cima; data com ano e situação embaixo. Nada depende do nome do banco. */
+const RSIT = /PROCESSAMENTO|AUTORIZAD|APROVAD|CONFIRMAD|CONCLUID|PENDENTE|LANCAD|EFETIVAD|CANCELAD|NEGAD|RECUSAD|ESTORNAD/, RNAO = /CANCELAD|NEGAD|RECUSAD|ESTORNAD|NAO (AUTORIZAD|APROVAD)/;
+const RVPR = /([-−–]\s*)?R\s*[$S5]\s*([-−–]\s*)?(\d{1,3}(?:\.\d{3})+|\d+)\s*[,.]\s*(\d{2})\s*$/, RDPR = /(\d{1,2})\s*(?:DE )?(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)[A-Z]*\s*(?:DE )?(20\d\d)/;
+function lerPrint(data) { // null = não é a lista do cartão
+  if (/ALIMENTACAO|REFEICAO|BENEFICIO/.test(normM(data.text))) return null;
+  const W = (data.lines || []).flatMap(l => l.words).map(w => ({ t: w.text.trim(), x: w.bbox.x0, y: (w.bbox.y0 + w.bbox.y1) / 2, h: w.bbox.y1 - w.bbox.y0 })).filter(w => w.t).sort((a, b) => a.y - b.y), L = [];
+  for (const w of W) { const l = L[L.length - 1]; if (l && w.y - l.y < Math.max(8, Math.min(l.h, w.h) * .6)) l.W.push(w); else L.push({ y: w.y, h: w.h, W: [w] }); }
+  for (const l of L) { l.W.sort((a, b) => a.x - b.x); l.t = l.W.map(w => w.t).join(' '); const v = RVPR.exec(l.t), N = normM(l.t), d = RDPR.exec(N); if (v) l.v = [parseNum(v[3].replace(/\./g, '') + ',' + v[4]), !!(v[1] || v[2]), v.index]; else if (d) { const q = iso(new Date(+d[3], MESX[d[2].toLowerCase()] - 1, +d[1])); if (+q.slice(8) === +d[1]) { l.d = q; l.st = N.slice(d.index + d[0].length).trim(); } } }
+  const I = []; let sit = 0, cima = null; // cima = linha do valor que espera a data
+  const nome = (l, x0) => l.W.filter(w => w.x >= x0).map(w => w.t).join(' ').replace(RVPR, '').replace(/^[^A-Za-zÀ-ú0-9]+|[^A-Za-zÀ-ú0-9)*.]+$|\s[^A-Za-zÀ-ú0-9)]+$/g, '').replace(/\s+/g, ' ').trim(), solta = l => I.push({ falha: 1, v: l.v[0], t: nome(l, 0).replace(/\(?\d{1,2}\s*\/\s*\d{1,2}\)?/, '').trim() }); // falha = linha cortada ou ilegível: guarda o lugar dela, para outro print preencher
+  for (const l of L) {
+    if (l.v) { if (cima) solta(cima); cima = l; continue; } if (!l.d) continue;
+    if (!cima || l.y - cima.y > 6 * Math.max(cima.h, 20)) { if (cima) solta(cima); cima = null; if (RSIT.test(l.st)) I.push({ falha: 1, d: l.d, t: '' }); continue; }
+    const p = l.W.find(w => /\d/.test(w.t)), t0 = nome(cima, (p ? p.x : 0) - l.h), pr = /\(?\s*\b(\d{1,2})\s*\/\s*(\d{1,2})\b\s*\)?/.exec(t0), par = pr && +pr[1] > 0 && +pr[1] <= +pr[2] && +pr[2] > 1 ? [+pr[1], +pr[2]] : null, t = (par ? t0.replace(pr[0], ' ') : t0).replace(/\s+/g, ' ').trim(), pag = /^(PAGAMENTO|PAGTO|PGTO)\b/.test(normM(t));
+    if (RSIT.test(l.st)) sit++; if (cima.v[0]) I.push({ d: l.d, v: pag || cima.v[1] ? cima.v[0] : -cima.v[0], t, par, pag, nao: RNAO.test(l.st) }); cima = null;
+  }
+  if (cima && I.length) solta(cima); if (!sit) return null; while (I[0].falha && !I[0].d) I.shift(); I[0].bor = I[I.length - 1].bor = true; return I; // valor solto antes da 1ª compra é o topo da tela (total, limite)
+}
+// a mesma linha em dois prints: data, valor e parcela iguais e nome parecido (a situação pode ter mudado de um print para o outro)
+const igualPr = (a, b) => { const n = x => normM(x.t).replace(/ /g, ''), p = n(a), q = n(b); return a.d === b.d && Math.abs(a.v - b.v) < .005 && String(a.par) === String(b.par) && (p.slice(0, 3) === q.slice(0, 3) || p.slice(-4) === q.slice(-4)); };
+const emOrdem = L => L.filter(x => x.d).every((x, i, D) => !i || D[i - 1].d >= x.d);
+// procura onde B encosta em A: no pedaço em comum, TODAS as linhas têm de ser iguais, na mesma ordem. Por isso duas compras iguais no mesmo print continuam sendo duas
+function encaixa(A, B) {
+  let r = null; const ord = emOrdem(A) && emOrdem(B);
+  for (let s = 1 - B.length; s < A.length; s++) {
+    let n = 0, ruim = 0; const J = [];
+    for (let k = Math.min(0, s); k < Math.max(A.length, s + B.length); k++) {
+      const a = A[k], b = B[k - s]; if (!a || !b) { J.push(a || b); continue; }
+      if (a.falha || b.falha) { const [f, x] = a.falha ? [a, b] : [b, a]; if (!x.falha && ((f.d && f.d !== x.d) || (f.v && Math.abs(f.v - Math.abs(x.v)) > .005)) && !f.bor) { ruim = 99; break; } J.push(x); continue; }
+      if (igualPr(a, b)) { n++; J.push(a.bor ? b : a); continue; } if (!a.bor === !b.bor) { ruim = 99; break; } ruim++; J.push(a.bor ? b : a); // linha cortada na borda pode ter sido lida errado: vale a do outro print
+    }
+    if (n > ruim && (!r || n - ruim > r.n - r.ruim) && (!ord || emOrdem(J))) r = { n, ruim, J };
+  }
+  return r;
+}
+function juntaPrints(P) { // a ordem em que os prints foram escolhidos não importa
+  let G = P.slice(), rep = 0;
+  for (;;) { let m = null; for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) { const e = encaixa(G[i], G[j]); if (e && (!m || e.n - e.ruim > m.n - m.ruim)) m = { ...e, i, j }; } if (!m) break; rep += m.n + m.ruim; G[m.i] = m.J; G.splice(m.j, 1); }
+  const mal = G.flat().filter(x => x.falha); G = G.map(g => g.filter(x => !x.falha)).filter(g => g.length).sort((a, b) => a[0].d < b[0].d ? 1 : a[0].d > b[0].d ? -1 : 0);
+  const vazio = G.slice(1).map((g, i) => [G[i][G[i].length - 1].d, g[0].d]), T = G.flat(), dobro = G.slice(1).reduce((a, g, i) => a + g.filter(x => G.slice(0, i + 1).flat().some(y => igualPr(x, y))).length, 0); // iguais em prints que não se encaixam: conta, mas avisa
+  return { T, rep, vazio, dobro, mal };
+}
+const fatPrint = x => { const m = fatMesCompra(x.d), k = x.par && x.par[0] > 1 ? x.par[0] - 1 : 0; return k && m + k <= fatAberta() ? m + k : m; }; // parcela 2 em diante: o banco mostra a data da compra; se ela cairia numa fatura que ainda não abriu, é a data da cobrança
+function casaPrints(M) { // a lista atravessa o fechamento: cada compra é comparada com a fatura dela
+  const G = {}, ja = new Set(), O = []; M.forEach(x => (G[fatPrint(x)] || (G[fatPrint(x)] = [])).push(x));
+  for (const m of Object.keys(G).map(Number).sort((a, b) => a - b)) { const L = G[m], D = L.map(x => x.d).sort(), C = casarPDF({ card: true, M: L, venc: fatInfo(m).venc, total: null, saldo: null, de: D[0], ate: D[D.length - 1] }, 'C', ja); C.T.forEach(t => t.h && ja.add(chaveH(t.h))); O.push(C); }
+  const usados = new Set(O.flatMap(C => [...C.usados])); O.forEach(C => { C.usados = usados; }); return O;
+}
+function vPrints(X, resto) { // resto = comprovantes comuns escolhidos junto com os prints
+  const M = X.T.filter(x => !x.nao), nao = X.T.length - M.length, O = casaPrints(M), F = O.flatMap(C => C.falta.map(x => ({ x, C }))).sort((a, b) => a.x.d < b.x.d ? 1 : a.x.d > b.x.d ? -1 : 0), ok = O.reduce((a, C) => a + C.ok, 0), fora = O.reduce((a, C) => a + C.fora, 0), N = F.length, D = X.T.map(x => x.d).sort(), volta = () => vPrints(X, resto), par = x => x.par ? ` · parcela ${x.par[0]}/${x.par[1]}` : '';
+  const lin = (b, s, v) => `<div class="li"><div><b>${esc(b)}</b><div class="mut sm">${s}</div></div><div class="val ${v > 0 ? 'pos' : ''}">${brl(v, true)}</div></div>`, avisos = [...X.vazio.map(([a, b]) => `Os prints não se encostam entre ${dShort(a)} e ${dShort(b)}. Pode ter compra no meio: tire outro que mostre o fim de um e o começo do outro.`), ...(X.dobro ? [`${pl(X.dobro, 'compra igual', 'compras iguais')} em prints que não se encaixam. Contei todas: confira antes de lançar.`] : []), ...X.mal.map(m => m.v ? `Não contei ${esc(m.t || 'uma compra')} de ${junto(m.v)}: está cortada no print, sem a data.` : `Uma compra de ${dShort(m.d)} está cortada no print. Não contei.`)];
+  sheet(`<h2>Prints lidos</h2>
+  <div class="card"><div class="lb">${esc(CONTAS.C)} · ${D[0] === D[D.length - 1] ? dShort(D[0]) : `${dShort(D[0])} a ${dShort(D[D.length - 1])}`} · ${pl(M.length, 'compra')}</div><b style="font-size:20px">${ok ? `${ok} já ${ok === 1 ? 'lançada' : 'lançadas'} <span class="pos">✓</span>` : 'Nenhuma lançada ainda'}</b>
+  ${[X.rep ? `${pl(X.rep, 'linha repetida', 'linhas repetidas')} entre os prints: ${X.rep > 1 ? 'contei cada uma' : 'contei'} uma vez só` : '', nao ? pl(nao, 'cancelada ou recusada ficou', 'canceladas ou recusadas ficaram') + ' de fora' : '', fora ? `${fora} de antes de ${dBR(DB.cfg.inicio)}, quando o app começou` : ''].filter(Boolean).map(t => `<div class="mut sm">${t}</div>`).join('')}</div>
+  ${avisos.map(t => `<p class="sm">${AVISO} ${t}</p>`).join('')}
+  ${N ? `<h2>${N === 1 ? 'Falta 1' : 'Faltam ' + N} no app</h2><div class="list">${F.map(({ x, C }) => lin(velhaPDF(x, C.m) ? 'Parcela antiga' : itemPDF(x, 'C'), `${dShort(x.d)} · ${esc(limpaM(x.t).toLowerCase())}${par(x)}`, x.v)).join('')}</div>` : '<p class="pos">Não falta lançar nada desses prints.</p>'}
+  ${resto.length ? `<p class="mut sm">E mais ${pl(resto.length, 'valor', 'valores')} de outros comprovantes.</p>` : ''}${N || resto.length ? '<button class="btn acc full" id="oxl">Conferir e lançar</button>' : ''}
+  <button class="lnk" id="pdt">Ver ${X.T.length > 1 ? `as ${X.T.length} compras lidas` : 'a compra lida'} ›</button>`, b => {
+    if ($('#oxl', b)) $('#oxl', b).onclick = () => revisar([...F.map(({ x, C }) => linhaPDF(x, 'C', C)), ...resto], volta, () => { resto = []; });
+    $('#pdt', b).onclick = () => { const S = new Map(O.flatMap(C => C.T).map(t => [t.x, t])); sheet(`<button class="back" id="vp">‹ Voltar</button><h2>O que li nos prints</h2><div class="list">${X.T.map(x => { const t = S.get(x); return lin(limpaM(x.t), dShort(x.d) + par(x) + (!t ? ' · não conta' : t.h ? ' · já lançada ✓' : t.fora ? ' · de antes do app' : ' · <b>falta</b>'), x.v); }).join('')}</div>`, b => { $('#vp', b).onclick = volta; }); };
+  }); JAN = volta;
+}
+function ajudaPrints() { sheet(`<h2>Ler prints do cartão</h2><p class="mut sm">Lê a lista de compras do app do banco, compara com o que você lançou e mostra só o que falta. Nada sai do seu iPhone.</p><div class="list">${['No app do banco, abra a lista de compras do cartão e tire um print.', 'Role e tire outro, <b>repetindo pelo menos uma compra</b> do anterior. A repetida conta uma vez só.', 'Toque abaixo e escolha todos de uma vez, em qualquer ordem.'].map((t, i) => `<div class="li"><div>${i + 1}. ${t}</div></div>`).join('')}</div><button class="btn acc full" onclick="escolhePrints()">Escolher prints</button>`); }
+function escolhePrints() {
+  const old = $('#filePick'); if (old) old.remove(); const i = document.createElement('input'); i.type = 'file'; i.id = 'filePick'; i.accept = 'image/*'; i.multiple = true; i.style.display = 'none';
+  i.addEventListener('change', () => { const f = [...i.files]; i.remove(); if (!f.length) return; if (!DB) return toast('Digite o PIN e escolha os prints de novo', 4000); sheet('<h2>Ler prints do cartão</h2><p class="mut" id="progP" role="status">Lendo…</p>'); lerArquivos(f, $('#progP')); }); document.body.appendChild(i); i.click();
 }
 function revisar(R, volta, fim) { // volta = tela que abriu (PDF do banco): a conta já é conhecida e no fim volta para ela. fim = recebe o que foi lançado
   R.forEach(r => { const k = chaveM(r.merch); if (k && DB.learnP && DB.learnP[k] && !(r.conta && r.sinal) && !r.p) r.p = DB.learnP[k]; r.alto = !r.old && foraDoNormal(r.i, r.v); });

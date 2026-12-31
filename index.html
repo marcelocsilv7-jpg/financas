@@ -382,6 +382,8 @@ body.mono .cpr .ic{background:var(--acc);color:var(--sobre)}.tms.dois{grid-templ
 /* 8.4 olho fechado, num lugar só: valores, gráficos e faixas embaçam em qualquer aba ou janela; nome e data continuam. O valor no meio de um texto ganha .vh sozinho (embaca). A prévia da Aparência tem números inventados */
 body.disc :is(.big,.val,.fv b,.esb em,.pct,.balg,.stk,.vh):not(.apv *){filter:blur(max(8px,.42em))}
 body.disc .qp{-webkit-mask-image:linear-gradient(transparent,#000 18px,#000 calc(100% - 8px),transparent);mask-image:linear-gradient(transparent,#000 18px,#000 calc(100% - 8px),transparent)}
+/* 8.6: os dois lados de uma compra (banco e app) */
+.dtd,.dt2 .li{display:grid;grid-template-columns:64px 1fr 1fr;gap:10px}.dtd{padding:0 16px 6px;margin-top:16px;color:var(--mu);font-size:13px}.dtd span:not(:first-child),.dt2 .li>span:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#sheetC .dt2{margin-top:0}.dt2 .li{min-height:48px;padding-top:8px;padding-bottom:8px;font-size:16px}
 </style></head><body>
 <svg id="tintas" width="0" height="0" aria-hidden="true"><defs><linearGradient id="tA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ta1"/><stop offset="1" class="ta2"/></linearGradient><linearGradient id="tP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="tp1"/><stop offset="1" class="tp2"/></linearGradient><linearGradient id="tN" x1="0" y1="1" x2="0" y2="0"><stop offset="0" class="tn1"/><stop offset="1" class="tn2"/></linearGradient></defs></svg>
 <div id="ptr"></div><div id="topo" aria-hidden="true"><b></b></div><div id="view"></div>
@@ -1623,7 +1625,7 @@ function vFatura(v) {
   <div class="card fcard"><div class="fch"><span class="lb">Sua parte</span><span class="pil ${stc}">${st}</span></div><div class="big" data-n="F${m}">${brl(F.suaCobrada)}</div><div class="mut">${F.info.fech < t ? 'fechou' : 'fecha'} ${dBR(F.info.fech)} · ${F.info.venc < t ? 'venceu' : 'vence'} ${dBR(F.info.venc)}</div>${F.marc && F.falta ? `<div class="mut">pagamento marcado para ${dBR(F.marc)}</div>` : ''}${m >= ab && m < ab + 6 && fdsFat(m) ? `<button class="lnk fdsx" onclick="cfgCartao()">${fdsFat(m).replace(/^./, c => c.toUpperCase())}: conferir a data ›</button>` : ''}
    ${F.terc > 0.004 ? `${F.suaCobrada > 0 ? pedacos([['mi', F.suaCobrada], ['te', F.terc]]) : ''}${kvA(PT3 + 'De outras pessoas', F.terc, `vNaFat('terc',${m})`)}` : ''}
    ${(s => kvA(m > ab ? 'Total já comprado' : `Total no ${F.dif ? 'app' : 'banco'}${m === ab ? ' (já cobrado)' : ''}`, F.total, '', '', s) + (nm > 0.004 ? kvA('O banco ainda não mostra', nm, '', '', s) : ''))(F.terc > 0.004 || Math.abs(F.pago) > 0.004)}${Math.abs(F.pago) > 0.004 ? kvA('Pago', F.pago, `vNaFat('pago',${m})`) : ''}
-   ${F.dif ? `<button class="lnk cfl" id="fdf" onclick="achaDif('F${m}',${F.pago})">O banco cobrou ${brl(Math.abs(F.dif))} a ${F.dif > 0 ? 'mais' : 'menos'}: achar ›</button></div>` : `<button class="lnk cfl" onclick="this.nextElementSibling.classList.toggle('on')&&$('#cfF').focus()">Conferir com o app do banco ›</button><div class="cff dobra" oninput="confFat($('#cfF'),${m})"><input class="inp" id="cfF" inputmode="decimal" placeholder="Total que o app do banco mostra"><div id="cfR" class="sm"></div><button class="lnk" onclick="ajudaPDF()">Ou ler o PDF da fatura ›</button></div></div>`}
+   ${F.dif ? `<button class="lnk cfl" id="fdf" onclick="achaDif('F${m}',${F.pago})">O banco cobrou ${brl(Math.abs(F.dif))} a ${F.dif > 0 ? 'mais' : 'menos'}: achar ›</button></div>` : `<button class="lnk cfl" onclick="this.nextElementSibling.classList.toggle('on')&&$('#cfF').focus()">Conferir com o app do banco ›</button><div class="cff dobra" oninput="confFat($('#cfF'),${m})"><input class="inp" id="cfF" inputmode="decimal" placeholder="Total que o app do banco mostra"><div id="cfR" class="sm"></div><button class="lnk" onclick="ajudaPrints()">Ou ler prints da fatura ›</button><button class="lnk" onclick="ajudaPDF()">Ou ler o PDF da fatura ›</button></div></div>`}
   ${(p => m < ab && F.falta && p ? `<button class="btn acc full" onclick="VIEWF=${m};abrirForm(${js(p.n)},{d:today(),i:${js(p.n)},v:${F.falta},p:'',n:1,o:'',fm:${m}})">Lançar pagamento de ${brl(F.falta)}</button>${F.pago > 0.004 ? `<button class="btn full" id="fqt1" onclick="quitaFat(${m})">O banco cobrou ${brl(F.pago)}: dar como paga</button>` : ''}` : '')(DB.items.find(i => i.tipo === 'Pagamento de fatura'))}
   ${m === ab - 1 && F.falta ? (A => `<div class="grp"><div class="fbox tap" onclick="mudaMes(-1)"><div><div class="lb" style="margin:0">Fatura aberta</div><div class="mut sm">${pzs(`${pagoAb(A)}fecha ${dShort(A.info.fech)} · vence ${dShort(A.info.venc)}`)}</div></div><div class="fv"><b>${brl(faltaAb(A))}</b><i class="set so">›</i></div></div></div>`)(fatura(ab)) : ''}${m === ab ? quadroProx() : ''}
   <div class="h2r"><h2>Lançamentos</h2>${it.length ? `<label class="per"><span>${ORDF[ordF()]}</span><select aria-label="Ordem dos lançamentos" onchange="DB.cfg.ordf=this.value;save();haptic();render()">${Object.entries(ORDF).map(([k, t]) => `<option value="${k}" ${k === ordF() ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}</div>${listaFat(it, m) || semNada('Nenhum lançamento nesta fatura.')}`;
@@ -1831,7 +1833,7 @@ function vCarteira(v) {
    ${L('lista', 'Todos os lançamentos', 'abreTodos()', pl(DB.lanc.length, 'lançamento'))}
    ${L('certo', 'Conferir com o banco', 'conferir()', 'Compare os saldos com os apps')}
    ${L('importar', 'Ler PDF do banco', 'ajudaPDF()', 'extrato ou fatura: mostra o que falta')}
-   ${L('importar', 'Ler prints do cartão', 'ajudaPrints()', 'quando o banco não dá o PDF')}
+   ${L('importar', 'Ler prints do cartão', 'ajudaPrints()', 'compara a fatura com o app, compra por compra')}
   </div>`;
 }
 function vMais(v) {
@@ -1853,8 +1855,9 @@ function vMais(v) {
    ${L('info', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '8.5 (31/12/2026)';
+const VERSAO = '8.6 (31/12/2026)';
 const NOVIDADES = [
+  ['8.6', '31/12/2026', 'O leitor de prints agora compara a fatura do banco com o app nos dois sentidos, compra por compra: valor, data e parcela. Lê também a tela da fatura, com o total do banco e a parcela de cada compra. Mostra o que falta no app, o que só está no app e o que está diferente. Se a soma não fechar com o total do banco, diz quanto falta ler. Tocando na que está diferente, você vê os dois lados e pode deixar igual ao banco. A parcela entra no lugar certo, qualquer que seja o número dela. Fica em Carteira, Ler prints do cartão, e na aba Fatura, em Conferir com o app do banco.'],
   ['8.5', '31/12/2026', 'O app lê prints da lista de compras do cartão, para quando o banco não deixa baixar a fatura. Fica em Carteira, Ler prints do cartão, e também funciona em Ler comprovante. Escolha vários de uma vez, em qualquer ordem. A compra que aparece em dois prints conta uma vez só. Duas compras iguais no mesmo print continuam sendo duas. O app compara com o que você já lançou, mostra só o que falta e avisa se os prints não se encostam.'],
   ['8.4', '29/12/2026', 'Os gráficos das contas e do Patrimônio têm agora a mesma pintura suave do Balanço: mais forte no alto e quase transparente embaixo. Em Lançar saíram as bolinhas, e só o item mais usado fica na cor de destaque. Em Entrou × saiu, verde é o que entrou e vermelho é o que saiu. O olho fechado esconde os valores em todas as abas, janelas e avisos, não só no Resumo. Assinatura do cartão paga uma vez pela conta não some mais: o app pergunta se ela continua no cartão. Dois toques rápidos no mesmo lugar não marcam mais Pago com nem abrem outro item. No estorno dá para achar qualquer compra, e ele acompanha a compra quando ela muda de item ou de conta. O campo Parcelas vai até 120. O Patrimônio e a janela das parcelas que ainda vão chegar mostram o mesmo valor. Voltaram a funcionar direito o voltar em Editar dívida, os menus de mês e item em Todos os lançamentos e o puxar para atualizar. Com o app aberto em duas abas do Safari, uma não apaga mais o que a outra lançou. Depois da meia-noite, o app passa sozinho para o dia novo.'],
   ['8.3', '29/12/2026', 'A cor de destaque chegou às outras abas. Em Lançar, a bolinha dela marca o que vai para a fatura do cartão. No Mês, uma barra mostra as contas, a fatura paga e o que sobrou. O destaque também entra em Fixo e variável e em Entrou × saiu. Em Gastos por categoria, a ponta da barra é o que passou do mês anterior até o mesmo dia. Na Carteira, uma barra mostra o que você tem e o que deve. Em Aparência, a parte Destaque tem duas escolhas. Contraste usa a outra cor, como na 8.2. Monocromático usa só tons da cor do app, com os gráficos mais suaves.'],
@@ -2625,23 +2628,36 @@ function duplicado(d, v) { const t = pd(d).getTime(); return DB.lanc.some(l => M
 /* ---------- LEITOR DE COMPROVANTE (no próprio iPhone) ---------- */
 async function prepararLeitor(btn) { const pr = $('#progL'); try { pr.textContent = 'Baixando o leitor (uma vez só)…'; await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'); const w = await Tesseract.createWorker('por', 1); await w.terminate(); localStorage.setItem('fin_ocr', '1'); pr.textContent = '✓ Leitor guardado no iPhone. Funciona sem internet.'; if (btn) btn.remove(); } catch (e) { pr.textContent = 'Sem internet agora. Tente de novo depois.'; } }
 function lerComprovantes(inp) { const f = [...inp.files]; inp.value = ''; if (f.length) lerArquivos(f, $('#progL')); }
+// 8.6: ler vários prints leva mais de um minuto. Se o app travar no meio, a leitura continua, e a janela (ou o resultado) volta depois do PIN
+let LENDO = null; // { h: título da janela, t: o que está escrito nela, fora: 1 = fechou porque o app travou }
+const janLer = () => { if (!LENDO) return; LENDO.fora = 0; sheet(`<h2>${esc(LENDO.h)}</h2><p class="mut" id="progP" role="status">${esc(LENDO.t)}</p>`); };
+// o iPhone pode guardar o print num formato que ele abre e o leitor não (HEIC): desenha a imagem e lê o desenho
+async function abreFoto(f) { const i = new Image(), u = URL.createObjectURL(f); try { i.src = u; await i.decode(); const w = i.naturalWidth, h = i.naturalHeight, z = Math.min(1, Math.sqrt(16e6 / (w * h))), c = document.createElement('canvas'); c.width = w * z; c.height = h * z; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c; } finally { URL.revokeObjectURL(u); } }
 async function lerArquivos(files, prog) {
-  const all = [], prints = [], diz = t => { prog.textContent = t; }; let worker = null, k = 0;
+  const prints = [], txt = [], L = prog.id === 'progP' ? LENDO = { h: tituloJ($('#sheetC')), t: prog.textContent } : null, diz = t => { const e = L ? LENDO === L && $('#progP') : prog; if (L) L.t = t; if (e) e.textContent = t; }, avisa = t => { diz(t); if (L && !$('#progP')) toast(t, 4000); };
+  const saiu = () => L && (LENDO !== L || (DB && !L.fora && !lendoPDF())), tela = navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => null); let worker = null, k = 0, vez = 0; // saiu = a pessoa fechou a janela: desistiu. tela = não apaga enquanto lê
   const foto = async im => {
-    if (!worker) { diz('Carregando leitor (só na 1ª vez precisa de internet)…'); try { await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'); worker = await Tesseract.createWorker('por', 1, { logger: m => { if (m.status === 'recognizing text') diz(`Lendo ${k}/${files.length}… ${Math.round(m.progress * 100)}%`); } }); } catch (e) { throw falha(SEMNET); } }
-    const { data } = await worker.recognize(im), P = lerPrint(data); if (P) prints.push(P); else all.push(...parseOCR(data.text));
+    if (!worker) { diz('Carregando leitor (só na 1ª vez precisa de internet)…'); try { await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'); worker = await new Promise((ok, no) => Tesseract.createWorker('por', 1, { errorHandler: no, logger: m => { if (m.status === 'recognizing text') diz(vez ? `Conferindo ${k}/${files.length}…` : `Lendo ${k}/${files.length}… ${Math.round(m.progress * 100)}%`); } }).then(ok, no)); } catch (e) { throw falha(SEMNET); } } // errorHandler: sem ele, internet que cai no meio deixava a tela presa em Carregando
+    vez = 0; const le = async c => { const r = await worker.recognize(c); vez++; return r.data; }, abre = im.getContext || /png|jpe?g/i.test(im.type); let data = null; if (abre) try { data = await le(im); } catch (e) { if (im.getContext) throw e; } if (!data) { im = await abreFoto(im); data = await le(im); }
+    const P = lerPrint(data); if (!P) return txt.push(data.text); let r = P; try { r = await relePrint(P, im, le); } catch (e) { } prints.push({ ...r, txt: data.text });
   };
-  for (const f of files) {
-    k++; try {
-      if (f.type !== 'application/pdf') { await foto(f); continue; }
-      diz('Abrindo PDF…'); const pdf = f.pdf || await abrePDF(f), X = f.pdf ? null : lidoPDF(await textoPDF(pdf, diz));
-      if (X) { if (files.length === 1 && X.M.length > 2) { diz(''); return vPDF(X, contaPDF(X)); } all.push(...parseOCR(X.L.map(l => l.t.replace(/\t/g, ' ')).join('\n'))); }
-      else for (const im of await pdfImagens(pdf)) await foto(im);
-    } catch (e) { if (e && e.message === SEMNET) return diz(SEMNET); toast(e && e.pt ? e.message : 'Não consegui ler ' + f.name); }
-  }
-  if (worker) { await worker.terminate(); localStorage.setItem('fin_ocr', '1'); }
-  if (prog.id === 'progP') { if (!lendoPDF()) return; } else if (lendoPDF()) closeSheet(); if (prints.length) { if (!DB) return toast('O app bloqueou durante a leitura. Escolha os prints de novo', 4000); diz(''); return vPrints(juntaPrints(prints), all); } if (!all.length) return diz('Não achei valores. Tente um print mais nítido ou lance à mão.');
-  revisar(all);
+  try {
+    for (const f of files) {
+      if (saiu()) return; if (DB) mexeu(); // lendo, o app não trava por falta de toque
+      k++; try {
+        if (f.type !== 'application/pdf') { await foto(f); continue; }
+        diz('Abrindo PDF…'); const pdf = f.pdf || await abrePDF(f), X = f.pdf ? null : lidoPDF(await textoPDF(pdf, diz));
+        if (X) { if (files.length === 1 && X.M.length > 2) { diz(''); return vPDF(X, contaPDF(X)); } txt.push(X.L.map(l => l.t.replace(/\t/g, ' ')).join('\n')); }
+        else for (const im of await pdfImagens(pdf)) await foto(im);
+      } catch (e) { if (e && e.message === SEMNET) return avisa(SEMNET); toast(e && e.pt ? e.message : 'Não consegui ler ' + f.name); }
+    }
+    if (saiu()) return; const fora = $('#sheet').classList, R = { prints, txt }; while (L && L.fora && DB && fora.contains('on')) await new Promise(ok => setTimeout(ok, 500)); // travou, voltou e abriu outra coisa: mostra quando ela fechar
+    if (!DB) { if (prints.length || txt.length) { PDFX = R; toast('Digite o PIN para ver o que eu li', 4000); } return; }
+    if (!L && lendoPDF()) closeSheet(); if (!L) diz(''); if (!fimLer(R)) avisa('Não achei valores. Tente um print mais nítido ou lance à mão.');
+  } finally { if (L && LENDO === L) LENDO = null; if (tela) tela.then(t => t && t.release()); if (worker) { worker.terminate(); localStorage.setItem('fin_ocr', '1'); } }
+}
+function fimLer({ prints, txt }) { // o que foi lido vira a comparação (prints do cartão) ou a lista para conferir (comprovantes)
+  const P = valemPr(prints), J = P.length ? juntaPrints(P) : [], all = [...(P.length < prints.length ? prints.filter(p => !p.lista) : []).map(p => p.txt), ...txt].flatMap(t => { try { return parseOCR(t); } catch (e) { return []; } }); if (J.some(f => f.L.length)) vPrints(J, all); else if (all.length) revisar(all); else return false; return true;
 }
 async function pdfImagens(pdf) {
   const out = []; for (let p = 1; p <= Math.min(pdf.numPages, 8); p++) {
@@ -2785,7 +2801,7 @@ async function textoPDF(pdf, diz) { // de cada página, os pedaços de texto com
 const lidoPDF = P => { const X = P.some(p => p.T.length) ? lerPaginas(P) : null; return X && X.L.some(l => l.V.length) ? X : null; }; // null = PDF que é só imagem ou com a letra embaralhada: lê como foto
 const lendoPDF = () => $('#sheet').classList.contains('on') && ($('#progP') || $('#psk')); // fechou a janela no meio da leitura = desistiu
 function dizPDF(t, abre) { if (abre) sheet('<h2>Ler PDF do banco</h2><p class="mut" id="progP" role="status"></p>'); const p = $('#progP') || $('#psk'); if (p) p.textContent = t; }
-let PDFX = null; // foi ao app do banco salvar o PDF e voltou com o app bloqueado: lê depois do PIN
+let PDFX = null; // foi ao app do banco salvar o PDF e voltou com o app bloqueado: lê depois do PIN. 8.6: ou os prints escolhidos, o que já foi lido deles, ou a comparação que estava aberta (volta)
 async function lerPDF(f) {
   if (!DB) { PDFX = f; return toast('Digite o PIN para ler o PDF', 4000); } dizPDF('Lendo…', 1); try { const pdf = await abrePDF(f), X = lidoPDF(await textoPDF(pdf, dizPDF)); if (!lendoPDF()) return; if (!X) { dizPDF('Lendo como foto…', 1); f.pdf = pdf; return lerArquivos([f], $('#progP')); }
     pdf.destroy(); if (!X.M.length) return dizPDF('Não achei lançamentos nesse PDF. Confira se é o extrato ou a fatura com a lista de lançamentos.', 1); vPDF(X, contaPDF(X)); }
@@ -2889,74 +2905,360 @@ function vPDF(X, conta) {
     $('#pdt', b).onclick = () => sheet(`<button class="back" id="vp">‹ Voltar</button><h2>O que li no PDF</h2>${X.fecha ? `<p class="mut sm">A soma fecha com o ${X.card ? 'total' : 'saldo'} escrito no PDF ✓</p>` : ''}<div class="list">${C.T.slice().reverse().map(({ x, h, fora, jur }) => '<div class="li">' + lin(limpaM(x.t), dShort(x.d) + par(x) + (h || jur === 'ok' ? ' · já lançado ✓' : jur === 'aj' ? ' · já no ajuste ✓' : fora ? ' · de antes do app' : ' · <b>falta</b>'), x.v)).join('')}</div>`, b => { $('#vp', b).onclick = volta; });
   }); JAN = volta;
 }
-/* ---------- PRINTS DA LISTA DO CARTÃO ---------- (8.5: para o banco que não deixa baixar a fatura)
-   Cada compra tem duas linhas: nome e valor em cima; data com ano e situação embaixo. Nada depende do nome do banco. */
+/* ---------- PRINTS DO CARTÃO ---------- (8.5 e 8.6: para o banco que não deixa baixar a fatura)
+   Lê duas telas: a da fatura (com o total e "Parcela NN de NN") e a das últimas compras (com a situação de cada uma). Cada compra tem o nome em cima e a data com ano embaixo; valor e parcela ficam à direita. Nada depende do nome do banco.
+   lerPrint → relePrint (lê de novo e confere) → juntaPrints (uma lista só, com o total do banco de prova) → comparaPr (nos dois sentidos) → vPrints */
 const RSIT = /PROCESSAMENTO|AUTORIZAD|APROVAD|CONFIRMAD|CONCLUID|PENDENTE|LANCAD|EFETIVAD|CANCELAD|NEGAD|RECUSAD|ESTORNAD/, RNAO = /CANCELAD|NEGAD|RECUSAD|ESTORNAD|NAO (AUTORIZAD|APROVAD)/;
-const RVPR = /([-−–]\s*)?R\s*[$S5]\s*([-−–]\s*)?(\d{1,3}(?:\.\d{3})+|\d+)\s*[,.]\s*(\d{2})\s*$/, RDPR = /(\d{1,2})\s*(?:DE )?(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)[A-Z]*\s*(?:DE )?(20\d\d)/;
-function lerPrint(data) { // null = não é a lista do cartão
-  if (/ALIMENTACAO|REFEICAO|BENEFICIO/.test(normM(data.text))) return null;
-  const W = (data.lines || []).flatMap(l => l.words).map(w => ({ t: w.text.trim(), x: w.bbox.x0, y: (w.bbox.y0 + w.bbox.y1) / 2, h: w.bbox.y1 - w.bbox.y0 })).filter(w => w.t).sort((a, b) => a.y - b.y), L = [];
-  for (const w of W) { const l = L[L.length - 1]; if (l && w.y - l.y < Math.max(8, Math.min(l.h, w.h) * .6)) l.W.push(w); else L.push({ y: w.y, h: w.h, W: [w] }); }
-  for (const l of L) { l.W.sort((a, b) => a.x - b.x); l.t = l.W.map(w => w.t).join(' '); const v = RVPR.exec(l.t), N = normM(l.t), d = RDPR.exec(N); if (v) l.v = [parseNum(v[3].replace(/\./g, '') + ',' + v[4]), !!(v[1] || v[2]), v.index]; else if (d) { const q = iso(new Date(+d[3], MESX[d[2].toLowerCase()] - 1, +d[1])); if (+q.slice(8) === +d[1]) { l.d = q; l.st = N.slice(d.index + d[0].length).trim(); } } }
-  const I = []; let sit = 0, cima = null; // cima = linha do valor que espera a data
-  const nome = (l, x0) => l.W.filter(w => w.x >= x0).map(w => w.t).join(' ').replace(RVPR, '').replace(/^[^A-Za-zÀ-ú0-9]+|[^A-Za-zÀ-ú0-9)*.]+$|\s[^A-Za-zÀ-ú0-9)]+$/g, '').replace(/\s+/g, ' ').trim(), solta = l => I.push({ falha: 1, v: l.v[0], t: nome(l, 0).replace(/\(?\d{1,2}\s*\/\s*\d{1,2}\)?/, '').trim() }); // falha = linha cortada ou ilegível: guarda o lugar dela, para outro print preencher
-  for (const l of L) {
-    if (l.v) { if (cima) solta(cima); cima = l; continue; } if (!l.d) continue;
-    if (!cima || l.y - cima.y > 6 * Math.max(cima.h, 20)) { if (cima) solta(cima); cima = null; if (RSIT.test(l.st)) I.push({ falha: 1, d: l.d, t: '' }); continue; }
-    const p = l.W.find(w => /\d/.test(w.t)), t0 = nome(cima, (p ? p.x : 0) - l.h), pr = /\(?\s*\b(\d{1,2})\s*\/\s*(\d{1,2})\b\s*\)?/.exec(t0), par = pr && +pr[1] > 0 && +pr[1] <= +pr[2] && +pr[2] > 1 ? [+pr[1], +pr[2]] : null, t = (par ? t0.replace(pr[0], ' ') : t0).replace(/\s+/g, ' ').trim(), pag = /^(PAGAMENTO|PAGTO|PGTO)\b/.test(normM(t));
-    if (RSIT.test(l.st)) sit++; if (cima.v[0]) I.push({ d: l.d, v: pag || cima.v[1] ? cima.v[0] : -cima.v[0], t, par, pag, nao: RNAO.test(l.st) }); cima = null;
-  }
-  if (cima && I.length) solta(cima); if (!sit) return null; while (I[0].falha && !I[0].d) I.shift(); I[0].bor = I[I.length - 1].bor = true; return I; // valor solto antes da 1ª compra é o topo da tela (total, limite)
+const RVPR = /([-−–—]\s*)?R\s*[$S5]\s*([-−–—]\s*)?(\d{1,3}(?:[.,]\d{3})+|\d+)\s*[,.]\s*(\d{2})(?!\d)/, RDPR = /(\d{1,2})\s*(?:DE )?(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)[A-Z]*\s*(?:DE )?(2\d{0,3})(?!\d)/, RDNR = /^\W{0,2}(\d\d)[/|]?(\d\d)[/|]?(20\d\d)(?!\d)/, RDQR = /^\W{0,2}(\d) ?(\d) ?[/|] ?(\d) ?(\d) ?[/|](?=.*\d)/, RVSR = /^([-−–—])?\W{0,2}[A-Z$§&]{0,3}\W{0,2}([-−–—])?\s*(\d{1,3}(?:[.,]\d{3})+|\d{1,6})\s*[,.]\s*(\d{2})$/i; // RDQR: dia e mês certos, ano pela metade. RVSR: valor sem o R$, ou com ele ilegível
+const RPPR = /\bPARCELA\W*([\dOQDUILZASGB]{1,3}) ?D[E0O] ?([\dOQDUILZASGB]{1,3})(?![\dA-Z])/, RPBR = /^\W*(\d{1,3})\s*\/\s*(\d{1,3})\W*$/, DIGP = { O: 0, Q: 0, D: 0, U: 0, I: 1, L: 1, Z: 2, A: 4, S: 5, G: 6, B: 8 }; // no lugar de número, o leitor às vezes vê letra: O5, 1O
+const RCAB = /^(?:CARTAO )?(?:FISICO|VIRTUAL|ADICIONAL|DIGITAL|TITULAR)\b.{0,14}[\dOSIB]{3,4}$|^(?:VALOR|TOTAL) (?:TOTAL )?D(?:A|ESTA|ESSA) FATURA/, RTFT = /^(?:MINHAS? |SUAS? )?FATURAS?$|LANCAMENTOS D(?:A|ESSA|ESTA) FATURA/, MESN = MESESF.map(m => normM(m));
+// a lista vem da compra mais nova para a mais velha. Data fora dessa ordem foi lida errado: devolve as que não cabem (nenhuma, se a lista não é em ordem)
+function foraPr(L) {
+  const F = []; let D = []; const ve = () => {
+    const n = D.length, a = Array(n).fill(1), z = Array(n).fill(1); for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) if (D[j].d >= D[i].d) a[i] = Math.max(a[i], a[j] + 1); for (let i = n - 1; i >= 0; i--) for (let j = i + 1; j < n; j++) if (D[i].d >= D[j].d) z[i] = Math.max(z[i], z[j] + 1);
+    const M = Math.max(0, ...a), Q = a.map((x, i) => x + z[i] - 1 === M ? x : 0); if (M < n && M >= .7 * n) F.push(...D.filter((x, i) => !Q[i] || Q.filter(q => q === Q[i]).length > 1)); D = []; // fica quem está em toda sequência em ordem das mais compridas
+  };
+  for (const x of L) if (x.cab) ve(); else if (x.d) D.push(x); ve(); return F;
 }
-// a mesma linha em dois prints: data, valor e parcela iguais e nome parecido (a situação pode ter mudado de um print para o outro)
-const igualPr = (a, b) => { const n = x => normM(x.t).replace(/ /g, ''), p = n(a), q = n(b); return a.d === b.d && Math.abs(a.v - b.v) < .005 && String(a.par) === String(b.par) && (p.slice(0, 3) === q.slice(0, 3) || p.slice(-4) === q.slice(-4)); };
-const emOrdem = L => L.filter(x => x.d).every((x, i, D) => !i || D[i - 1].d >= x.d);
-// procura onde B encosta em A: no pedaço em comum, TODAS as linhas têm de ser iguais, na mesma ordem. Por isso duas compras iguais no mesmo print continuam sendo duas
-function encaixa(A, B) {
-  let r = null; const ord = emOrdem(A) && emOrdem(B);
-  for (let s = 1 - B.length; s < A.length; s++) {
-    let n = 0, ruim = 0; const J = [];
+// das datas que as leituras viram (D), vale a que cabe entre as vizinhas
+const cabePr = L => foraPr(L).forEach((x, _, F) => { const i = L.indexOf(x), viz = q => q.d && !F.includes(q), a = L.slice(0, i).reverse().find(viz), b = L.slice(i + 1).find(viz), q = (x.D || []).find(d => (!a || a.d >= d) && (!b || b.d <= d)); if (q) x.d = q; });
+const altP = r => r.y1 - r.y0, meioP = r => (r.y0 + r.y1) / 2, mesmaP = (a, b) => Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > .5 * Math.min(altP(a), altP(b)); // na mesma altura da tela
+const palavrasPr = (data, f = w => w) => (data.lines || []).flatMap(l => l.words).map(w => f({ t: w.text, x0: w.bbox.x0, x1: w.bbox.x1, y0: w.bbox.y0, y1: w.bbox.y1 }));
+const diaOk = (a, k, d) => { const q = iso(new Date(a, k - 1, d, 12)); return +q.slice(8) === d && +q.slice(5, 7) === k && pd(q) - pd(today()) < 2 * 864e5 ? q : null; }; // dia que não existe ou que ainda não chegou: leu errado
+function diaPr(t) { // data com ano: 28/12/2026 ou 28 dez. 2026. du = o ano não deu para ler: anoPr escolhe
+  let m = RDNR.exec(t), d, k, a; if (m) [d, k, a] = [+m[1], +m[2], +m[3]]; else if ((m = RDPR.exec(normM(t)))) [d, k, a] = [+m[1], MESX[m[2].toLowerCase()], +m[3]]; else if ((m = RDQR.exec(t))) [d, k, a] = [+(m[1] + m[2]), +(m[3] + m[4]), 0]; else return null;
+  if (a > 2000) return [diaOk(a, k, d), 0]; const y = +today().slice(0, 4); return [[y, y - 1, y - 2, y - 3].map(a => diaOk(a, k, d)).find(Boolean), 1];
+}
+// cada compra aponta para a época da fatura: a data dela mais as parcelas que já vieram. Ano que não deu para ler, ou que destoa meses do resto da tela, é trocado pelo que combina
+function anosPr(I, F, ref) {
+  const cent = x => x.v != null && Math.abs(x.v) <= .3, k = x => x.par ? x.par[0] - 1 : 0, C = I.filter(x => x.d && !cent(x)), L = C.filter(x => !x.du).map(x => F ? addMonths(x.d, k(x)) : x.d).sort(), t = ref || L[L.length >> 1] || today(), y = +today().slice(0, 4), dias = d => Math.abs(pd(d) - pd(t)) / 864e5; // centavos do arredondamento: a data é a da compra antiga
+  const compra = F && C.some(x => !x.du && k(x) > 1 && dias(x.d) > 45 && dias(addMonths(x.d, k(x))) < 60), longe = (x, d) => Math.min(dias(addMonths(d, k(x))), compra ? 1 / 0 : dias(d)); // na parcela, há banco que mostra a data da compra e banco que mostra a da cobrança
+  C.forEach(x => { if (!x.du && (x.parR || longe(x, x.d) < 190)) return; const [, m, d] = x.d.split('-').map(Number), q = Array.from({ length: 12 }, (_, i) => diaOk(y - i, m, d)).filter(Boolean).sort((a, b) => longe(x, a) - longe(x, b))[0]; if (q && q !== x.d) { x.d = q; x.du = 1; } }); return t;
+}
+// palavra colada, "SHOP(01/04)R$", vira três
+const soltaPr = w => { const n = w.t.length, f = (w.x1 - w.x0) / n; let i = 0; return w.t.replace(/\(\d{1,3}\/\d{1,3}\)/g, '\n$&\n').replace(/[-−–—]?R\$/g, '\n$&').split('\n').filter(Boolean).map(t => ({ ...w, t, x0: w.x0 + f * i, x1: w.x0 + f * (i += t.length) })); };
+// palavras vizinhas da mesma linha viram um pedaço só, e cada pedaço é data (d), valor (v), parcela (p), situação (st) ou texto. Valor e parcela começam sempre um pedaço novo, mesmo encostados no nome
+function pedacosPr(W) {
+  W = W.map(w => ({ ...w, t: w.t.trim() })).filter(w => w.t && altP(w) > 0).flatMap(soltaPr); const L = [], R = [], hs = W.filter(w => /[A-Za-z0-9]{2}/.test(w.t)).map(altP).sort((a, b) => a - b), H = hs[hs.length >> 1] || 20;
+  for (const w of W.sort((a, b) => altP(b) - altP(a))) { if (altP(w) > 2.2 * H) continue; const l = L.find(l => mesmaP(l, w)); if (l) l.W.push(w); else L.push({ y0: w.y0, y1: w.y1, W: [w] }); }
+  const pz = /^\(\d{1,3}\/\d{1,3}\)$/, abre = (w, q, r) => /^[-−–—]?R\$/.test(w.t) || pz.test(w.t) || pz.test(r.t) || (/^PARCELA$/i.test(w.t) && q && /^[\dOQDUILZASGB]{1,3}$/.test(q.t));
+  for (const l of L) { let r = null; l.W.sort((a, b) => a.x0 - b.x0).forEach((w, i) => { const q = l.W[i + 1]; if (/^[-−–—]$/.test(w.t) && q && /^R\$/.test(q.t) && q.x0 - w.x1 < .8 * H) { q.t = '-' + q.t; q.x0 = w.x0; return; } if (r && w.x0 - r.x1 < 1.2 * H && !abre(w, q, r)) { r.t += ' ' + w.t; r.x1 = Math.max(r.x1, w.x1); r.y0 = Math.min(r.y0, w.y0); r.y1 = Math.max(r.y1, w.y1); } else R.push(r = { ...w }); if (/\d/.test(w.t)) r.xv = w.x1; }); }
+  for (const r of R) { const N = r.N = normM(r.t.replace(/\|/g, 'I')), v = RVPR.exec(r.t), [d, du] = !v && diaPr(r.t) || [], p = RPPR.exec(normM(r.t.replace(/\|/g, 'I').replace(/\//g, ' DE '))) || RPBR.exec(r.t);
+    const din = v => +(v[3].replace(/\D/g, '') + '.' + v[4]) * (v[1] || v[2] ? -1 : 1), w = !v && !d && RVSR.exec(r.t); if (w) r.w = din(w); // só vale se estiver na coluna dos valores
+    if (v) r.v = din(v); else if (d) Object.assign(r, { d, du }); else if (p || /^PARCELA\b/.test(N)) { const [k, n] = p ? [p[1], p[2]].map(s => +s.replace(/\D/g, c => DIGP[c] ?? 'x')) : []; r.p = k > 0 && k <= n && n > 1 && n <= MAXP ? [k, n] : 0; }
+    if (v == null && !r.p && RSIT.test(N)) r.st = N; }
+  return [R.sort((a, b) => meioP(a) - meioP(b)), H];
+}
+const limpaPr = t => { t = t.replace(/[´`’‘”“"']/g, '').replace(/^[^A-Za-zÀ-ú0-9]+|[^A-Za-zÀ-ú0-9)*.]+$|\s[^A-Za-zÀ-ú0-9)*]+$/g, '').replace(/\s+/g, ' ').trim(); const s = t.slice(1); return /I/.test(s) && !/[A-HJ-Z]/.test(s) ? t[0] + s.replace(/I/g, 'l') : t; }; // nome em minúsculas com um I no meio: é L
+// uma leitura da tela, de cima para baixo (A = a 1ª leitura, quando esta é só para conferir): cab = começo da lista de um cartão, com o total; o resto são compras (sem data ou sem valor = cortada ou ilegível, guarda o lugar)
+function telaPr(W, larg, A) {
+  const [R, H] = pedacosPr(W), xs = R.filter(r => r.d).map(r => r.x0).sort((a, b) => a - b), X = xs[xs.length >> 1] || 0, V0 = R.filter(r => r.v != null), W0 = R.filter(r => r.w != null && r.x0 > X + 3 * H), xr = A ? A.xv : V0.length ? V0.map(r => r.xv).sort((a, b) => a - b)[V0.length >> 1] : (W0.find(r => W0.filter(q => Math.abs(q.x1 - r.x1) < .5 * H).length > 1) || {}).x1; W0.forEach(r => { if (Math.abs(r.x1 - xr) < .8 * H) r.v = r.w; });
+  const D = R.filter(r => r.d && Math.abs(r.x0 - X) < 1.5 * H), I = [], uso = new Set(), noNome = r => Math.abs(r.x0 - X) < 1.2 * H && D.some(d => d.y0 > r.y1 - .3 * H && d.y0 - r.y1 < 2.5 * H), T = R.filter(r => !r.d && r.v == null && ((r.p == null && !r.st) || (!r.p && noNome(r)))), V = R.filter(r => r.v != null), P = R.filter(r => r.p != null && !T.includes(r)), dy = (a, b) => Math.abs(meioP(a) - meioP(b));
+  // xr = onde os valores terminam. noNome: no lugar do nome, em cima de uma data. É uma loja, mesmo que se chame "Aprovados" ou "Parcela"
+  const titulo = R.some(r => RTFT.test(r.N)), topo = D[0] ? D[0].y0 - 3 * H : 1e9, larg1 = larg || Math.max(0, ...R.map(r => r.x1)), mes = T.find(r => MESN.includes(r.N) && r.y1 < topo && Math.abs((r.x0 + r.x1) / 2 - larg1 / 2) < .17 * larg1);
+  const nome = (n, x1) => { const L = T.filter(r => !uso.has(r) && mesmaP(r, n) && r.x0 > X - 1.5 * H && r.x1 < x1 + H).sort((a, b) => a.x0 - b.x0); L.forEach(r => uso.add(r)); return limpaPr(L.map(r => r.t).join(' ')); };
+  for (const c of T) if (RCAB.test(c.N) && !D.some(d => Math.abs(d.x0 - c.x0) < 1.5 * H && d.y0 > c.y0 && d.y0 < c.y1 + 2 * H)) { // com uma data logo embaixo, é o nome de uma compra
+    const v = V.filter(r => !uso.has(r) && r.x0 > c.x0 && dy(r, c) < 2 * H && !D.some(d => dy(d, r) < 1.5 * H)).sort((a, b) => dy(a, c) - dy(b, c))[0]; uso.add(c); if (v) uso.add(v); I.push({ cab: 1, t: c.t, v: v ? v.v : null, y: meioP(c), y0: Math.min(c.y0, v ? v.y0 : 1e9), y1: Math.max(c.y1, v ? v.y1 : 0) }); }
+  for (const d of D) {
+    const n = T.filter(t => !uso.has(t) && t.y1 < d.y1 && dy(d, t) < 4 * H && Math.abs(t.x0 - X) < 1.2 * H).pop(), y0 = n ? n.y0 : d.y0 - H, perto = L => L.filter(r => !uso.has(r) && r.x0 > d.x0 + H && meioP(r) > y0 - .3 * H && meioP(r) < d.y1 + 1.6 * H).sort((a, b) => dy(a, d) - dy(b, d))[0], v = perto(V), p = perto(P), s = R.find(r => r.st && !uso.has(r) && (r === d || mesmaP(r, d)));
+    [d, v, p, s].forEach(r => r && uso.add(r)); I.push({ d: d.d, du: d.du, v: v ? v.v : null, par: p && p.p || null, parR: p && !p.p ? 1 : 0, st: s ? s.st : '', t: n ? nome(n, v && mesmaP(v, n) ? v.x0 : p ? p.x0 : 1e9) : '', y: meioP(d), y0, y1: Math.max(d.y1, v ? v.y1 : 0) });
+  }
+  // o que sobrou no lugar de uma compra: valor sem data (cortada em cima ou data ilegível) e nome sem mais nada (cortada embaixo; o texto logo abaixo de uma sem data é a data dela, cortada ao meio)
+  const comp = I.filter(x => x.d && x.v != null).length; for (const v of V) if (!uso.has(v) && I.some(x => !x.cab) && !I.some(x => meioP(v) > x.y0 && meioP(v) < x.y1) && Math.abs(v.xv - (V.find(r => uso.has(r)) || v).xv) < H) { const n = T.find(t => !uso.has(t) && Math.abs(t.x0 - X) < 1.2 * H && t.y1 > v.y0 - 3.4 * H && t.y0 < v.y1); uso.add(v); I.push({ d: null, v: v.v, par: null, parR: 1, st: '', t: n ? nome(n, v.x0) : '', y: meioP(v), y0: n ? n.y0 : v.y0, y1: v.y1 }); }
+  const fim = Math.max(0, ...I.map(x => x.y1 + (x.cab || x.d ? 0 : 2.5 * H))), n = I.length && T.find(t => !uso.has(t) && t.y0 > fim && Math.abs(t.x0 - X) < H && /[A-Z]{3}/.test(t.N) && !/^COMPRA PARC/.test(t.N)); if (n) { const p = P.find(r => !uso.has(r) && mesmaP(r, n)); I.push({ d: null, v: null, par: p && p.p || null, parR: p && p.p ? 0 : 1, st: '', t: nome(n, p ? p.x0 : 1e9), y: meioP(n), y0: n.y0, y1: n.y1 }); }
+  I.sort((a, b) => a.y - b.y); const C = I.filter(x => !x.cab), Q = C.slice(1).map((x, k) => x.y - C[k].y).sort((a, b) => a - b), cab = C.length < I.length, sit = C.some(x => x.st && x.v != null), F = titulo || (!sit && P.some(r => r.p && /^PARCELA/.test(r.N))), cima = T.filter(t => t.y1 < topo).map(t => t.N).join(' '), va = /ALIMENTACAO|REFEICAO|BENEFICIO/.test(cima), ep = anosPr(I, F || (A && A.F), A && A.ep);
+  return { I, F, X, H, ep, sit, topo: F ? cab : /ULTIMAS (TRANSACOES|COMPRAS)/.test(cima), mes: mes ? MESN.indexOf(mes.N) : null, pas: Q[Q.length >> 1] || 9 * H, xv: Math.max(0, ...V.filter(r => uso.has(r)).map(r => r.xv)), lista: !va && (F ? comp > 1 || (comp > 0 && (titulo || cab)) : sit), solta: !va && comp > 1 };
+}
+// null = não é a lista do cartão. solta = tem a forma, mas nenhum título ou situação que confirme: só vale junto com outro print da fatura
+const lerPrint = (data, larg) => { const P = telaPr(palavrasPr(data), larg); return P.lista || P.solta ? P : null; };
+// 8.6: a mesma tela lida de novo, só na coluna das compras (as bolinhas e as setas do lado atrapalham os nomes). O que as duas leituras não viram igual é lido mais vezes, linha por linha, e vale a maioria
+const votaPr = r => { let duv = 0; for (const f of ['d', 'v', 'par']) { const O = []; for (const x of r.L) if (f === 'par' ? !x.parR : x[f] != null) { const k = String(x[f]), o = O.find(o => o.k === k), n = f === 'd' && x.du ? .5 : 1; if (o) o.n += n; else O.push({ k, n, q: x[f] }); } O.sort((a, b) => b.n - a.n); r[f] = O[0] ? O[0].q : null; if (f === 'v') r.alt = O.slice(1).map(o => o.q); if (f === 'd') r.D = O.map(o => o.q); if (!O[0] || O[0].n < 2) duv = 1; if (f === 'par') r.parR = O[0] ? 0 : 1; } r.t = (r.L.find(x => x.t) || r).t; r.st = (r.L.find(x => x.st) || r).st; r.duv = duv; return r; };
+const cruzaPr = (a, b) => Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > .3 * Math.min(altP(a), altP(b));
+async function relePrint(A, im, ler) { // ler(canvas) = palavras lidas
+  let c; try { c = im.getContext ? im : await createImageBitmap(im); } catch (e) { return A; } // sem como recortar, vale a primeira
+  const W = c.width, HT = c.height, H = A.H, x0 = Math.max(0, A.X - .6 * H), x1 = Math.min(W, A.xv + .5 * H), z0 = Math.min(2.5, Math.max(1, 32 / H)), k = document.createElement('canvas');
+  const le = async (y0, y1, z, b) => { y0 = Math.max(0, y0); y1 = Math.min(HT, y1); const w = (x1 - x0) * z, h = (y1 - y0) * z; k.width = Math.round(w) + 2 * b; k.height = Math.round(h) + 2 * b; const g = k.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, x0, y0, 1, 1, 0, 0, k.width, k.height); g.drawImage(c, x0, y0, x1 - x0, y1 - y0, b, b, w, h); const X = v => (v - b) / z + x0, Y = v => (v - b) / z + y0; return telaPr(palavrasPr(await ler(k), w => ({ t: w.t, x0: X(w.x0), x1: X(w.x1), y0: Y(w.y0), y1: Y(w.y1) })), W, A); };
+  const B = await le(0, HT, z0, 0), base = B.I.length >= A.I.length ? [B, A] : [A, B], L = base[0].I.map(x => ({ ...x, L: [x] })), poe = N => { for (const x of N) { const r = L.find(r => !r.cab === !x.cab && cruzaPr(r, x)); if (r) { r.L.push(x); r.y0 = Math.min(r.y0, x.y0); r.y1 = Math.max(r.y1, x.y1); } else L.push({ ...x, L: [x] }); } L.sort((a, b) => a.y - b.y).forEach(votaPr); };
+  poe(base[1].I); const pas = B.pas || A.pas, inteira = x => x.cab ? x.v != null : x.d && x.v != null && !x.parR, borda = x => x === L[0] || x === L[L.length - 1]; let fora;
+  for (const [z, b] of [[1, 12], [1.5, 12], [2, 12]].map(([a, b]) => [a * z0, b])) { // só onde ficou dúvida, e onde a data não cabe na ordem da lista
+    fora = foraPr(L); for (const x of L.filter(x => x.cab ? !x.L.some((a, i) => x.L.some((b, j) => i < j && a.v != null && a.v === b.v)) : (x.duv && (inteira(x) || !borda(x))) || fora.includes(x))) { const N = (await le(x.cab ? x.y0 - H : Math.min(x.y0, x.y - 3 * H) - .3 * H, x.cab ? x.y1 + H : Math.max(x.y1, x.y + 1.6 * H) + .3 * H, z, b)).I.filter(y => cruzaPr(x, y) && !x.cab === !y.cab); if (N[0]) { x.L.push(N[0]); votaPr(x); } }
+    const G = []; L.forEach((x, i) => { const p = L[i - 1]; if (p ? x.y - p.y > 1.6 * pas && !p.cab : !x.cab && x.y - pas > .12 * HT) G.push([p ? p.y1 : x.y - 1.45 * pas, x.y0]); }); const u = L[L.length - 1]; if (u && !u.cab && u.y + pas < HT) G.push([u.y1, u.y + 1.45 * pas]); // buraco do tamanho de uma compra
+    for (const [y0, y1] of G) poe((await le(y0 + .3 * H, y1 - .3 * H, z, b)).I);
+  }
+  cabePr(L); if (c !== im && c.close) c.close(); k.width = k.height = 0; const mes = B.mes ?? A.mes; return { ...A, ...B, I: L, F: A.F || B.F, sit: A.sit || B.sit, lista: A.lista || B.lista, solta: A.solta || B.solta, topo: A.topo || B.topo || L.some(x => x.cab), mes };
+}
+// ---- juntar os prints ---- linha da tela → compra (gasto negativo, como no PDF). bor = linha da ponta, que pode estar cortada; falha = sem a data ou sem o valor: guarda o lugar, para outro print completar
+const chN = t => normM(t).replace(/[ *]/g, '');
+function linhasPr(P) {
+  const L = P.I.map(x => { if (x.cab) return { cab: 1, v: x.v, t: x.t, N: [] }; const pag = /^(PAGAMENTO|PAGTO|PGTO)\b/.test(normM(x.t)), v = x.v == null ? null : r2(pag ? Math.abs(x.v) : -x.v); return { d: x.d, v, t: x.t, q: chN(x.t), par: x.par, parR: x.parR || !x.t ? 1 : 0, duv: x.duv ? 1 : 0, alt: (x.alt || []).map(a => -a), D: x.D || [], pag, nao: RNAO.test(x.st || ''), falha: x.d && v != null ? 0 : 1, N: (x.L || [x]).filter(y => y.t).map(y => [y.t, 1]) }; });
+  const C = L.filter(x => !x.cab); if (C.length) { if (!P.topo) C[0].bor = 1; C[C.length - 1].bor = 1; }
+  C.forEach(x => { x.nd = x.N.length > 1 && !x.N.some((n, i) => x.N.some((o, j) => j < i && o[0] === n[0])) ? 1 : 0; if (!x.bor) return; x.N.forEach(n => { n[1] = .4; }); if (!/[A-Z]{2}/.test(x.q) || (!x.d && x.v == null && x.nd)) { x.q = ''; if (x.d) x.parR = 1; } }); foraPr(L).forEach(x => { x.fo = 1; }); return L; // nd = cada leitura viu um nome. q vazio = nome cortado ao meio. fo = data fora da ordem: não serve para comparar
+}
+const difL = (a, b) => { let L = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const M = [i]; for (let j = 1; j <= b.length; j++) M[j] = Math.min(M[j - 1] + 1, L[j] + 1, L[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); L = M; } return L[b.length]; }; // quantas letras mudam de um nome para o outro
+const cts = v => Math.round(Math.abs(v) * 100), pareceN = (p, q) => p.slice(0, 4) === q.slice(0, 4) || p.slice(-5) === q.slice(-5) || difL(p, q) <= .35 * Math.max(p.length, q.length);
+const um1 = (a, b) => { const [x, y] = [String(a), String(b)]; return x.length === y.length ? [...x].filter((c, i) => c !== y[i]).length === 1 : Math.abs(x.length - y.length) === 1 && difL(x, y) === 1; }; // só um número diferente
+function combinaPr(a, b) { // 1 = a mesma linha; menos = combina, mas só dá para comparar um pedaço; abaixo de zero = parece a mesma com um número lido errado; 0 = não é a mesma
+  if (a.cab || b.cab) return a.cab && b.cab && (a.v == null || b.v == null || a.v === b.v) ? 1 : 0;
+  const d = !!(a.d && b.d) && !(a.d !== b.d && (a.fo || b.fo)), v = a.v != null && b.v != null, n = !!(a.q && b.q), nome = !n || pareceN(a.q, b.q), bor = a.bor || b.bor, E = [d && a.d !== b.d, v && a.v !== b.v, !a.parR && !b.parR && String(a.par) !== String(b.par)], e = E.indexOf(true);
+  if (e < 0) return nome ? (d + v + n ? (d + v + n) / 3 : .01) : d && v && (bor || a.nd || b.nd) ? .3 : 0; // o nome pode ter saído irreconhecível
+  if (E.filter(Boolean).length > 1 || !(d && v && n && nome)) return 0; const mais = f => bor || [a, b].some(x => (x[f] || []).length > (f === 'D' ? 1 : 0)); // só na ponta, ou onde as leituras do mesmo print não viram igual
+  return (e === 0 ? mais('D') && um1(a.d, b.d) : e === 1 ? mais('alt') && a.v * b.v > 0 && um1(cts(a.v), cts(b.v)) : (bor || a.duv || b.duv) && (!a.par || !b.par || a.par.some((k, i) => k === b.par[i]))) ? -.2 : 0;
+}
+function fundePr(a, b, c) { const nota = x => (x.falha ? 0 : 4) + (x.bor ? 0 : 2) + (x.duv ? 0 : 1), [m, o] = (a.fo || 0) !== (b.fo || 0) && a.d && b.d ? a.fo ? [b, a] : [a, b] : nota(b) > nota(a) ? [b, a] : [a, b]; if (m.cab) return m.v == null ? o : m; const r = { ...m, d: m.d || o.d, D: [...new Set([m.d, o.d, ...m.D, ...o.D].filter(Boolean))], alt: [...new Set([o.v, ...m.alt, ...o.alt])].filter(v => v != null && v !== (m.v ?? o.v)), v: m.v ?? o.v, par: m.parR || !m.par ? o.par : m.par, parR: m.parR && o.parR ? 1 : 0, bor: a.bor && b.bor ? 1 : 0, duv: c < 0 || (a.duv && b.duv && c < 1) ? 1 : 0, nao: a.nao || b.nao, t: m.t || o.t, q: m.q || o.q, N: [...a.N, ...b.N], rep: (a.rep || 0) + (b.rep || 0) + 1 }; r.falha = r.d && r.v != null ? 0 : 1; return r; }
+const emOrdem = L => { let u = ''; return L.every(x => { if (x.cab) u = ''; if (!x.d || x.fo) return true; const ok = !u || u >= x.d; u = x.d; return ok; }); };
+// de que jeitos B encosta em A? No pedaço em comum TODAS as linhas têm de combinar, na mesma ordem: por isso duas compras iguais no mesmo print continuam sendo duas. de = B não começa antes desta linha
+function encaixes(A, B, de = 1 - B.length) {
+  const R = [], ord = emOrdem(A) && emOrdem(B);
+  for (let s = de; s < A.length; s++) {
+    let n = 0, fora = 0; const J = [];
     for (let k = Math.min(0, s); k < Math.max(A.length, s + B.length); k++) {
       const a = A[k], b = B[k - s]; if (!a || !b) { J.push(a || b); continue; }
-      if (a.falha || b.falha) { const [f, x] = a.falha ? [a, b] : [b, a]; if (!x.falha && ((f.d && f.d !== x.d) || (f.v && Math.abs(f.v - Math.abs(x.v)) > .005)) && !f.bor) { ruim = 99; break; } J.push(x); continue; }
-      if (igualPr(a, b)) { n++; J.push(a.bor ? b : a); continue; } if (!a.bor === !b.bor) { ruim = 99; break; } ruim++; J.push(a.bor ? b : a); // linha cortada na borda pode ter sido lida errado: vale a do outro print
+      const c = combinaPr(a, b); if (c) { n += c; J.push(fundePr(a, b, c)); continue; }
+      if (a.cab || b.cab || !(a.bor || b.bor)) { n = -1e9; break; } // não é a mesma: só passa se for uma linha da ponta, que pode estar cortada e ter sido lida errado. Vale a do outro print
+      const ruim = x => (x.bor ? 2 : 0) + (x.falha ? 2 : 0) + (x.q ? 0 : 1), f = ruim(a) > ruim(b) ? a : b; n -= f.falha ? .4 : a.bor && b.bor ? 1.5 : 1; fora += !f.falha; J.push(f === a ? b : a);
     }
-    if (n > ruim && (!r || n - ruim > r.n - r.ruim) && (!ord || emOrdem(J))) r = { n, ruim, J };
+    if (n > -9 && (!ord || emOrdem(J))) R.push({ n, s, J, fora });
   }
-  return r;
+  return R.sort((a, b) => b.n - a.n);
 }
-function juntaPrints(P) { // a ordem em que os prints foram escolhidos não importa
-  let G = P.slice(), rep = 0;
-  for (;;) { let m = null; for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) { const e = encaixa(G[i], G[j]); if (e && (!m || e.n - e.ruim > m.n - m.ruim)) m = { ...e, i, j }; } if (!m) break; rep += m.n + m.ruim; G[m.i] = m.J; G.splice(m.j, 1); }
-  const mal = G.flat().filter(x => x.falha); G = G.map(g => g.filter(x => !x.falha)).filter(g => g.length).sort((a, b) => a[0].d < b[0].d ? 1 : a[0].d > b[0].d ? -1 : 0);
-  const vazio = G.slice(1).map((g, i) => [G[i][G[i].length - 1].d, g[0].d]), T = G.flat(), dobro = G.slice(1).reduce((a, g, i) => a + g.filter(x => G.slice(0, i + 1).flat().some(y => igualPr(x, y))).length, 0); // iguais em prints que não se encaixam: conta, mas avisa
-  return { T, rep, vazio, dobro, mal };
+function gruposPr(S) { // junta os que se encostam, do encaixe mais certo para o menos. Assim a ordem em que foram escolhidos não importa
+  let E = [], G = []; const poe = g => { for (const h of G) { const e = encaixes(h.L, g.L)[0]; if (e && e.n > .3) E.push({ e, a: h, b: g }); } G.push(g); }; S.forEach((L, i) => poe({ L, P: [[i, 0]] }));
+  while (E.length) { const { e, a, b } = E.reduce((x, y) => y.e.n > x.e.n ? y : x), z = Math.min(0, e.s); G = G.filter(g => g !== a && g !== b); E = E.filter(x => ![x.a, x.b].some(g => g === a || g === b)); poe({ L: e.J, P: [...a.P.map(([i, o]) => [i, o - z]), ...b.P.map(([i, o]) => [i, o + e.s - z])] }); }
+  const d1 = g => (g.L.find(x => x.d) || { d: '' }).d, du = g => (g.L.filter(x => x.d).pop() || { d: '' }).d; return G.sort((a, b) => !a.L.some(x => x.cab) - !b.L.some(x => x.cab) || (d1(a) < d1(b) ? 1 : d1(a) > d1(b) ? -1 : du(a) < du(b) ? 1 : -1));
+}
+const totalPr = L => { const C = L.filter(x => x.cab); return C.length && C.every(x => x.v != null) ? r2(C.reduce((a, x) => a + x.v, 0)) : null; };
+const somaPr = L => r2(-L.reduce((a, x) => a + (x.cab || x.nao || x.v == null ? 0 : x.v), 0));
+function fechaPr(L) { // a soma do que li é o total do banco? Vale também com o pagamento de fora, ou com a outra leitura de um valor em dúvida
+  const t = totalPr(L); if (t == null) return null; const s = somaPr(L); if (Math.abs(s - t) < .005 || (L.some(x => x.pag) && Math.abs(somaPr(L.filter(x => !x.pag)) - t) < .005)) return L;
+  for (const x of L) for (const a of x.alt || []) if (Math.abs(s + x.v - a - t) < .005) return L.map(y => y === x ? { ...x, v: a, alt: [] } : y); return null;
+}
+// a lista inteira, print por print. O total do banco é a prova: se não fechar, ou se sobrar pedaço de linha cortada ou linha inteira jogada fora, tenta os outros jeitos de encostar, mudando de 1 a 3 emendas, e fica com o que combina mais linhas
+function montaPr(Q) {
+  const jeitos = (A, B, de) => { const E = encaixes(A, B, Math.max(0, de)); return [...E.filter(e => e.n > .3), { n: 0, s: A.length, J: [...A, ...B], solto: 1 }, ...E.filter(e => e.n <= .3)]; }; let n = 0, base = null, bom = null;
+  const resto = L => L.filter(x => !x.cab && (x.falha || !x.q)).length, vai = (k, A, de, V, falta, nota, fr) => { if (n++ > 20000) return; if (k === Q.length) { if (!base) base = { L: A, V }; const L = fechaPr(A), z = L && resto(L) + fr; if (L && (!bom || z < bom.z || (z === bom.z && nota > bom.nota))) bom = { L, V, nota, z }; return; }
+    jeitos(A, Q[k], de).slice(0, falta ? 9 : 1).forEach((c, j) => { if (j ? falta : falta <= Q.length - k) vai(k + 1, c.J, c.s, c.solto ? [...V, A.length] : V, falta - (j ? 1 : 0), nota + c.n, fr + (!c.solto && c.n <= .3) + (c.fora || 0)); }); };
+  for (let q = 0; q < 4 && !(bom && !bom.z); q++) { vai(1, Q[0], 0, [], q, 0, 0); if (totalPr(base.L) == null) break; } return bom ? { ...bom, fecha: true } : { ...base, fecha: totalPr(base.L) == null ? null : false };
+}
+// ---- todos os prints juntos ---- cada fatura com o total dela; a lista de últimas compras, que não tem total, vai para a fatura de cada compra
+const nomePr = (N, t) => { const O = new Map(); N.forEach(([s, p]) => O.set(s, (O.get(s) || 0) + p)); return ([...O].sort((a, b) => b[1] - a[1])[0] || [t])[0]; }; // o nome que mais leituras viram igual
+const prontaPr = L => L.filter(x => !x.cab && !x.falha && x.v).map(x => ({ ...x, t: nomePr(x.N, x.t) }));
+function mesLista(L) { // [a fatura da maioria das compras, votos de cada uma]. Parcela 2 em diante: conta da data da compra, e vale menos
+  const o = {}; L.forEach(x => { if (x.cab || !x.d || x.pag) return; const p = x.par && x.par[0] > 1, m = fatMesCompra(x.d) + (p ? x.par[0] - 1 : 0); o[m] = (o[m] || 0) + (p ? .4 : 1); });
+  return [+Object.keys(o).sort((a, b) => o[b] - o[a])[0] || 0, o];
+}
+const mesAba = (k, m) => { const b = m || fatAberta(); return b + (k - b % 12 + 18) % 12 - 6; }; // o mês escrito na aba, no ano mais perto
+const montaS = S => montaPr(gruposPr(S).flatMap(g => g.P.slice().sort((a, b) => a[1] - b[1]).map(([i]) => S[i])));
+const semPar = (L, V) => V.map(p => { const a = L.slice(0, p).reverse().find(x => x.d), b = L.slice(p).find(x => x.d); return a && b ? [a.d, b.d] : null; }).filter(Boolean); // onde um print não encosta no outro
+const pedacoPr = (L, V) => [0, ...V].map((p, i) => { const P = L.slice(p, V[i] ?? L.length), D = P.filter(x => x.d).map(x => x.d).sort(); return { de: D[0], ate: P.some(x => x.cab) ? '9999' : D[D.length - 1] }; }).filter(p => p.de); // os dias que os prints mostram sem buraco
+const dobroPr = (L, V) => V.reduce((n, p, i) => n + L.slice(p, V[i + 1]).filter(x => !x.cab && !x.falha && L.slice(0, p).some(y => combinaPr(x, y) === 1)).length, 0); // iguais dos dois lados de uma emenda que não encaixou
+function umaFat(m, S) { // os prints da mesma fatura
+  // o mesmo cartão com dois totais = prints de momentos diferentes. Vale o que fecha; se nenhum fecha, o maior
+  const C = [], mesmo = (a, b) => difL(chN(a), chN(b)) < 2; S.flat().forEach(x => { if (!x.cab || x.v == null) return; const c = C.find(c => mesmo(c.t, x.t)); if (!c) C.push({ t: x.t, V: [x.v] }); else if (!c.V.includes(x.v)) c.V.push(x.v); });
+  const dois = C.find(c => c.V.length > 1); let r = null;
+  if (dois) for (const v of dois.V.sort((a, b) => b - a)) { const q = montaS(S.map(L => L.filter(x => !(x.cab && x.v !== v && mesmo(x.t, dois.t))))); if (!r || (q.fecha && !r.fecha)) r = q; } else r = montaS(S);
+  const L = r.L, V = r.V, tot = totalPr(L), D = L.filter(x => !x.cab), sv = D.filter(x => x.d && x.v == null); let fecha = r.fecha;
+  if (fecha) D.forEach((x, i) => { if (x.d || x.v == null) return; const a = D.slice(0, i).reverse().find(y => y.d), b = D.slice(i + 1).find(y => y.d); x.d = (a || b || {}).d; x.falha = x.d ? 0 : 1; }); // a soma fecha com ela, só a data não deu para ler: a lista é em ordem, vale a da vizinha
+  if (fecha === false && !V.length && sv.length === 1 && !sv[0].bor && D.every(x => x.d)) { const v = r2(tot - somaPr(L)); if (v > 0) { Object.assign(sv[0], { v: -v, falha: 0, ded: 1 }); fecha = true; } } // só um valor não deu para ler, e não falta print: ele é o que falta para o total
+  const soma = somaPr(L), falta = tot == null ? 0 : r2(tot - soma), P = prontaPr(D);
+  return { m, tot, fecha, L: P, soma, falta0: falta, mal: fecha ? [] : D.filter(x => x.falha), vazio: fecha ? [] : semPar(L, V), dobro: fecha ? 0 : dobroPr(L, V), per: pedacoPr(L, V), rep: P.reduce((a, x) => a + (x.rep || 0), 0),
+    dobrado: fecha === false && (L.find((x, i) => x.cab && (!L[i + 1] || L[i + 1].cab) && Math.abs(falta - x.v) < .005) || {}).t }; // dobrado = cartão com a lista fechada: aparece só o total dele
 }
 const fatPrint = x => { const m = fatMesCompra(x.d), k = x.par && x.par[0] > 1 ? x.par[0] - 1 : 0; return k && m + k <= fatAberta() ? m + k : m; }; // parcela 2 em diante: o banco mostra a data da compra; se ela cairia numa fatura que ainda não abriu, é a data da cobrança
-function casaPrints(M) { // a lista atravessa o fechamento: cada compra é comparada com a fatura dela
-  const G = {}, ja = new Set(), O = []; M.forEach(x => (G[fatPrint(x)] || (G[fatPrint(x)] = [])).push(x));
-  for (const m of Object.keys(G).map(Number).sort((a, b) => a - b)) { const L = G[m], D = L.map(x => x.d).sort(), C = casarPDF({ card: true, M: L, venc: fatInfo(m).venc, total: null, saldo: null, de: D[0], ate: D[D.length - 1] }, 'C', ja); C.T.forEach(t => t.h && ja.add(chaveH(t.h))); O.push(C); }
-  const usados = new Set(O.flatMap(C => [...C.usados])); O.forEach(C => { C.usados = usados; }); return O;
+const mesmaPr = (x, y) => Math.abs(x.v - y.v) < .005 && Math.abs(pd(x.d) - pd(y.d)) <= 3 * 864e5 && (x.parR || y.parR || !x.par || !y.par || String(x.par) === String(y.par)) && (x.d === y.d || !x.q || !y.q || pareceN(x.q, y.q));
+const valemPr = L => L.some(p => p.lista && p.F) ? L.map(p => p.lista ? p : { ...p, F: true }) : L.filter(p => p.lista); // print só com a forma da lista (o título não deu para ler): vale se veio junto com outro da fatura
+function juntaPrints(P) { // a ordem em que os prints foram escolhidos não importa. Devolve as faturas: { m, L: linhas, tot: total do banco ou null, fecha: a soma do que li dá o total? }
+  P = P.filter(Boolean); const F = P.filter(p => p.F), S = F.map(linhasPr), O = [], cab = L => L.some(x => x.cab);
+  const T = gruposPr(S).map(g => { const [c, o] = mesLista(g.L), k = g.P.map(([i]) => F[i].mes).find(k => k != null); return { g, c, o, a: k == null ? 0 : mesAba(k, c) }; });
+  // a aba diz o mês. Se o banco chama a fatura pelo mês em que ela fecha, a aba vem um mês antes: vale o que mais combina com o que está lançado
+  const conta = (L, m) => { const V = cobrancas().filter(x => x.fm === m); return L.filter(x => !x.cab && x.v != null && V.some(h => Math.abs(h.v + x.v) < .051)).length; };
+  T.forEach(z => { if (z.a && z.c && Math.abs(z.a - z.c) === 1 && conta(z.g.L, z.c) > conta(z.g.L, z.a)) z.a = z.c; z.m = z.a || z.c; }); const dx = T.map(z => z.a && z.c ? z.a - z.c : 0).find(d => Math.abs(d) === 1) || 0, M = [...new Set(T.filter(z => z.a || cab(z.g.L)).map(z => z.m))];
+  T.forEach(z => { if (z.a) return; if (z.c) z.m = z.c + dx; if (M.includes(z.m)) return; const p = M.filter(m => !z.c || (Math.abs(m - z.m) < 2 && (z.o[m - dx] || z.g.L.every(x => x.cab || !x.d || x.par)))); if (p.length === 1) z.m = p[0]; else if (!z.m) z.m = fatAberta(); }); // pedaço sem título: só parcelas, ou poucas compras perto do fechamento
+  [...new Set(T.map(z => z.m))].forEach(m => O.push(umaFat(m, T.filter(z => z.m === m).flatMap(z => z.g.P.map(([i]) => S[i])))));
+  const U = P.filter(p => !p.F).map(linhasPr); if (U.length) {
+    const G = gruposPr(U).map(g => g.L), L = G.flat(), V = G.slice(1).map((_, i) => G.slice(0, i + 1).flat().length), por = {}, viu = new Set(), av = { vazio: semPar(L, V), dobro: dobroPr(L, V), per: pedacoPr(L, V), mal: L.filter(x => x.falha), rep: L.reduce((a, x) => a + (x.rep || 0), 0) };
+    prontaPr(L).forEach(x => { const m = fatPrint(x), f = O.find(f => f.m === m || f.L.some(y => !viu.has(y) && mesmaPr(x, y))), y = f && f.L.find(y => !viu.has(y) && mesmaPr(x, y)); if (y) { viu.add(y); f.rep++; } else if (f && !x.nao) f.L.push({ ...x, pend: 1 }); else if (!f) (por[m] || (por[m] = [])).push(x); }); // pend = já aparece nas últimas compras, mas ainda não está no total da fatura
+    Object.keys(por).forEach(m => O.push({ m: +m, tot: null, fecha: null, solta: 1, L: por[m], ...av }));
+  }
+  return O.sort((a, b) => b.m - a.m);
 }
-function vPrints(X, resto) { // resto = comprovantes comuns escolhidos junto com os prints
-  const M = X.T.filter(x => !x.nao), nao = X.T.length - M.length, O = casaPrints(M), F = O.flatMap(C => C.falta.map(x => ({ x, C }))).sort((a, b) => a.x.d < b.x.d ? 1 : a.x.d > b.x.d ? -1 : 0), ok = O.reduce((a, C) => a + C.ok, 0), fora = O.reduce((a, C) => a + C.fora, 0), N = F.length, D = X.T.map(x => x.d).sort(), volta = () => vPrints(X, resto), par = x => x.par ? ` · parcela ${x.par[0]}/${x.par[1]}` : '';
-  const lin = (b, s, v) => `<div class="li"><div><b>${esc(b)}</b><div class="mut sm">${s}</div></div><div class="val ${v > 0 ? 'pos' : ''}">${brl(v, true)}</div></div>`, avisos = [...X.vazio.map(([a, b]) => `Os prints não se encostam entre ${dShort(a)} e ${dShort(b)}. Pode ter compra no meio: tire outro que mostre o fim de um e o começo do outro.`), ...(X.dobro ? [`${pl(X.dobro, 'compra igual', 'compras iguais')} em prints que não se encaixam. Contei todas: confira antes de lançar.`] : []), ...X.mal.map(m => m.v ? `Não contei ${esc(m.t || 'uma compra')} de ${junto(m.v)}: está cortada no print, sem a data.` : `Uma compra de ${dShort(m.d)} está cortada no print. Não contei.`)];
-  sheet(`<h2>Prints lidos</h2>
-  <div class="card"><div class="lb">${esc(CONTAS.C)} · ${D[0] === D[D.length - 1] ? dShort(D[0]) : `${dShort(D[0])} a ${dShort(D[D.length - 1])}`} · ${pl(M.length, 'compra')}</div><b style="font-size:20px">${ok ? `${ok} já ${ok === 1 ? 'lançada' : 'lançadas'} <span class="pos">✓</span>` : 'Nenhuma lançada ainda'}</b>
-  ${[X.rep ? `${pl(X.rep, 'linha repetida', 'linhas repetidas')} entre os prints: ${X.rep > 1 ? 'contei cada uma' : 'contei'} uma vez só` : '', nao ? pl(nao, 'cancelada ou recusada ficou', 'canceladas ou recusadas ficaram') + ' de fora' : '', fora ? `${fora} de antes de ${dBR(DB.cfg.inicio)}, quando o app começou` : ''].filter(Boolean).map(t => `<div class="mut sm">${t}</div>`).join('')}</div>
-  ${avisos.map(t => `<p class="sm">${AVISO} ${t}</p>`).join('')}
-  ${N ? `<h2>${N === 1 ? 'Falta 1' : 'Faltam ' + N} no app</h2><div class="list">${F.map(({ x, C }) => lin(velhaPDF(x, C.m) ? 'Parcela antiga' : itemPDF(x, 'C'), `${dShort(x.d)} · ${esc(limpaM(x.t).toLowerCase())}${par(x)}`, x.v)).join('')}</div>` : '<p class="pos">Não falta lançar nada desses prints.</p>'}
+/* ---- comparar nos dois sentidos ---- cada linha do banco com um lançamento, e cada lançamento com uma linha do banco.
+   1º o que é igual em tudo; 2º as somas (compra lançada em partes, parcelas antigas cadastradas juntas); 3º a mesma compra com alguma coisa diferente; 4º os centavos. O que sobrar de um lado falta no outro */
+// o jeito de casar que dá o menor custo somado (método húngaro). C[i][j] = custo; ficar sem par custa U
+function casaMin(C, U) {
+  const n = C.length, m = n ? C[0].length : 0, M = n + m, u = Array(n + 1).fill(0), v = Array(M + 1).fill(0), p = Array(M + 1).fill(0), way = Array(M + 1).fill(0), R = Array(n).fill(-1);
+  for (let i = 1; i <= n; i++) {
+    p[0] = i; let j0 = 0; const mi = Array(M + 1).fill(Infinity), us = Array(M + 1).fill(false);
+    do { us[j0] = true; const i0 = p[j0]; let d = Infinity, j1 = 0; for (let j = 1; j <= M; j++) if (!us[j]) { const c = (j <= m ? C[i0 - 1][j - 1] : U) - u[i0] - v[j]; if (c < mi[j]) { mi[j] = c; way[j] = j0; } if (mi[j] < d) { d = mi[j]; j1 = j; } } for (let j = 0; j <= M; j++) if (us[j]) { u[p[j]] += d; v[j] -= d; } else mi[j] -= d; j0 = j1; } while (p[j0]);
+    do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
+  }
+  for (let j = 1; j <= m; j++) if (p[j]) R[p[j] - 1] = j - 1; return R;
+}
+const RGEN = /^(CASA|LOJAS?|COMPRAS?|PARCELAS?|OUTR[OA]S?|BANCO|CARTAO|PARA|PEL[OA]|COBROU|LTDA|COMERCI\w*|SERVICOS?|BRASIL|PAGAMENTO|VALOR|TOTAL|PRIMEIRAS?|CENTAVOS?|MAIS|MENOS|SUA|ESTA)$/; // palavra que aparece em qualquer nome não prova nada
+const quaseV = (a, b) => { // erro de digitação: um número trocado, faltando ou sobrando, dois invertidos, vírgula fora do lugar
+  const [x, y] = [a, b].map(v => String(Math.round(Math.abs(v) * 100))), sem = (g, p) => [...g].some((_, i) => g.slice(0, i) + g.slice(i + 1) === p);
+  return x.length === y.length ? trocas(x).includes(+y) || [...x].filter((c, i) => c !== y[i]).length === 1 : Math.abs(x.length - y.length) === 1 ? (x.length > y.length ? sem(x, y) : sem(y, x)) : x + '00' === y || y + '00' === x;
+};
+const quebraV = v => { const c = Math.round(Math.abs(v) * 100); return c > 999 && ![0, 50, 90, 95, 99].includes(c % 100); }; // valor que dificilmente se repete por acaso: 38,47 sim; 30,00 e 29,90 não
+const totaisPr = (v, k, n) => n > 1 ? Array.from({ length: n }, (_, j) => r2(k === 1 ? v * n - j * (n - 1) / 100 : v * n + j / 100)) : [v]; // o total que dá essa parcela: os centavos que sobram da divisão (j) vão na 1ª
+function comparaPr(F) {
+  const ini = DB.cfg.inicio, DN = {}, dn = d => DN[d] || (DN[d] = pd(d) / 864e5), dias = (a, b) => Math.abs(dn(a) - dn(b)), cob = cobrancas(), uso = new Set(), viu = {}, pad = sugerir('', 'C', false, 0), S = L => r2(L.reduce((a, x) => a + x.v, 0)), miudo = v => Math.abs(v) <= .3, idH = x => (x.l || x.old).id;
+  const pal = s => normM(s).split(/[ *]+/).filter(w => w.length > 3 && !RGEN.test(w)).map(w => w.slice(0, 5)); // o banco corta o nome: valem as 5 primeiras letras
+  // um lançamento, do jeito que ele aparece numa fatura. k de n = parcela; fal = quantas faltam depois desta
+  const lado = x => { const l = x.l, it = l && item(l.i), n = x.n > 1 && !x.ant ? x.n : 0; return { x, l, old: x.old, id: idH(x), key: [idH(x), x.fm, x.ant ? 'a' + x.quando : x.k].join('|'), fm: x.fm, v: x.v, d: x.quando, n, k: n ? x.k + 1 : 0, fal: x.old ? x.old.ate - x.fm : n ? n - 1 - x.k : 0, ass: it && it.ass, men: it && it.mensal, ant: x.ant, prev: x.prev, P: pal(l ? `${l.i} ${l.o || ''}` : x.old.desc) }; };
+  // de que item é essa loja? [item, 2 = já aprendi ou já vi nesta fatura, 1 = palavra genérica]
+  const itemDe = b => { const a = DB.learn[b.c], o = viu[b.c]; if (a && item(a) && item(a).tipo === 'Gasto') return [a, 2]; if (b.c && o) return [Object.keys(o).sort((x, y) => o[y] - o[x])[0], 2]; if (b.sg == null) { const s = sugerir(limpaM(b.x.t), 'C', false, b.v); b.sg = s === pad ? '' : s; } return [b.sg, 1]; };
+  const prova = (b, h) => { if (h.P.some(w => b.q.includes(w))) return 2; if (!h.l) return 0; const [i, f] = itemDe(b), o = viu[b.c]; return !i ? 0 : i === h.l.i ? f : o && o[h.l.i] ? 2 : f > 1 && !DB.learn[b.c] && o[i] < 2 ? 0 : -1; }; // o nome diz que é a mesma? 2 sim, 1 parece, 0 não dá para saber, −1 parece outra
+  // o que a linha do banco (b) e o lançamento (h) têm de diferente (q) e quanto isso pesa (c). null = não são a mesma compra
+  const olha = (b, h) => {
+    if (b.v * h.v <= 0 || (b.x.nunca && b.x.nunca.includes(h.id))) return null;
+    const q = [], pv = prova(b, h), T = h.l && !h.ass && !h.men && !h.ant ? +h.l.v : h.v, TT = b.T, B = TT.reduce((a, t) => Math.abs(t - T) < Math.abs(a - T) ? t : a), nome = pv > 1 && h.P.some(w => b.q.includes(w)), dv = Math.abs(b.v - h.v), eq = dv < .0051 || (dv < .051 && b.n > 0 && (h.n > 0 || !!h.old)), longe = !h.conta && h.fm !== b.m;
+    const dd = h.old || h.men ? 0 : Math.min(dias(h.d, b.d), h.n && b.k > 1 ? dias(addMonths(h.l.d, b.k - 1), b.d) : 1e3); // na parcela, há banco que mostra a data da compra e banco que mostra a da cobrança
+    const par = b.parR || h.ant ? true : h.old ? (b.n ? h.old.ate === b.m + b.fal : h.old.ate <= b.m && b.d < ini) : h.ass || h.conta ? !b.n : h.men ? !b.n || b.fal === h.fal : b.n ? h.n > 0 && ((h.k === b.k && h.n === b.n) || (!longe && h.fal === b.fal)) : !h.n;
+    const tot = !eq && !par && !h.old && Math.abs(B - T) < (b.n ? .011 * b.n : .0051), um = !eq && !tot && !h.old && !h.men && b.n > 0 && h.n > 0 && Math.abs(b.v - T) < .0051, alt = !eq && par && b.alt.some(a => Math.abs(a - h.v) < .005); let c = 0; // tot = mesmo total, em outro número de parcelas; um = o valor de uma parcela lançado como se fosse o total; alt = numa das leituras o valor era o do app
+    if (alt) c = 4; else if (um) { if (dd > 3) return null; if (par) q.push('valor'); c = 6; } else if (!eq && !tot) {
+      if (miudo(b.v) || miudo(h.v)) return null; const s = h.old || h.men || h.ass || h.ant, x = s ? b.v : B, y = s ? h.v : T, d = Math.abs(x - y), rel = d / Math.max(Math.abs(x), Math.abs(y)), quase = (s ? [b.v] : b.T).some(t => quaseV(t, y)); q.push('valor');
+      if (h.old ? !(nome && rel <= .5) && !(par && (quase || rel <= .1)) : !quase && rel > (nome && dd < 2 ? .5 : h.ass && dd < 2 && pv >= 0 ? .35 : pv > 1 ? .2 : 0) && !(d <= Math.max(1, .05 * Math.abs(x)) && (pv >= 0 || (dd < 1 && rel <= .02)))) return null;
+      if (!h.old && !h.men && dd > (h.ass && pv > 1 ? 12 : pv > 0 ? 3 : 1)) return null; c = h.ass && dd < 2 && pv >= 0 && rel <= .35 ? 10 + 20 * rel : (pv > 1 ? 12 : 16) + (quase ? -4 : 30 * Math.min(rel, .5)); // assinatura no dia dela com outro preço: aumentou
+    } else if (dv > .005 && eq) c = .5;
+    const outra = !par && eq && b.n > 0 && b.n === h.n && Math.abs(b.k - h.k) === 1; // o mesmo parcelamento, começando uma fatura antes ou depois
+    if (outra) { q.push('fatura'); c += 7; } else if (!par) { if (!eq && !tot && !um && pv < 2) return null; q.push('parcela'); c += (eq || tot || um ? 8 : 18) + (h.old ? (pv > 1 ? 0 : 6) + (b.n ? Math.min(10, 2 * Math.abs(h.old.ate - b.m - b.fal)) : 12) : b.k > 1 && !h.n && eq ? 4 : 0); }
+    if (longe) { if (dd > 3 || outra) return null; if (par) q.push('fatura'); c += (par ? 5 : 3) + (h.old && pv < 2 ? 10 : 0); }
+    if (h.conta) { if (!eq || !par || dd > 3) return null; q.push('conta'); c += 13; }
+    if (h.old || h.men) c += pv > 1 ? 0 : 1.5; else if (dd <= (h.ass ? 12 : 3)) c += h.ass ? dd / 4 : dd;
+    else if (b.n && par && eq && !longe) { q.push('data'); c += 5 + .1 * Math.min(dd, 60); }
+    else { const raro = quebraV(b.v); if (q.includes('valor') || longe || (h.ass && pv < 2) || (pv < 2 && !(raro ? dd <= (pv < 0 ? 10 : 45) : pv >= 0 && dd <= 10)) || (q.length && pv < 2 && !raro)) return null; q.push('data'); c += 10 + .6 * Math.min(dd, 60); }
+    return { q, c: c + (q.length ? [eq && dd < 1 && quebraV(b.v) ? 4 : 12, 0, -1, -3] : [1, 0, -.4, -.8])[pv + 1] };
+  };
+  const R = F.map(f0 => {
+    const f = { ...f0, T: [] }, m = f.m, tem = new Set(cob.filter(x => x.fm === m && !x.ant).map(idH));
+    f.H = cob.filter(x => x.fm === m || (Math.abs(x.fm - m) === 1 && !x.prev && !x.ant && !tem.has(idH(x)))).map(lado); // as vizinhas só servem para achar o que está na fatura errada
+    f.B = f.L.filter(x => !x.nao && !x.pag).map(x => ({ x, m, d: x.d, v: r2(-x.v), n: x.par ? x.par[1] : 0, k: x.par ? x.par[0] : 0, fal: x.par ? x.par[1] - x.par[0] : 0, parR: x.parR && !x.par, alt: f.fecha ? [] : (x.alt || []).map(a => -a), T: totaisPr(r2(-x.v), x.par ? x.par[0] : 0, x.par ? x.par[1] : 0), q: chN(x.t), c: chaveM(limpaM(x.t)) }));
+    f.liga = (B, H, q = []) => { const t = { B, H, q }; B.forEach(b => { b.t = t; }); H.forEach(h => { h.t = t; uso.add(h.key); }); f.T.push(t); return t; };
+    f.casa = (HS, serve, U) => { const B = f.B.filter(b => !b.t), H = HS.filter(h => !h.t && !uso.has(h.key)); if (!B.length || !H.length) return; const O = B.map(b => H.map(h => { const o = olha(b, h); return o && serve(o) ? o : null; })); casaMin(O.map(l => l.map(o => o ? Math.max(0, o.c + 1) : 1e6)), U).forEach((j, i) => { if (j >= 0 && O[i][j]) f.liga([B[i]], [H[j]], O[i][j].q); }); };
+    return f;
+  });
+  R.forEach(f => f.casa(f.H.filter(h => h.fm === f.m), o => !o.q.length, 1e4)); // 1º
+  R.forEach(f => { // 2º
+    const m = f.m, livB = () => f.B.filter(b => !b.t), livH = () => f.H.filter(h => !h.t && h.fm === m), fecha = (L, v, t) => L.length > 1 && Math.abs(S(L) - v) <= t, pode = (b, h) => !(b.x.nunca && b.x.nunca.includes(h.id));
+    livH().filter(h => h.old).sort((a, b) => b.fal - a.fal).forEach(h => { const L = livB().filter(b => pode(b, h)), A = L.filter(b => b.n && b.fal === h.fal), Z = h.fal ? [] : L.filter(b => b.d < ini), G = [A, Z].find(g => fecha(g, h.v, .011 * g.length)) || partesPDF(A, h.v, .02) || partesPDF(Z, h.v, .004); if (G) f.liga(G, [h]); });
+    livH().filter(h => h.ant).forEach(h => { // parcelas antecipadas: no app são um valor só; no banco, uma linha por parcela, e às vezes o desconto à parte
+      const o = h.l || h.old, ds = h.x.ds || 0, G = {}, usa = L => { const t = S(L), r = b => b.v < 0 && Math.abs(b.v + ds) < .005; if (Math.abs(t - h.v) <= .011 * L.length) return L; if (ds && Math.abs(t - ds - h.v) <= .011 * L.length) return [...L, ...livB().filter(r).slice(0, 1)]; return null; };
+      livB().filter(b => b.n && pode(b, h) && (h.l ? dias(o.d, b.d) <= 3 && b.n === +o.n : b.fal < o.ate - m)).forEach(b => { const k = b.d + b.n; (G[k] || (G[k] = [])).push(b); });
+      for (const L of Object.values(G)) { const u = [L, L.slice().sort((a, b) => a.fal - b.fal).slice(0, h.ant)].map(usa).find(Boolean); if (u) { f.liga(u, [h]); break; } }
+    });
+    const junto1 = (b, h) => h.l && !h.ass && !h.men && b.v * h.v > 0 && pode(b, h) && !h.ant && (b.n ? h.n === b.n && h.k === b.k : !h.n) && dias(h.d, b.d) <= (b.n ? 3 : 1), cent = b => b.n ? .02 : .004;
+    livB().forEach(b => { const G = partesPDF(livH().filter(h => junto1(b, h)), b.v, cent(b)); if (G) f.liga([b], G); });
+    livH().forEach(h => { const G = partesPDF(livB().filter(b => junto1(b, h)), h.v, h.n ? .02 : .004); if (G) f.liga(G, [h]); });
+    livH().filter(h => h.old && h.fal).forEach(h => { const G = livB().filter(b => b.n && b.fal === h.fal && pode(b, h)); if (G.length > 1 && Math.abs(S(G) - h.v) <= Math.max(1, .03 * h.v)) f.liga(G, [h], ['valor']); }); // as cadastradas juntas, com o valor um pouco diferente
+  });
+  R.forEach(f => f.T.forEach(t => { const h = t.H[0]; if (t.H.length === 1 && h.l && t.B.length === 1 && t.B[0].c) { const o = viu[t.B[0].c] || (viu[t.B[0].c] = {}); o[h.l.i] = (o[h.l.i] || 0) + 1; } }));
+  R.forEach(f => { // 3º. Primeiro o que é quase certo, depois o que é menos: um par bom nunca se desfaz para formar dois ruins
+    const m = f.m, D = f.B.filter(b => !b.t).map(b => b.d).sort(); if (!D.length) return; const de = iso(new Date(pd(D[0]) - 3 * 864e5)), ate = iso(new Date(+pd(D[D.length - 1]) + 3 * 864e5)), perto = new Set(f.H.map(h => h.id));
+    const fora = valid().filter(l => item(l.i).tipo === 'Gasto' && contaDe(l) !== 'C' && +l.v > 0 && l.d >= de && l.d <= ate).map(l => ({ ...lado({ l, fm: m, v: +l.v, quando: l.d, k: 0, n: 1 }), key: l.id + '|conta', conta: contaDe(l) })); // pago no VA ou na conta, no app
+    const velhas = f.B.some(b => !b.t && b.k > 2) ? cob.filter(x => x.l && !x.k && !x.prev && !ehAss(x) && !item(x.l.i).mensal && !perto.has(x.l.id) && f.B.some(b => !b.t && b.k > 2 && dias(b.d, x.l.d) <= 3)).map(lado) : []; // no banco ainda tem parcela; no app a compra já acabou
+    const H = [...f.H, ...velhas, ...fora]; [12, 30, 60].forEach(lim => f.casa(H, o => o.c < lim, lim + 1));
+  });
+  R.forEach(f => { // 4º
+    const m = f.m, no = h => h.fm === m && !h.conta && !h.prev, soNoApp = f.H.filter(h => !h.t && no(h) && !uso.has(h.key)); f.liga2 = null;
+    const cB = f.B.filter(b => !b.t && !b.x.pend && (b.v < 0 ? miudo(b.v) : b.v <= .05)), cH = f.fecha ? soNoApp.filter(h => miudo(h.v) || (h.old && /CENTAVO/.test(normM(h.old.desc)))) : [];
+    f.T.forEach(t => { t.bv = S(t.B.filter(b => !b.x.pend)); t.hv = S(t.H.filter(h => h.fm === m && !h.conta && !(h.prev && t.B[0].x.pend))); t.dif = r2(t.bv - t.hv); }); const ok = f.T.filter(t => !t.q.length), dif = f.T.filter(t => t.q.length), pend = ok.filter(t => t.B.some(b => b.x.pend));
+    const cent = r2(S(cB) - S(cH) + r2(ok.filter(t => !pend.includes(t)).reduce((a, t) => a + t.dif, 0))); f.cent = f.fecha && Math.abs(cent) > .004 ? cent : 0; if (f.fecha && !f.cent && cB.length + cH.length) f.liga(cB, cH); // só com a fatura inteira dá para acertar
+    // compras de antes do controle, na fatura em que ele começou
+    let solto = f.B.filter(b => !b.t && !cB.includes(b)); const Z = solto.filter(b => b.d < ini), lote = Z.length && soNoApp.filter(h => !h.t && h.old && !h.fal && !cH.includes(h)).sort((a, b) => Math.abs(a.v - S(Z)) - Math.abs(b.v - S(Z)))[0]; if (lote && Math.abs(lote.v - S(Z)) <= .3 * lote.v) { const t = f.liga(Z, [lote], ['valor']); t.bv = S(Z); t.hv = lote.v; t.dif = r2(t.bv - t.hv); dif.push(t); solto = solto.filter(b => !b.t); }
+    f.fora = solto.filter(b => b.d < ini && b.k < 2 && fatInfo(m - 1).fech < ini); f.falta = solto.filter(b => !f.fora.includes(b)).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0); f.falta.forEach(b => { b.i = itemDe(b)[0]; });
+    const livre = soNoApp.filter(h => !h.t && !cH.includes(h)), dia = h => h.men || h.ant || (f.solta && h.k > 1) ? '' : h.k > 1 ? h.l.d : h.d; f.sobra = f.fecha ? livre : livre.filter(h => dia(h) && f.per.some(p => dia(h) > p.de && dia(h) < p.ate)); f.sobra.sort((a, b) => (a.d || '') < (b.d || '') ? 1 : -1); // sem a fatura inteira, só dá para cobrar os dias que os prints mostram
+    f.cB = cB; f.cH = cH; f.dif = dif; f.pend = f.B.filter(b => b.x.pend); f.conf = f.T.reduce((a, t) => a + (t.q.length ? 0 : t.B.length), 0); f.noApp = r2(fatura(m).banco + S(f.T.filter(t => !t.B[0].x.pend).flatMap(t => t.H).filter(h => h.prev && h.fm === m))); f.adiant = f.T.filter(t => !t.B[0].x.pend).flatMap(t => t.H).filter(h => h.prev && h.fm === m);
+    // de onde vem a diferença. A soma destas partes é sempre o total do banco menos o do app
+    f.p = { falta: S(f.falta.filter(b => !b.x.pend)), fora: S(f.fora), sobra: -S(livre), dif: r2(dif.reduce((a, t) => a + t.dif, 0)), pend: -S(pend.flatMap(t => t.H).filter(no)), cent, resto: f.tot == null ? 0 : r2(f.tot - S(f.B.filter(b => !b.x.pend))) }; f.delta = f.tot == null ? null : r2(f.tot - f.noApp); f.usados = new Set(R.flatMap(f => f.T.flatMap(t => t.H.map(h => h.id))));
+  });
+  return R;
+}
+/* ---- o resultado na tela ---- */
+const nomeB = b => { const t = limpaM(b.x.t) || 'Sem nome'; return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase(); }, nomesB = B => B.length > 3 ? `${nomeB(B[0])} e mais ${B.length - 1}` : juntaE([...new Set(B.map(nomeB))]), parcP = (k, n) => n > 1 ? `parcela ${k} de ${n}` : '';
+const subP = L => { const s = L.filter(Boolean).join(' · '); return s ? `<div class="mut sm">${pzs(s)}</div>` : ''; }, nomeH = h => h.old ? h.old.desc : h.l.i, obsH = h => h.l && h.l.o && !igualA(h.l.o, h.l.i) ? h.l.o : '';
+function noAppP(t, m) { // o lançamento, dito pelo que ele tem de diferente do banco
+  const h = t.H[0], q = t.q, v = r2(t.H.reduce((a, x) => a + x.v, 0)), o = [];
+  if (Math.abs(v - t.B.reduce((a, x) => a + x.v, 0)) > .004) o.push(junto(v)); if (q.includes('parcela')) o.push(h.old ? `até ${mLabel(h.old.ate)}` : h.n ? parcP(h.k, h.n) : 'à vista'); if (q.includes('data') && h.d) o.push(`em ${dShort(h.d)}`);
+  if (h.fm !== m || q.includes('fatura')) o.push(h.fm !== m ? `na fatura de ${mLabel(h.fm)}` : parcP(h.k, h.n)); if (h.conta) o.push(`pago com ${esc(CONTAS[h.conta])}`); return o;
+}
+function vPrints(X, resto = [], cur) { // X = as faturas lidas; resto = comprovantes comuns escolhidos junto; cur = a fatura que está à mostra
+  const R = comparaPr(X), f = R.find(f => f.m === cur) || R[0], m = f.m, volta = () => vPrints(X, resto, m), mesF = MESESF[m % 12], N = f.falta.length, nB = f.B.length, nao = f.L.filter(x => x.nao).length, D = f.B.map(b => b.d).sort(), bate = f.delta != null && Math.abs(f.delta) < .005, soma = L => r2(L.reduce((a, x) => a + x.v, 0));
+  if (bate && f.fecha && !f.adiant.length) { const k = (DB.cfg.bate || {}).F; if (!(k && k.f === m && k.v === f.tot && k.d === today())) { marcaBateu('F' + m, f.tot); save(); } }
+  const li = (t, s, v, at = '', seta) => `<div class="li${at ? ' tap' : ''}"${at}><div><b>${t}</b>${s}</div><div class="val ${v < 0 ? 'pos' : ''}">${brl(v)}${seta ? SETA : ''}</div></div>`, tit = (t, v) => `<div class="h2r"><h2>${t}</h2>${v == null ? '' : `<span class="mut">${brl(v)}</span>`}</div>`;
+  const av = [...f.vazio.map(([a, b]) => `Os prints não se encostam ${a === b ? `em ${dShort(a)}` : `entre ${[a, b].sort().map(dShort).join(' e ')}`}. Pode ter compra no meio: tire outro que mostre o fim de um e o começo do outro.`), ...(f.dobro ? [`${pl(f.dobro, 'compra igual', 'compras iguais')} em prints que não se encaixam. Contei todas: confira antes de lançar.`] : []), ...f.mal.slice(0, 4).map(x => `Não contei ${x.t ? esc(nomeB({ x })) : 'uma compra'}${x.v ? ` de ${junto(-x.v)}` : ''}${x.d ? ` de ${dShort(x.d)}` : ''}: está cortada ou não deu para ler.`), ...(f.dobrado ? [`A lista do ${esc(f.dobrado.toLowerCase())} está fechada. Toque na setinha ao lado do total dele e tire os prints das compras.`] : [])];
+  if (f.fecha === false) av.unshift(`A soma do que li dá ${junto(f.soma)}: ${f.falta0 > 0 ? 'faltam' : 'sobram'} ${junto(Math.abs(f.falta0))} para o total do banco.${av.length ? '' : ' Ficou alguma compra de fora. Cada print tem que repetir a última compra do anterior.'}`);
+  const recente = h => h.d && D.length && h.d >= D[D.length - 1], cabe = h => f.fecha === false && h.v < f.falta0 + .05, gemeo = h => h.l && valid().find(l => l.id !== h.l.id && l.i === h.l.i && +l.v === +h.l.v && contaDe(l) === 'C' && Math.abs(pd(l.d) - pd(h.l.d)) <= 3 * 864e5);
+  sheet(`<h2>Prints lidos</h2>${R.length > 1 ? opt('pmf', R.map(f => f.m), m, k => MESES[k % 12] + (R.some(f => f.m !== k && f.m % 12 === k % 12) ? '/' + String(Math.floor(k / 12)).slice(2) : '')) : ''}
+  <div class="card"><div class="lb">Fatura de ${mesF} · ${pl(nB, 'compra')}${f.tot == null && D.length ? ` · ${D[0] === D[D.length - 1] ? dShort(D[0]) : `${dShort(D[0])} a ${dShort(D[D.length - 1])}`}` : ''}</div>
+  <b style="font-size:20px">${f.conf ? `${f.conf} ${f.conf === 1 ? 'confere' : 'conferem'} <span class="pos">✓</span>` : nB ? 'Nenhuma no app ainda' : 'Nenhuma compra para comparar'}</b>
+  ${f.tot == null ? '' : `<div class="kv"><span>No banco</span><b>${brl(f.tot)}</b></div><div class="kv"><span>No app</span><b>${brl(f.noApp)}</b></div><div class="sm ${bate ? 'pos' : 'neg'}">${bate ? '✓ o total bate com o app' : txtDif(f.delta)}</div>`}
+  ${[f.fecha ? `A soma do que li fecha com o total do banco ✓` : '', f.rep ? `${pl(f.rep, 'linha repetida', 'linhas repetidas')} entre os prints, ${f.rep > 1 ? 'contadas' : 'contada'} uma vez só` : '', nao ? pl(nao, 'cancelada ou recusada ficou', 'canceladas ou recusadas ficaram') + ' de fora' : '', f.fora.length ? `${f.fora.length} de antes de ${dBR(DB.cfg.inicio)}, quando o app começou` : '', f.pend.length ? `${f.pend.length} ainda não ${f.pend.length > 1 ? 'entraram' : 'entrou'} no total do banco` : '', f.tot == null && !f.solta ? 'Escolha também o print com o total da fatura: aí eu confiro se li tudo' : ''].filter(Boolean).map(t => `<div class="mut sm">${t}</div>`).join('')}</div>
+  ${av.map(t => `<p class="sm">${AVISO} ${t}</p>`).join('')}
+  ${N ? `${tit(N === 1 ? 'Falta 1 no app' : `Faltam ${N} no app`, N > 1 ? soma(f.falta) : null)}<div class="list">${f.falta.map(b => li(esc(nomeB(b)), subP([dShort(b.d), parcP(b.k, b.n), b.x.pend ? 'ainda não está no total' : '']), b.v)).join('')}</div>` : ''}
   ${resto.length ? `<p class="mut sm">E mais ${pl(resto.length, 'valor', 'valores')} de outros comprovantes.</p>` : ''}${N || resto.length ? '<button class="btn acc full" id="oxl">Conferir e lançar</button>' : ''}
-  <button class="lnk" id="pdt">Ver ${X.T.length > 1 ? `as ${X.T.length} compras lidas` : 'a compra lida'} ›</button>`, b => {
-    if ($('#oxl', b)) $('#oxl', b).onclick = () => revisar([...F.map(({ x, C }) => linhaPDF(x, 'C', C)), ...resto], volta, () => { resto = []; });
-    $('#pdt', b).onclick = () => { const S = new Map(O.flatMap(C => C.T).map(t => [t.x, t])); sheet(`<button class="back" id="vp">‹ Voltar</button><h2>O que li nos prints</h2><div class="list">${X.T.map(x => { const t = S.get(x); return lin(limpaM(x.t), dShort(x.d) + par(x) + (!t ? ' · não conta' : t.h ? ' · já lançada ✓' : t.fora ? ' · de antes do app' : ' · <b>falta</b>'), x.v); }).join('')}</div>`, b => { $('#vp', b).onclick = volta; }); };
+  ${f.dif.length ? `${tit(f.dif.length === 1 ? '1 está diferente' : `${f.dif.length} estão diferentes`)}<div class="list">${f.dif.map((t, i) => li(esc(nomesB(t.B)), subP([dShort(t.B[0].d), parcP(t.B[0].k, t.B[0].n)]) + `<div class="sm">${pzs(['No app: ' + esc(nomeH(t.H[0])), ...noAppP(t, m)].join(' · '))}</div>`, soma(t.B), ` data-t="${i}"`, 1)).join('')}</div>` : ''}
+  ${f.sobra.length ? `${tit(f.sobra.length === 1 ? '1 só está no app' : `${f.sobra.length} só estão no app`, f.sobra.length > 1 ? soma(f.sobra) : null)}<div class="list">${f.sobra.map(h => li(esc(nomeH(h)), subP([h.old ? 'parcela antiga' : dShort(h.d), h.ant ? 'antecipada' : parcP(h.k, h.n), esc(obsH(h)), cabe(h) ? 'pode estar na parte que falta' : h.ass ? 'assinatura' : gemeo(h) ? '<b>parece repetido</b>' : recente(h) ? 'pode não ter caído ainda' : '']), h.v, ` onclick="${h.l ? `editar(${js(h.id)})` : 'vAntigas()'}"`, 1)).join('')}</div><p class="mut sm">${f.fecha ? 'Não estão na fatura do banco.' : 'Não estão nos dias que os prints mostram.'} ${f.fecha === false && f.falta0 > 0 ? 'Como falta ler uma parte da fatura, complete os prints antes de apagar alguma coisa.' : 'Pode ser lançamento repetido ou compra que ainda não caiu. Toque para corrigir ou apagar.'}</p>` : ''}
+  ${f.cent ? `${tit('Centavos')}<div class="list"><div class="li"><div><b>Diferença de ${junto(Math.abs(f.cent))}</b><div class="mut sm">o banco arredonda as parcelas para ${f.cent > 0 ? 'mais' : 'menos'}</div></div><button class="btn sm-btn" id="pct">Acertar</button></div></div>` : ''}
+  ${N || !nB || f.dif.length || f.sobra.length || f.cent ? '' : `<p class="sm pos">${f.fecha ? 'Tudo certo: não falta nada no app nem no banco.' : 'Não falta lançar nada desses prints.'}</p>`}
+  ${nB ? `<button class="lnk" id="pdt">Ver ${nB > 1 ? `as ${nB} compras lidas` : 'a compra lida'} ›</button>` : ''}`, b => {
+    if (R.length > 1) bindSeg(b, 'pmf', k => vPrints(X, resto, +k)); if ($('#oxl', b)) $('#oxl', b).onclick = () => revisar([...f.falta.map(b => linhaPr(b, f)), ...resto], volta, () => { resto = []; });
+    b.querySelectorAll('.li[data-t]').forEach(e => e.onclick = () => vDifPr(f.dif[+e.dataset.t], f, volta)); if ($('#pct', b)) $('#pct', b).onclick = async () => { if (await acertaCent(m, f.cent)) { volta(); toast('Centavos acertados ✓'); } };
+    if (nB) $('#pdt', b).onclick = () => vTudoPr(X, resto, m);
   }); JAN = volta;
 }
-function ajudaPrints() { sheet(`<h2>Ler prints do cartão</h2><p class="mut sm">Lê a lista de compras do app do banco, compara com o que você lançou e mostra só o que falta. Nada sai do seu iPhone.</p><div class="list">${['No app do banco, abra a lista de compras do cartão e tire um print.', 'Role e tire outro, <b>repetindo pelo menos uma compra</b> do anterior. A repetida conta uma vez só.', 'Toque abaixo e escolha todos de uma vez, em qualquer ordem.'].map((t, i) => `<div class="li"><div>${i + 1}. ${t}</div></div>`).join('')}</div><button class="btn acc full" onclick="escolhePrints()">Escolher prints</button>`); }
+// cada compra do banco com o lançamento dela
+function vTudoPr(X, resto, m) {
+  const f = comparaPr(X).find(f => f.m === m); if (!f) return vPrints(X, resto);
+  sheet(`<h2>Compra por compra</h2><p class="mut sm">Em cima, como está no banco. Embaixo, o lançamento dela no app.</p><div class="list">${f.B.map(b => { const t = b.t, h = t && t.H[0], c = t && !t.q.length, id = h && h.l && h.id;
+    const s = !t ? f.fora.includes(b) ? '<span class="mut">de antes do app</span>' : f.cB.includes(b) ? '<span class="mut">centavos do arredondamento</span>' : '<b class="neg">falta no app</b>' : !h || /CENTAVO/.test(normM(nomeH(h))) ? '<span class="mut">centavos do arredondamento</span>' : `${pzs([(c ? '<span class="pos">✓</span> ' : '') + (t.H.length > 1 ? pl(t.H.length, 'lançamento') : esc(nomeH(h))), t.B.length > 1 && h.old ? 'junto com outra' : esc(obsH(h)), ...(c ? [] : [`<b class="neg">diferente</b>`, ...noAppP(t, m)])].filter(Boolean).join(' · '))}`;
+    return `<div class="li${id ? ' tap' : ''}"${id ? ` onclick="editar(${js(id)})"` : ''}><div><b>${esc(nomeB(b))}</b>${subP([dShort(b.d), parcP(b.k, b.n)])}<div class="sm">${s}</div></div><div class="val ${b.v < 0 ? 'pos' : ''}">${brl(b.v)}</div></div>`; }).join('')}</div>`); JAN = () => vTudoPr(X, resto, m);
+}
+// ---- os dois lados de uma compra que está diferente ----
+function vDifPr(t, f, volta) {
+  const m = f.m, b = t.B[0], h = t.H[0], S = L => r2(L.reduce((a, x) => a + x.v, 0)), q = t.q, n = novoPr(t, m), lb = S(t.B), lh = S(t.H), L = [['Valor', brl(lb), brl(lh), Math.abs(lb - lh) > .004]], total = h.l && h.n && Math.abs(+h.l.v - h.v) > .004;
+  if (h.old) L.push(['Até', mLabel(m + b.fal), mLabel(h.old.ate), q.includes('parcela')]); else if (b.n || h.n) L.push(['Parcela', b.n ? `${b.k} de ${b.n}` : 'à vista', h.n ? `${h.k} de ${h.n}` : 'à vista', q.includes('parcela') || (q.includes('fatura') && h.fm === m)]);
+  if (total || (b.n && !h.n && h.l)) L.push(['Total', brl(b.T.reduce((a, x) => Math.abs(x - h.l.v) < Math.abs(a - h.l.v) ? x : a)), brl(h.l.v), b.T.every(x => Math.abs(x - h.l.v) > .011 * Math.max(1, b.n))]);
+  if (h.d) L.push(['Data', dShort(b.d), dShort(h.l && h.n ? h.l.d : h.d), q.includes('data')]); if (h.fm !== m || (q.includes('fatura') && h.l)) L.push(['Fatura', mLabel(m), mLabel(h.fm), h.fm !== m]); if (h.conta) L.push(['Conta', esc(CONTAS.C), esc(CONTAS[h.conta]), 1]);
+  const muda = n && [...(n.old ? [`${junto(n.old.v)} por mês, até ${mLabel(n.old.ate)}`] : [n.l.n > 1 ? txtParc(n.l.v, n.l.n) : junto(n.l.v), dShort(n.l.d), `fatura de ${mLabel(fatMesCompra(n.l.d) === n.l.fm || !n.l.fm ? fatMesCompra(n.l.d) : n.l.fm)}`])].join(' · ');
+  sheet(`<h2>${esc(nomesB(t.B))}</h2><p class="mut sm">${pzs('No app: ' + esc([nomeH(h), obsH(h)].filter(Boolean).join(' · ')))}</p><div class="dtd"><span></span><span>No banco</span><span>No app</span></div><div class="list dt2">${L.map(([n, a, z, d]) => `<div class="li"><span class="mut">${n}</span><span>${a}</span><span${d ? ' class="neg"' : ''}>${d ? `<b>${z}</b>` : z}</span></div>`).join('')}</div>
+  ${t.B.length > 1 ? `<p class="mut sm">No banco são ${t.B.length}: ${juntaE(t.B.map(b => junto(b.v)))}.</p>` : ''}${muda ? `<p class="mut sm">${pzs(`O lançamento fica: ${muda}`)}</p><button class="btn acc full" id="pig">Deixar igual ao banco</button>` : h.ass && q.includes('valor') ? '<p class="mut sm">É uma assinatura. Abra e mude o valor: o app pergunta desde quando vale o preço novo.</p>' : ''}
+  <button class="btn ${muda ? '' : 'acc '}full" id="pab">${h.old ? 'Abrir parcelas antigas' : 'Abrir o lançamento'}</button><button class="btn ghost full" id="pno">Não é a mesma compra</button>`, e => {
+    if (muda) $('#pig', e).onclick = async () => { if (await igualaPr(t, m)) { volta(); toast('Igual ao banco ✓'); } }; $('#pab', e).onclick = () => { const p = PILHA[PILHA.length - 2]; if (h.old) { JAN = volta; PILHA[PILHA.length - 1].t = 'Prints lidos'; return vAntigas(); } VOLTA = { f: volta, y: p ? p.y : 0, t: 'Prints lidos' }; abrirForm(h.l.i, h.l); }; // voltar leva à comparação, já refeita
+    $('#pno', e).onclick = () => { t.B.forEach(b => (b.x.nunca || (b.x.nunca = [])).push(h.id)); haptic(); volta(); };
+  });
+}
+function novoPr(t, m) { // como o lançamento fica para ser igual ao banco. null = tem que abrir e decidir (assinatura que já foi cobrada antes, parcela que já foi antecipada, primeira fatura longe da data)
+  const h = t.H[0], b = t.B[0], q = t.q, S = r2(t.B.reduce((a, x) => a + x.v, 0)), k = b.k || 1; if (t.H.length > 1 || (h.ass && jaPassou(vieram(h.l))) || h.ant || ((h.l || h.old).an || []).length) return null;
+  if (h.old) { const o = { ...h.old, v: S, ate: b.n ? m + b.fal : q.includes('parcela') || h.fm !== m ? m : h.old.ate }; if (o.de > m) o.de = m; return { old: o }; }
+  const l = { ...h.l }, era = +l.v; if (t.B.length > 1) return null; if (h.men) { if (q.length > 1 || q[0] !== 'valor') return null; l.v = r2(b.v * h.l.n); return { l }; }
+  if (q.includes('conta')) l.p = 'C'; if (q.includes('data')) l.d = b.d; l.n = b.n || 1; if (!b.T.some(x => Math.abs(x - era) < .0051)) l.v = r2(b.n ? b.v * b.n : b.v); if (l.q && r2(l.vq) === r2(era)) l.vq = l.v; if (l.q && l.vq > l.v) return null;
+  const x = m - k + 1 - fatMesCompra(l.d); if (Math.abs(x) > 1 || (x && h.ass)) return null; if (x) l.fm = m - k + 1; else delete l.fm; return { l };
+}
+async function igualaPr(t, m) {
+  const n = novoPr(t, m); if (!n) return false; const x = n.old ? t.H[0].old : t.H[0].l, A = retrato(), L = DB.lanc, V = DB.old; if (!(n.old ? V : L).includes(x)) return false;
+  if (n.old) DB.old = V.map(o => o === x ? n.old : o); else DB.lanc = L.map(l => l === x ? n.l : l); zera(); const s = mudouPas(A);
+  if (s && !(await pergunta('Isso muda o que já passou', { s, ok: 'Mudar', nao: 'Voltar', tapa: true }))) { if (DB) { DB.lanc = L; DB.old = V; zera(); } return false; } if (!DB) return false;
+  if (n.l) { if (n.l.d !== x.d) naOrdem(n.l); levaEst(x, n.l); mexe(n.l.id); } save(); haptic(); render(); return true;
+}
+async function acertaCent(m, v) { // uma parcela antiga só dessa fatura guarda os centavos que o banco arredondou
+  const a = DB.old.find(o => o.de === m && o.ate === m && !o.terc && !(o.an || []).length && /CENTAVO/.test(normM(o.desc))), n = r2((a ? +a.v : 0) + v), A = retrato(), V = DB.old; DB.old = a ? n ? V.map(o => o === a ? { ...o, v: n } : o) : V.filter(o => o !== a) : [...V, { id: uid(), desc: 'Diferença de centavos', v: n, de: m, ate: m, o: '', terc: false }]; zera();
+  const s = mudouPas(A); if (s && !(await pergunta('Isso muda o que já passou', { s, ok: 'Mudar', nao: 'Voltar', tapa: true }))) { if (DB) { DB.old = V; zera(); } return false; } if (!DB) return false; save(); haptic(); render(); return true;
+}
+function linhaPr(b, f) { // a compra que falta vira uma linha da tela de conferir
+  const m = f.m, x = b.x, lp = limpaM(x.t), n = b.n || 1, k = b.k || 1, c = m - k + 1, dif = c - fatMesCompra(b.d), nome = nomeB(b);
+  // parcela 2 em diante: compra feita com o app em uso entra inteira. De antes dele, ou se a fatura que já passou está paga e certa sem ela, entra só daqui para a frente
+  if (b.v > 0 && k > 1 && (b.d < DB.cfg.inicio || Math.abs(dif) > 1 || Array.from({ length: k - 1 }, (_, i) => fatura(c + i)).some(F => F.pago > .004 && Math.abs(F.dif) < .005 && !F.falta))) return { d: b.d, merch: lp, ok: true, old: { desc: nome, v: b.v, de: m, ate: m + n - k }, k, n };
+  const v = r2(Math.abs(b.v) * n), it = item(b.i) || item(itemPDF(x, 'C')); let d = b.d, nota = '';
+  if (dif) { if (Math.abs(dif) === 1) nota = `Pela data iria na fatura de ${mLabel(fatMesCompra(d))}. Entra na de ${mLabel(c)}, como no banco.`; else { const u = fatInfo(m).fech, a = pd(fatInfo(m - 1).fech); a.setDate(a.getDate() + 1); d = d > u ? u : iso(a); nota = `No banco é ${dShort(b.d)}. A data mudou para entrar na fatura de ${mLabel(m)}.`; } }
+  const rep = DB.lanc.find(l => !f.usados.has(l.id) && Math.abs(Math.abs(+l.v) - v) < .005 && Math.abs(pd(l.d) - pd(b.d)) <= 3 * 864e5 && item(l.i) && item(l.i).tipo === 'Gasto');
+  return { d, i: it.n, v: b.v < 0 ? -v : v, p: '', n, k: n > 1 ? k : 0, np: n > 1 ? Math.abs(b.v) : 0, o: lp.toLowerCase(), merch: lp, dup: rep ? `Parece já lançado: ${rep.i}, ${dShort(rep.d)}, ${CONTAS[contaDe(rep)]}` : '', ok: !rep, nota, sinal: b.v < 0 ? 1 : -1, conta: 'C', fm: 0, fc: c };
+}
+function ajudaPrints() { sheet(`<h2>Ler prints do cartão</h2><p class="mut sm">Compara a fatura do banco com o que você lançou, compra por compra: valor, data e parcelas. Mostra o que falta no app, o que só está no app e o que está diferente. Nada sai do seu iPhone.</p><div class="list">${['No app do banco, abra a <b>fatura do cartão</b> e tire um print do começo, com o total aparecendo.', 'Role e tire outro, <b>repetindo pelo menos uma compra</b> do anterior. Vá assim até o fim da lista. A repetida conta uma vez só.', 'Toque abaixo e escolha todos de uma vez, em qualquer ordem.'].map((t, i) => `<div class="li"><div>${i + 1}. ${t}</div></div>`).join('')}</div><p class="mut sm">Também lê a tela das últimas compras.</p><button class="btn acc full" onclick="escolhePrints()">Escolher prints</button>`); }
 function escolhePrints() {
   const old = $('#filePick'); if (old) old.remove(); const i = document.createElement('input'); i.type = 'file'; i.id = 'filePick'; i.accept = 'image/*'; i.multiple = true; i.style.display = 'none';
-  i.addEventListener('change', () => { const f = [...i.files]; i.remove(); if (!f.length) return; if (!DB) return toast('Digite o PIN e escolha os prints de novo', 4000); sheet('<h2>Ler prints do cartão</h2><p class="mut" id="progP" role="status">Lendo…</p>'); lerArquivos(f, $('#progP')); }); document.body.appendChild(i); i.click();
+  i.addEventListener('change', () => { const f = [...i.files]; i.remove(); if (f.length) lerPrints(f); }); document.body.appendChild(i); i.click();
 }
+function lerPrints(f) { if (!DB) { PDFX = f; return toast('Digite o PIN para ler os prints', 4000); } sheet('<h2>Ler prints do cartão</h2><p class="mut" id="progP" role="status">Lendo…</p>'); return lerArquivos(f, $('#progP')); }
 function revisar(R, volta, fim) { // volta = tela que abriu (PDF do banco): a conta já é conhecida e no fim volta para ela. fim = recebe o que foi lançado
   R.forEach(r => { const k = chaveM(r.merch); if (k && DB.learnP && DB.learnP[k] && !(r.conta && r.sinal) && !r.p) r.p = DB.learnP[k]; r.alto = !r.old && foraDoNormal(r.i, r.v); });
   const opts = sel => DB.items.filter(i => i.tipo !== 'Ajuste de saldo' || i.n === sel).map(i => `<option value="${esc(i.n)}" ${i.n === sel ? 'selected' : ''}>${esc(i.n)}</option>`).join('');
@@ -3113,6 +3415,7 @@ let pinBuf = '', pinMode = 'check', pinFirst = '', pinLen = 4, busy = false;
 function lock() {
   if (semSalvar()) { save(); SAVEQ.then(() => { if (semSalvar()) toast('Não travei: tem mudança sem salvar. Faça um backup', 4000); else lock(); }); return; }
   document.querySelectorAll('.perg').forEach(e => { e.fim(false); e.remove(); }); RSC = null; KEYC = null; DB = null; const av = $('#toast'); clearTimeout(toast.t); av.classList.remove('on'); av.onclick = null; av.textContent = ''; saiRuim(); // 8.4: o aviso (com nome e valor) ficava por cima da tela do PIN
+  if (LENDO) LENDO.fora = 1; const pr = PILHA.findIndex(p => p.t === 'Prints lidos'), pf = pr < 0 ? null : pr === PILHA.length - 1 ? JAN : PILHA[pr].f; if (pf && $('#sheet').classList.contains('on')) PDFX = { volta: pf }; // 8.6: foi ao app do banco conferir e o app travou: a comparação volta depois do PIN
   closeSheet(); $('#view').innerHTML = ''; fimConta(); VISTO = {}; pinBuf = '';
   let m = meta(); if (!m) { const c = copias(); if (c) { setMeta({ salt: c.salt, iter: c.iter, len: c.len, chk: c.chk, fails: 0, until: 0 }); m = meta(); } } // o registro do PIN sumiu: refaz pela cópia
   pinMode = m ? 'check' : 'new'; pinLen = m ? m.len : 4;
@@ -3229,7 +3532,7 @@ function vOrganiza() {
     $('#o6', b).onclick = () => { const ids = M().map(x => x.dataset.id); let n = 0; L.forEach(x => { if (ids.includes(x.l.id)) { mudaItem(x.l, x.para); n++; } }); DB.cfg.org56 = 1; save(); haptic(); closeSheet(); render(); toast(n > 1 ? `${n} lançamentos mudados ✓` : '1 lançamento mudado ✓'); };
   });
 }
-function abrir() { const livre = (f, ms) => setTimeout(() => { if (DB && !$('#lock').classList.contains('on') && !$('#sheet').classList.contains('on')) f(); }, ms); zera(); POS = {}; ABA = { bal: 0, con: 0 }; VIEWM = VIEWF = VIEWA = null; rola(0); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } migra(); $('#lock').classList.remove('on'); $('#pinMsg').textContent = ''; pinBuf = ''; mexeu(); render(); avisoAtualizou(); const fp = PDFX; PDFX = null; if (fp) setTimeout(() => { if (DB && !$('#sheet').classList.contains('on')) lerPDF(fp); }, 450); else if (DB.rasc) livre(reabreRasc, 450); else if (Array.isArray(DB.cfg.aj68)) livre(avisa68, 700); else if (sugere56().length) livre(vOrganiza, 700); else if (!DB.novo && !DB.cfg.rend66 && rendAnt('R').length) livre(() => vRend('R'), 700); }
+function abrir() { const livre = (f, ms) => setTimeout(() => { if (DB && !$('#lock').classList.contains('on') && !$('#sheet').classList.contains('on')) f(); }, ms); zera(); POS = {}; ABA = { bal: 0, con: 0 }; VIEWM = VIEWF = VIEWA = null; rola(0); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } migra(); $('#lock').classList.remove('on'); $('#pinMsg').textContent = ''; pinBuf = ''; mexeu(); render(); avisoAtualizou(); const fp = PDFX; PDFX = null; if (fp) livre(() => { if (Array.isArray(fp)) lerPrints(fp); else if (fp.prints) fimLer(fp); else if (!fp.volta) lerPDF(fp); else { fp.volta(); if (DB.rasc) { VOLTA = { f: fp.volta, y: 0, t: 'Prints lidos' }; reabreRasc(); } } }, 450); else if (LENDO) livre(janLer, 450); else if (DB.rasc) livre(reabreRasc, 450); else if (Array.isArray(DB.cfg.aj68)) livre(avisa68, 700); else if (sugere56().length) livre(vOrganiza, 700); else if (!DB.novo && !DB.cfg.rend66 && rendAnt('R').length) livre(() => vRend('R'), 700); }
 const pinJ = (t, id, d) => campoJ(t, `<input id="${id}" class="inp cpt" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="${d}">`);
 async function trocarPin() {
   sheet(`<h2>Trocar PIN</h2><div class="list ajl">${pinJ('PIN atual', 'p0', 'o de hoje')}</div><div class="list ajl">${pinJ('PIN novo', 'p1', '4 ou 6 números')}${pinJ('Repita', 'p2', 'o PIN novo')}</div>

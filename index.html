@@ -146,7 +146,7 @@ html,body{overflow-x:hidden}#view{overflow-x:clip}
 
 #ptr{height:0;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;color:var(--mu);font-size:13px;transition:height .2s}#ptr.ok{color:var(--acc2)}
 .warn.esq{display:block}.ech{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.18);border-radius:14px;padding:3px 4px 3px 10px;margin:0 6px 6px 0}.xx{background:none;border:0;color:inherit;font-size:16px;padding:2px 6px;opacity:.7}
-.lam{position:fixed;inset:0;overflow:hidden;background:var(--bg);pointer-events:none;z-index:1}#view.frente{z-index:2;background:var(--bg);min-height:100vh}.lam.frente{z-index:2}#view.frente,.lam.frente{box-shadow:-10px 0 26px rgba(0,0,0,.2)}#isv{margin-top:18px}#toast div{color:var(--mu);font-size:13px;margin-top:2px;white-space:pre-line}#toast{text-align:center;text-wrap:balance}#toast:has(div){width:max-content;max-width:90vw}#toast:has(div){pointer-events:none}#toast .undo{color:var(--acc2);margin-left:6px}
+.lam{position:fixed;inset:0;overflow:hidden;background:var(--bg);pointer-events:none;z-index:1}#view.frente{z-index:2;background:var(--bg);min-height:100vh}.lam.frente{z-index:2}#view.frente,.lam.frente{box-shadow:-10px 0 26px rgba(0,0,0,.2)}#isv{margin-top:18px}#toast div{color:var(--mu);font-size:13px;margin-top:2px;white-space:pre-line}#toast{text-align:center;text-wrap:balance}#toast:has(div){width:max-content;max-width:90vw}#toast:has(div){pointer-events:none}#toast:has(.undo){pointer-events:auto}#toast .undo{color:var(--acc2);margin-left:6px}
 .cff{margin-top:10px}.cff .inp{margin:0 0 4px}
 #lock{background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,#9a9aa8 20%,var(--bg)) 0%,var(--bg) 70%)}#lock::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--acc) 38%,var(--bg)) 0%,var(--bg) 70%)}
 #pad button{transition:transform .08s,background .08s}#pad button:active{transform:scale(.92);background:color-mix(in srgb,var(--acc) 45%,var(--c1))}
@@ -906,7 +906,7 @@ function dica(k) { let o = {}; try { o = JSON.parse(localStorage.getItem('fin_di
 let POS = {};
 const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches, rola = y => window.scrollTo({ top: y, behavior: 'instant' });
 function go(t, volta, dedo) { // dedo = a página já está sendo arrastada (6.9)
-  if (TAB === t) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (TAB === t) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; } if ($('#toast .undo + div')) $('#toast').classList.remove('on'); // 8.7: o aviso de duas linhas já disse para onde ir: mudou de aba, sai da frente
   fimPag(); if (!$('#sheet').classList.contains('on')) POS[TAB] = window.scrollY; const y = volta && POS[t] > 8 ? POS[t] : 0, vai = calmo() ? 0 : t === 'mais' && TAB === 'resumo' ? 1 : t === 'resumo' && TAB === 'mais' ? -1 : 0; TROCA = performance.now(); if (!dedo) haptic();
   const v = $('#view'); v.classList.remove('fade'); if (vai) LAM = lamina(vai); else { void v.offsetWidth; v.classList.add('fade'); }
   TAB = t; document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === (t === 'mais' ? 'resumo' : t))); render(); rola(y); // Ajustes fica dentro do Resumo
@@ -1006,11 +1006,15 @@ const PT1 = '<i class="pt" style="background:var(--acc2)"></i>', PT3 = '<i class
 const pedacos = (P, c = '') => `<div class="stk${c}">${P.map(([k, v]) => v > .004 ? `<i class="${k}" style="flex:${v} 0 0"></i>` : '').join('')}</div>`;
 const fatConta = () => { const P = fatPendentes(), ab = Math.max(0, faltaAb(fatura(fatAberta()))); return { n: P.length + (ab > .004), v: r2(P.reduce((a, f) => a + f.falta, ab)) }; };
 const barConta = (v, f) => { const parte = r2(Math.min(Math.max(0, v), Math.max(0, f))), resto = r2(Math.max(0, v) - parte); return pedacos([['mi', resto], ['te', parte]], ' sal'); };
-// 3: recibo do mês que acabou (dias 1 a 5)
+// 3: recibo do último mês que fechou. 8.7: fica até o ✕ (antes sumia sozinho no dia 6), e dá para trazer de volta
+const recMes = () => { const m = ym(today()) - 1; return inteiro(m) ? m : 0; }, recFora = m => m > 0 && (DB.cfg.recibo || 0) >= m; // cfg.recibo = o último que a pessoa fechou no ✕
+const nomeMes = m => MESESF[m % 12][0].toUpperCase() + MESESF[m % 12].slice(1);
+function fechaRec(m) { const era = DB.cfg.recibo; DB.cfg.recibo = m; save(); haptic(); render(); comDesfazer(`${nomeMes(m)} saiu do Resumo`, () => { if (era === undefined) delete DB.cfg.recibo; else DB.cfg.recibo = era; save(); haptic(); render(); }, 'Para voltar depois, toque na engrenagem'); }
+function voltaRec() { DB.cfg.recibo = recMes() - 1; save(); resumoNovo(); } // em Ajustes. Na aba Mês não aparece nada (o usuário não quis)
 function recibo() {
-  const t = pd(today()), m = ym(today()) - 1; if (t.getDate() > 5 || m < ym(DB.cfg.inicio) || !inteiro(m) || (DB.cfg.recibo || 0) >= m) return '';
-  const M = mes(m), cats = Object.entries(M.cat).sort((a, b) => b[1] - a[1]), mt = metaDe(m), bateu = M.bal >= mt, nome = MESESF[m % 12][0].toUpperCase() + MESESF[m % 12].slice(1);
-  return `<div class="rec"><button class="xx" aria-label="fechar" onclick="DB.cfg.recibo=${m};save();render()">✕</button><div class="lb">${nome} fechou</div>
+  const m = recMes(); if (!m || recFora(m)) return '';
+  const M = mes(m), cats = Object.entries(M.cat).sort((a, b) => b[1] - a[1]), mt = metaDe(m), bateu = M.bal >= mt;
+  return `<div class="rec"><button class="xx" aria-label="fechar" onclick="fechaRec(${m})">✕</button><div class="lb">${nomeMes(m)} fechou</div>
   <div class="big ${M.bal < 0 ? 'neg' : bateu ? 'pos' : ''}">${brl(M.bal, true)}</div><div class="sm">${bateu ? '✓ Bateu a meta de ' + brl(mt) : 'Faltaram ' + brl(mt - M.bal) + ' para a meta'}</div>
   ${kvA('Entrou', M.entr, `vNum('entr',${m})`, 'pos')}${kvA('Saiu', r2(M.contas + M.fat), `vNum('sai',${m})`)}
   ${cats[0] ? `<div class="kv tap" onclick="vCategoria(${js(cats[0][0])},${m})"><span>Maior gasto</span><b>${esc(cats[0][0])} · ${brl(cats[0][1])}${SETA}</b></div>` : ''}${kvA(esc(CONTAS.R) + ' no fim do mês', saldos(iso(new Date(Math.floor(m / 12), m % 12 + 1, 0))).R, `vConta('R')`)}</div>`;
@@ -1351,9 +1355,11 @@ async function passaEstorno(o, nl) { // estorno maior que a compra: pergunta
 function podeApagar0(l) { const C = vieram(l); return jaPassou(C) ? pergunta('Apagar também o que já passou?', { s: `${l.i} já foi cobrada ${pl(C.length, 'vez', 'vezes')}, e tudo sai das faturas. Para só parar daqui para a frente, use Cancelar em Carteira, Assinaturas.`, ok: 'Apagar tudo', nao: 'Voltar', ruim: true }) : Promise.resolve(true); }
 function apagaComDesfazer(l) {
   const J = [l, ...estornos(l)], P = DB.lanc.map((x, i) => [i, x]).filter(([, x]) => J.includes(x)); DB.lanc = DB.lanc.filter(x => !J.includes(x)); mexe(); save(); haptic(); render();
-  const e = $('#toast'); e.innerHTML = `Apagado: ${esc(l.i)} ${junto(l.v)}${J.length > 1 ? ` e ${J.length > 2 ? 'os estornos' : 'o estorno'}` : ''} · <b class="undo">Desfazer</b>`; embaca(e); e.classList.add('on');
-  e.onclick = () => { if (!DB) return; if (!DB.lanc.includes(l)) { P.forEach(([i, x]) => DB.lanc.splice(Math.min(i, DB.lanc.length), 0, x)); mexe(l.id); save(); haptic(); render(); refazJan(); } e.classList.remove('on'); e.onclick = null; };
-  clearTimeout(toast.t); toast.t = setTimeout(() => { e.classList.remove('on'); e.onclick = null; }, 5000);
+  comDesfazer(`Apagado: ${esc(l.i)} ${junto(l.v)}${J.length > 1 ? ` e ${J.length > 2 ? 'os estornos' : 'o estorno'}` : ''}`, () => { if (!DB.lanc.includes(l)) { P.forEach(([i, x]) => DB.lanc.splice(Math.min(i, DB.lanc.length), 0, x)); mexe(l.id); save(); haptic(); render(); refazJan(); } });
+}
+function comDesfazer(h, volta, s) { // aviso de 5 segundos com Desfazer. s = segunda linha
+  const e = $('#toast'), some = () => { e.classList.remove('on'); e.onclick = null; }; e.innerHTML = `${h} · <b class="undo">Desfazer</b>${s ? `<div>${s}</div>` : ''}`; embaca(e); e.classList.add('on');
+  e.onclick = () => { if (!DB) return; volta(); some(); }; clearTimeout(toast.t); toast.t = setTimeout(some, 5000);
 }
 /* ---------- 7.1: A LISTA SE MEXE ----------
    Apagou: a linha fecha e as de baixo sobem. Desfez ou lançou: ela abre no lugar. A que mudou acende por um instante */
@@ -1849,14 +1855,16 @@ function vMais(v) {
   <h2>App</h2><div class="list">
    ${L('tema', 'Aparência', 'cfgAparencia()', 'tema, cor, destaque, texto')}
    ${L('cadeado', 'Segurança e PIN', 'cfgSeg()', `PIN de ${meta() ? meta().len : 4} dígitos · trava em ${sec().idleMin} min`)}
+   ${recFora(recMes()) ? L('certo', `${nomeMes(recMes())} fechou`, 'voltaRec()', 'mostrar de novo no Resumo') : ''}
   </div>
   <h2>Dados</h2><div class="list">
    ${L('guardar', 'Dados e backup', 'cfgDados()', DB.lastBk ? 'último backup ' + dBR(DB.lastBk) : 'sem backup')}
    ${L('info', 'Sobre o app', 'cfgSobre()')}
   </div>`;
 }
-const VERSAO = '8.6 (31/12/2026)';
+const VERSAO = '8.7 (01/01/2027)';
 const NOVIDADES = [
+  ['8.7', '01/01/2027', 'O quadro do mês que fechou, no topo do Resumo, agora fica até você tocar no X. Antes ele sumia sozinho no dia 6. Tocou sem querer? O aviso tem Desfazer. Depois disso, toque na engrenagem e em Dezembro fechou: ele volta para o Resumo.'],
   ['8.6', '31/12/2026', 'O leitor de prints agora compara a fatura do banco com o app nos dois sentidos, compra por compra: valor, data e parcela. Lê também a tela da fatura, com o total do banco e a parcela de cada compra. Mostra o que falta no app, o que só está no app e o que está diferente. Se a soma não fechar com o total do banco, diz quanto falta ler. Tocando na que está diferente, você vê os dois lados e pode deixar igual ao banco. A parcela entra no lugar certo, qualquer que seja o número dela. Fica em Carteira, Ler prints do cartão, e na aba Fatura, em Conferir com o app do banco.'],
   ['8.5', '31/12/2026', 'O app lê prints da lista de compras do cartão, para quando o banco não deixa baixar a fatura. Fica em Carteira, Ler prints do cartão, e também funciona em Ler comprovante. Escolha vários de uma vez, em qualquer ordem. A compra que aparece em dois prints conta uma vez só. Duas compras iguais no mesmo print continuam sendo duas. O app compara com o que você já lançou, mostra só o que falta e avisa se os prints não se encostam.'],
   ['8.4', '29/12/2026', 'Os gráficos das contas e do Patrimônio têm agora a mesma pintura suave do Balanço: mais forte no alto e quase transparente embaixo. Em Lançar saíram as bolinhas, e só o item mais usado fica na cor de destaque. Em Entrou × saiu, verde é o que entrou e vermelho é o que saiu. O olho fechado esconde os valores em todas as abas, janelas e avisos, não só no Resumo. Assinatura do cartão paga uma vez pela conta não some mais: o app pergunta se ela continua no cartão. Dois toques rápidos no mesmo lugar não marcam mais Pago com nem abrem outro item. No estorno dá para achar qualquer compra, e ele acompanha a compra quando ela muda de item ou de conta. O campo Parcelas vai até 120. O Patrimônio e a janela das parcelas que ainda vão chegar mostram o mesmo valor. Voltaram a funcionar direito o voltar em Editar dívida, os menus de mês e item em Todos os lançamentos e o puxar para atualizar. Com o app aberto em duas abas do Safari, uma não apaga mais o que a outra lançou. Depois da meia-noite, o app passa sozinho para o dia novo.'],
